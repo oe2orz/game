@@ -1,0 +1,923 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>ビュッフェメニュー編集（主催者用）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  button, summary, input, textarea { min-height: 2.25rem; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+  * { box-sizing: border-box; }
+  :root{
+    --bg:#e9eee3; --bg2:#dbe4d2; --card:#fdfef9; --card2:#eef2e4;
+    --ink:#22301f; --sub:#61705a; --line:#c3d0b4;
+    --green:#1d5c3f; --green-ink:#ffffff; --red:#a52a35; --gold:#a87a22; --plum:#7a4a72;
+    --gold-soft:#f3e5c3; --shadow:0 12px 32px rgba(35,60,35,.14);
+    --warn-bg:#fdf0ec; --warn-line:#e3b3a6; --ok:#1d7a4a;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101d14; --bg2:#0a140d; --card:#18281c; --card2:#122016;
+      --ink:#eef3df; --sub:#a9b89c; --line:#33503a;
+      --green:#3f9c6c; --green-ink:#08130c; --red:#d4656f; --gold:#d9a84e; --plum:#b983ae;
+      --gold-soft:#2e2a16; --shadow:0 12px 32px rgba(0,0,0,.5);
+      --warn-bg:#331d18; --warn-line:#6b4034; --ok:#6fce97;
+    }
+  }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",sans-serif;
+    background:linear-gradient(180deg,var(--bg),var(--bg2));
+    min-height:100vh;
+  }
+  main{ max-width:920px; margin:0 auto; padding:22px 16px 56px; }
+  header{ margin:2px 0 16px; }
+  .host-badge{
+    display:inline-flex; align-items:center; gap:7px;
+    background:var(--green); color:var(--green-ink);
+    font-size:12.5px; font-weight:900; letter-spacing:.08em;
+    padding:6px 14px; border-radius:999px;
+  }
+  .host-badge svg{ width:15px; height:15px; }
+  h1{
+    font-family:"Shippori Mincho",serif; font-weight:800;
+    font-size:clamp(26px,5.6vw,38px); margin:12px 0 6px; letter-spacing:.04em;
+  }
+  header p{ margin:0; color:var(--sub); font-size:14.5px; line-height:1.8; max-width:680px; }
+  header p strong{ color:var(--ink); }
+
+  .steps{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:18px 0 20px;
+  }
+  .step{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:12px 14px; font-size:13px; line-height:1.65; color:var(--sub);
+  }
+  .step b{ display:block; color:var(--ink); font-size:13.5px; margin-bottom:2px; }
+  .step .num{
+    display:inline-grid; place-items:center; width:22px; height:22px; border-radius:50%;
+    background:var(--gold-soft); color:var(--gold); font-weight:900; font-size:12.5px;
+    margin-right:7px; vertical-align:-5px; border:1px solid var(--line);
+  }
+
+  /* カテゴリタブ */
+  .tabs{
+    position:sticky; top:0; z-index:20;
+    display:grid; grid-template-columns:repeat(4,1fr); gap:8px;
+    padding:10px 0; background:linear-gradient(180deg,var(--bg) 82%,transparent);
+  }
+  .tab{
+    cursor:pointer; font:inherit; text-align:center;
+    background:var(--card); color:var(--ink); border:1px solid var(--line);
+    border-radius:14px; padding:10px 4px 9px; box-shadow:var(--shadow);
+    display:flex; flex-direction:column; align-items:center; gap:2px;
+  }
+  .tab .tname{ font-family:"Shippori Mincho",serif; font-weight:800; font-size:15px; line-height:1.3; }
+  .tab .tcount{ font-size:11.5px; font-weight:700; color:var(--sub); }
+  .tab[aria-selected="true"]{ border-color:var(--green); outline:2px solid var(--green); outline-offset:-2px; }
+  .tab[data-cat="main"] .tname{ color:var(--red); }
+  .tab[data-cat="side"] .tname{ color:var(--green); }
+  .tab[data-cat="drink"] .tname{ color:var(--gold); }
+  .tab[data-cat="dessert"] .tname{ color:var(--plum); }
+  .tab .tcount.bad{ color:var(--red); }
+
+  .panel{
+    background:var(--card); border:1px solid var(--line); border-radius:20px;
+    box-shadow:var(--shadow); padding:18px 18px 20px;
+  }
+  .panel-head{ display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px; }
+  .panel h2{ font-family:"Shippori Mincho",serif; font-size:21px; margin:0; }
+  .panel-head .hint{ color:var(--sub); font-size:12.5px; }
+
+  .rows{ margin-top:14px; display:flex; flex-direction:column; gap:10px; }
+  .row{
+    display:grid; grid-template-columns:34px 1fr 1.4fr auto; gap:8px; align-items:start;
+    background:var(--card2); border:1px solid var(--line); border-radius:14px; padding:10px;
+  }
+  .row .no{
+    display:grid; place-items:center; width:30px; height:38px;
+    font-weight:900; color:var(--sub); font-size:13px;
+  }
+  .row label{ display:block; font-size:11px; font-weight:900; color:var(--sub); letter-spacing:.06em; margin:0 0 4px 2px; }
+  .row input{
+    width:100%; font:inherit; font-size:14.5px; color:var(--ink);
+    background:var(--card); border:1px solid var(--line); border-radius:10px;
+    padding:9px 11px;
+  }
+  .row input:focus{ outline:2px solid var(--green); outline-offset:1px; }
+  .row input.invalid{ border-color:var(--red); outline-color:var(--red); }
+  .row-tools{ display:flex; flex-direction:column; gap:6px; padding-top:19px; }
+  .tool-btn{
+    width:38px; height:38px; min-height:38px; display:grid; place-items:center;
+    border:1px solid var(--line); background:var(--card); color:var(--sub);
+    border-radius:10px; cursor:pointer; font-size:15px; line-height:1;
+  }
+  .tool-btn:hover{ color:var(--ink); }
+  .tool-btn.del:hover{ color:var(--red); border-color:var(--red); }
+  .tool-btn:disabled{ opacity:.35; cursor:not-allowed; }
+
+  .add-btn{
+    width:100%; margin-top:12px; cursor:pointer; font:inherit; font-weight:900; font-size:15px;
+    background:transparent; color:var(--green);
+    border:2px dashed var(--line); border-radius:14px; padding:13px;
+  }
+  .add-btn:hover{ border-color:var(--green); }
+
+  details.bulk{ margin-top:16px; border-top:1px solid var(--line); padding-top:6px; }
+  details.bulk summary{
+    cursor:pointer; font-weight:900; font-size:14px; padding:10px 0; list-style:none;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  details.bulk summary::-webkit-details-marker{ display:none; }
+  details.bulk summary .chev{ color:var(--gold); transition:transform .2s; }
+  details.bulk[open] summary .chev{ transform:rotate(180deg); }
+  details.bulk p{ color:var(--sub); font-size:12.5px; line-height:1.7; margin:0 0 10px; }
+  details.bulk textarea{
+    width:100%; min-height:180px; resize:vertical; font:inherit; font-size:13.5px; line-height:1.7;
+    background:var(--card2); color:var(--ink); border:1px solid var(--line); border-radius:12px; padding:10px 12px;
+  }
+  .bulk-apply{
+    margin-top:10px; cursor:pointer; font:inherit; font-weight:900; font-size:14px;
+    background:var(--card2); color:var(--ink); border:1px solid var(--line);
+    border-radius:999px; padding:10px 22px;
+  }
+
+  /* 書き出し */
+  .export{
+    margin-top:22px; background:var(--card); border:1px solid var(--line);
+    border-radius:20px; box-shadow:var(--shadow); padding:20px 18px;
+  }
+  .export h2{ font-family:"Shippori Mincho",serif; font-size:20px; margin:0 0 6px; }
+  .export > p{ color:var(--sub); font-size:13.5px; line-height:1.8; margin:0 0 16px; }
+  .summary-line{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+  .chip{
+    font-size:12.5px; font-weight:700; color:var(--sub);
+    background:var(--card2); border:1px solid var(--line);
+    padding:6px 13px; border-radius:999px;
+  }
+  .chip b{ color:var(--ink); }
+  .chip.bad{ color:var(--red); border-color:var(--warn-line); background:var(--warn-bg); }
+  .export-actions{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .primary-btn{
+    border:none; background:var(--green); color:var(--green-ink); font:inherit;
+    font-weight:900; font-size:16px; border-radius:999px; padding:15px 30px; cursor:pointer;
+    display:inline-flex; align-items:center; gap:9px;
+  }
+  .primary-btn svg{ width:19px; height:19px; }
+  .primary-btn:disabled{ opacity:.45; cursor:not-allowed; }
+  .ghost-btn{
+    border:1px solid var(--line); background:transparent; color:var(--ink); font:inherit;
+    font-weight:700; font-size:14px; border-radius:999px; padding:13px 20px; cursor:pointer;
+    display:inline-flex; align-items:center; gap:7px;
+  }
+  .ghost-btn svg{ width:16px; height:16px; }
+  .msg{ font-size:13.5px; color:var(--sub); margin-top:14px; line-height:1.7; min-height:1.4em; }
+  .msg.ok{ color:var(--ok); font-weight:700; }
+  .msg.error{ color:var(--red); font-weight:700; }
+
+  details.fallback{ margin-top:16px; border-top:1px solid var(--line); padding-top:6px; }
+  details.fallback summary{
+    cursor:pointer; font-weight:700; font-size:13.5px; color:var(--sub);
+    padding:10px 0; list-style:none; display:flex; justify-content:space-between;
+  }
+  details.fallback summary::-webkit-details-marker{ display:none; }
+  details.fallback p{ color:var(--sub); font-size:12.5px; line-height:1.75; margin:0 0 10px; }
+  details.fallback textarea{
+    width:100%; min-height:150px; resize:vertical;
+    font-family:ui-monospace,Menlo,Consolas,monospace; font-size:11.5px; line-height:1.55;
+    background:var(--card2); color:var(--ink); border:1px solid var(--line);
+    border-radius:12px; padding:10px 12px;
+  }
+  footer{ text-align:center; color:var(--sub); font-size:12px; margin-top:28px; line-height:1.9; }
+
+  @media (max-width:640px){
+    main{ padding:18px 12px 48px; }
+    .steps{ grid-template-columns:1fr; }
+    .tab .tname{ font-size:13px; }
+    .panel{ padding:15px 12px 18px; }
+    .row{ grid-template-columns:26px 1fr auto; }
+    .row .f-name{ grid-column:2; }
+    .row .f-desc{ grid-column:2; }
+    .row-tools{ grid-row:1 / span 2; grid-column:3; }
+    .primary-btn{ width:100%; justify-content:center; }
+    .ghost-btn{ flex:1; justify-content:center; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <span class="host-badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      主催者用・裏方ページ
+    </span>
+    <h1>ビュッフェメニュー編集</h1>
+    <p>ここで品揃えを決めて、<strong>参加者用の <code>menu.html</code> をダウンロード</strong>してください。
+    参加者用ページには編集欄もコピー欄も入らないので、参加者に見せても中身は分かりません。
+    この編集ページ自体は、一覧ページにはリンクせず手元に置いておくのがおすすめです。</p>
+  </header>
+
+  <div class="steps" aria-label="使い方">
+    <div class="step"><b><span class="num">1</span>メニューを編集</b>コーナーごとに料理名と一行説明を書き換えます。品数の増減もできます。</div>
+    <div class="step"><b><span class="num">2</span>menu.html を保存</b>下のボタンで参加者用ページをダウンロードします。</div>
+    <div class="step"><b><span class="num">3</span>置き換えて公開</b>リポジトリの <code>menu.html</code> を差し替えれば開店です。</div>
+  </div>
+
+  <div class="tabs" id="tabs" role="tablist" aria-label="コーナー"></div>
+
+  <section class="panel" aria-label="メニュー編集">
+    <div class="panel-head">
+      <h2 id="panelTitle">メインディッシュ</h2>
+      <span class="hint" id="panelHint"></span>
+    </div>
+    <div class="rows" id="rows"></div>
+    <button type="button" class="add-btn" id="addBtn">＋ 一品追加する</button>
+
+    <details class="bulk" id="bulk">
+      <summary>まとめて貼り付けて書き換える <span class="chev" aria-hidden="true">▼</span></summary>
+      <p>1行に1品、「料理名｜一行説明」の形で貼り付けて「この内容に置き換える」を押すと、
+      いま開いているコーナーの品揃えが丸ごと置き換わります。説明は省略できます。</p>
+      <textarea id="bulkText" aria-label="まとめて貼り付けるメニュー（1行に1品、料理名｜説明）"></textarea>
+      <button type="button" class="bulk-apply" id="bulkApply">この内容に置き換える</button>
+      <span class="msg" id="bulkMsg" role="status"></span>
+    </details>
+  </section>
+
+  <section class="export" aria-label="書き出し">
+    <h2>参加者用ページを書き出す</h2>
+    <p>ダウンロードされる <code>menu.html</code> は単体で動く参加者用ビュッフェです。
+    編集欄・コピー欄は含まれません。あとで直したくなったら、設定ファイルを保存しておくか、
+    書き出した <code>menu.html</code> 自体をこのページに読み込ませれば続きから編集できます。</p>
+    <div class="summary-line" id="summaryLine"></div>
+    <div class="export-actions">
+      <button type="button" class="primary-btn" id="downloadBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>
+        参加者用 menu.html をダウンロード
+      </button>
+      <button type="button" class="ghost-btn" id="saveJsonBtn">設定を保存</button>
+      <button type="button" class="ghost-btn" id="loadBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m6.5 8.5 5.5-5.5 5.5 5.5"/><path d="M4 20h16"/></svg>
+        設定を読み込む
+      </button>
+      <button type="button" class="ghost-btn" id="resetBtn">最初のメニューに戻す</button>
+      <input type="file" id="fileInput" accept=".json,.html,.htm,application/json,text/html" hidden>
+    </div>
+    <p class="msg" id="exportMsg" role="status"></p>
+
+    <details class="fallback" id="fallback">
+      <summary>ダウンロードできないとき <span aria-hidden="true">▼</span></summary>
+      <p>下の欄に参加者用ページの中身が表示されます。欄をタップ（クリック）して全選択し、
+      手動でコピーして、<code>menu.html</code> という名前のファイルに貼り付けて保存してください。</p>
+      <textarea id="fallbackText" readonly aria-label="参加者用 menu.html の中身"></textarea>
+    </details>
+  </section>
+
+  <footer>編集内容はこのページを開いている間だけ有効です。閉じる前に「設定を保存」か menu.html のダウンロードを。</footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  var CATS = [
+    { id:"main",    name:"メインディッシュ" },
+    { id:"side",    name:"サイドメニュー" },
+    { id:"drink",   name:"ドリンク" },
+    { id:"dessert", name:"デザート" }
+  ];
+
+  function dish(name, desc){ return { name:name, desc:desc }; }
+  var DEFAULTS = {
+    main: [
+      dish("ローストチキン","皮はパリッと、中はジューシー。クリスマスの主役といえばこれ。"),
+      dish("ローストビーフ","しっとり焼き上げた牛肉を、特製グレイビーソースでどうぞ。"),
+      dish("ビーフシチュー","じっくり煮込んだ牛肉と野菜がとろける、冬のごちそう。"),
+      dish("サーモンのパイ包み","サクサクのパイの中に、ふっくらサーモンとほうれん草。"),
+      dish("ハニーマスタードポーク","甘じょっぱいハニーマスタードが絡む、香ばしい豚肉のロースト。"),
+      dish("チキンの香草焼き","ローズマリーとにんにくの香りが食欲をそそる一皿。"),
+      dish("ラザニア","ミートソースとチーズを何層にも重ねて焼き上げました。"),
+      dish("鴨のロースト","皮目を香ばしく焼いた鴨肉に、甘酸っぱいソースを添えて。")
+    ],
+    side: [
+      dish("ポテトサラダ","ほくほくじゃがいもに、きゅうりとゆで卵のやさしい味。"),
+      dish("シーザーサラダ","シャキシャキレタスにパルメザンとクルトンをたっぷり。"),
+      dish("ガーリックトースト","バターとにんにくの香りが広がる、焼きたての一枚。"),
+      dish("フライドポテト","揚げたて熱々、外はカリッと中はほくほく。"),
+      dish("コーンスープ","甘いとうもろこしの、ほっとするクリーミーな一杯。"),
+      dish("カプレーゼ","トマトとモッツァレラにバジルを添えた、彩りの一皿。"),
+      dish("きのこのアヒージョ","にんにくオイルで煮たきのこは、パンと一緒にどうぞ。"),
+      dish("生ハムとチーズの盛り合わせ","ワインのお供にぴったりの、ちょっと贅沢な盛り合わせ。")
+    ],
+    drink: [
+      dish("シャンパン","きめ細かい泡がはじける、乾杯にふさわしい一杯。"),
+      dish("赤ワイン","肉料理と相性抜群の、深みのある味わい。"),
+      dish("白ワイン","すっきり爽やかで、魚料理にもサラダにも合います。"),
+      dish("ホットワイン","シナモンとオレンジの香りで体が温まる、冬の定番。"),
+      dish("ジンジャーエール","生姜のピリッとした刺激が爽快な一杯。"),
+      dish("オレンジジュース","果実の甘酸っぱさそのままの、フレッシュな味。"),
+      dish("コーラ","氷をたっぷり入れて、シュワッとどうぞ。"),
+      dish("ホットココア","マシュマロを浮かべた、甘くて温かいご褒美ドリンク。")
+    ],
+    dessert: [
+      dish("ショートケーキ","ふわふわスポンジと苺、生クリームの王道の組み合わせ。"),
+      dish("ブッシュ・ド・ノエル","薪の形をした、クリスマスならではのチョコレートケーキ。"),
+      dish("ティラミス","マスカルポーネとコーヒーのほろ苦さが大人の味。"),
+      dish("チーズケーキ","濃厚でなめらか、口の中でとろける一切れ。"),
+      dish("プリン","カラメルのほろ苦さが効いた、昔ながらの固めプリン。"),
+      dish("アイスクリーム","好きな味を選べる、カラフルなスクープの盛り合わせ。"),
+      dish("フルーツタルト","サクサクタルトに、ベリーをたっぷりのせました。"),
+      dish("チョコレートケーキ","濃厚なチョコレートの、贅沢な一切れ。")
+    ]
+  };
+
+  function cloneDefaults(){
+    var out = {};
+    CATS.forEach(function(c){
+      out[c.id] = DEFAULTS[c.id].map(function(d){ return dish(d.name, d.desc); });
+    });
+    return out;
+  }
+
+  var menu = cloneDefaults();
+  var activeCat = "main";
+
+  var tabsEl = document.getElementById("tabs");
+  var rowsEl = document.getElementById("rows");
+  var panelTitle = document.getElementById("panelTitle");
+  var panelHint = document.getElementById("panelHint");
+  var summaryLine = document.getElementById("summaryLine");
+  var downloadBtn = document.getElementById("downloadBtn");
+  var exportMsg = document.getElementById("exportMsg");
+  var bulkText = document.getElementById("bulkText");
+  var bulkMsg = document.getElementById("bulkMsg");
+  var fallbackText = document.getElementById("fallbackText");
+
+  function catName(id){
+    return CATS.filter(function(c){ return c.id === id; })[0].name;
+  }
+
+  // 問題点の洗い出し：空の料理名・空のコーナー・重複
+  function problems(){
+    var list = [];
+    CATS.forEach(function(c){
+      var items = menu[c.id];
+      var names = items.map(function(d){ return d.name.trim(); }).filter(Boolean);
+      if (!names.length) list.push(c.name + "に品物がありません");
+      if (items.some(function(d){ return !d.name.trim(); }))
+        list.push(c.name + "に料理名が空の行があります");
+      var seen = {}, dup = [];
+      names.forEach(function(n){
+        if (seen[n] && dup.indexOf(n) < 0) dup.push(n);
+        seen[n] = true;
+      });
+      if (dup.length) list.push(c.name + "で「" + dup.join("」「") + "」が重複しています");
+    });
+    return list;
+  }
+
+  function cleanMenu(){
+    var out = {};
+    CATS.forEach(function(c){
+      out[c.id] = menu[c.id]
+        .filter(function(d){ return d.name.trim(); })
+        .map(function(d){
+          return { name:d.name.trim(), desc:d.desc.trim() || "シェフのおすすめの一品です。" };
+        });
+    });
+    return out;
+  }
+
+  function renderTabs(){
+    tabsEl.innerHTML = "";
+    CATS.forEach(function(c){
+      var count = menu[c.id].filter(function(d){ return d.name.trim(); }).length;
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.className = "tab";
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("data-cat", c.id);
+      btn.setAttribute("aria-selected", c.id === activeCat ? "true" : "false");
+      var n = document.createElement("span"); n.className = "tname"; n.textContent = c.name;
+      var t = document.createElement("span");
+      t.className = "tcount" + (count ? "" : " bad");
+      t.textContent = count ? "全" + count + "品" : "品物なし";
+      btn.appendChild(n); btn.appendChild(t);
+      btn.addEventListener("click", function(){
+        activeCat = c.id;
+        renderAll();
+      });
+      tabsEl.appendChild(btn);
+    });
+  }
+
+  function renderRows(){
+    panelTitle.textContent = catName(activeCat);
+    var items = menu[activeCat];
+    panelHint.textContent = "全" + items.length + "品 ・ ↑↓で並び替え";
+    rowsEl.innerHTML = "";
+    items.forEach(function(d, i){
+      var row = document.createElement("div"); row.className = "row";
+
+      var no = document.createElement("div"); no.className = "no"; no.textContent = i + 1;
+
+      var fName = document.createElement("div"); fName.className = "f-name";
+      var lName = document.createElement("label"); lName.textContent = "料理名";
+      var inName = document.createElement("input");
+      inName.type = "text"; inName.value = d.name;
+      inName.placeholder = "例）ローストチキン";
+      inName.setAttribute("aria-label", catName(activeCat) + " " + (i + 1) + "品目の料理名");
+      if (!d.name.trim()) inName.classList.add("invalid");
+      inName.addEventListener("input", function(){
+        d.name = inName.value;
+        inName.classList.toggle("invalid", !inName.value.trim());
+        renderTabs(); renderSummary();
+      });
+      fName.appendChild(lName); fName.appendChild(inName);
+
+      var fDesc = document.createElement("div"); fDesc.className = "f-desc";
+      var lDesc = document.createElement("label"); lDesc.textContent = "一行説明";
+      var inDesc = document.createElement("input");
+      inDesc.type = "text"; inDesc.value = d.desc;
+      inDesc.placeholder = "例）皮はパリッと、中はジューシー。";
+      inDesc.setAttribute("aria-label", catName(activeCat) + " " + (i + 1) + "品目の一行説明");
+      inDesc.addEventListener("input", function(){ d.desc = inDesc.value; });
+      fDesc.appendChild(lDesc); fDesc.appendChild(inDesc);
+
+      var tools = document.createElement("div"); tools.className = "row-tools";
+      var up = document.createElement("button");
+      up.type = "button"; up.className = "tool-btn"; up.textContent = "↑";
+      up.setAttribute("aria-label", (d.name || (i + 1) + "品目") + "を上へ");
+      up.disabled = i === 0;
+      up.addEventListener("click", function(){
+        items.splice(i - 1, 0, items.splice(i, 1)[0]);
+        renderRows(); syncBulk();
+      });
+      var down = document.createElement("button");
+      down.type = "button"; down.className = "tool-btn"; down.textContent = "↓";
+      down.setAttribute("aria-label", (d.name || (i + 1) + "品目") + "を下へ");
+      down.disabled = i === items.length - 1;
+      down.addEventListener("click", function(){
+        items.splice(i + 1, 0, items.splice(i, 1)[0]);
+        renderRows(); syncBulk();
+      });
+      var del = document.createElement("button");
+      del.type = "button"; del.className = "tool-btn del"; del.textContent = "✕";
+      del.setAttribute("aria-label", (d.name || (i + 1) + "品目") + "を削除");
+      del.addEventListener("click", function(){
+        items.splice(i, 1);
+        renderAll();
+      });
+      tools.appendChild(up); tools.appendChild(down); tools.appendChild(del);
+
+      row.appendChild(no); row.appendChild(fName); row.appendChild(fDesc); row.appendChild(tools);
+      rowsEl.appendChild(row);
+    });
+    if (!items.length){
+      var empty = document.createElement("p");
+      empty.style.cssText = "color:var(--sub);font-size:14px;margin:6px 2px;";
+      empty.textContent = "まだ品物がありません。「＋ 一品追加する」から追加してください。";
+      rowsEl.appendChild(empty);
+    }
+  }
+
+  function renderSummary(){
+    summaryLine.innerHTML = "";
+    CATS.forEach(function(c){
+      var count = menu[c.id].filter(function(d){ return d.name.trim(); }).length;
+      var chip = document.createElement("span");
+      chip.className = "chip" + (count ? "" : " bad");
+      chip.innerHTML = "";
+      chip.appendChild(document.createTextNode(c.name + " "));
+      var b = document.createElement("b");
+      b.textContent = count ? count + "品" : "品物なし";
+      chip.appendChild(b);
+      summaryLine.appendChild(chip);
+    });
+    var probs = problems();
+    downloadBtn.disabled = probs.length > 0;
+    if (probs.length){
+      setMsg(exportMsg, "書き出す前に直してください：" + probs.join("／"), "error");
+    } else if (exportMsg.classList.contains("error")) {
+      setMsg(exportMsg, "", "");
+    }
+  }
+
+  function setMsg(el, text, kind){
+    el.textContent = text;
+    el.className = "msg" + (kind ? " " + kind : "");
+  }
+
+  function syncBulk(){
+    bulkText.value = menu[activeCat].map(function(d){
+      return d.name + (d.desc ? "｜" + d.desc : "");
+    }).join("\n");
+  }
+
+  function renderAll(){
+    renderTabs();
+    renderRows();
+    renderSummary();
+    syncBulk();
+  }
+
+  document.getElementById("addBtn").addEventListener("click", function(){
+    menu[activeCat].push(dish("", ""));
+    renderAll();
+    var inputs = rowsEl.querySelectorAll(".f-name input");
+    var last = inputs[inputs.length - 1];
+    if (last) last.focus();
+  });
+
+  document.getElementById("bulkApply").addEventListener("click", function(){
+    var items = [];
+    bulkText.value.split("\n").forEach(function(line){
+      var s = line.trim();
+      if (!s) return;
+      var parts = s.split(/[｜|]/);
+      var name = parts[0].trim();
+      if (!name) return;
+      items.push(dish(name, parts.slice(1).join("｜").trim()));
+    });
+    if (!items.length){
+      setMsg(bulkMsg, "品物が読み取れませんでした。1行に1品書いてください。", "error");
+      return;
+    }
+    menu[activeCat] = items;
+    renderAll();
+    setMsg(bulkMsg, catName(activeCat) + "を" + items.length + "品に置き換えました。", "ok");
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", function(){
+    menu = cloneDefaults();
+    renderAll();
+    setMsg(exportMsg, "最初のメニューに戻しました。", "ok");
+  });
+
+  function download(filename, text, type){
+    var blob = new Blob([text], { type: type });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  }
+
+  downloadBtn.addEventListener("click", function(){
+    var probs = problems();
+    if (probs.length){
+      setMsg(exportMsg, "書き出す前に直してください：" + probs.join("／"), "error");
+      return;
+    }
+    var html = buildParticipantHTML(cleanMenu());
+    fallbackText.value = html;
+    download("menu.html", html, "text/html;charset=utf-8");
+    setMsg(exportMsg,
+      "menu.html をダウンロードしました。リポジトリの menu.html と置き換えてください。" +
+      "ダウンロードが始まらない場合は、下の「ダウンロードできないとき」を開いてください。", "ok");
+  });
+
+  document.getElementById("fallback").addEventListener("toggle", function(e){
+    if (e.target.open && !fallbackText.value){
+      fallbackText.value = buildParticipantHTML(cleanMenu());
+    }
+  });
+  fallbackText.addEventListener("focus", function(){ fallbackText.select(); });
+
+  document.getElementById("saveJsonBtn").addEventListener("click", function(){
+    var data = { app:"christmas-buffet-menu", version:1, menu:cleanMenu() };
+    download("buffet-menu.json", JSON.stringify(data, null, 2), "application/json;charset=utf-8");
+    setMsg(exportMsg, "設定ファイル（buffet-menu.json）を保存しました。次回「設定を読み込む」で続きから編集できます。", "ok");
+  });
+
+  var fileInput = document.getElementById("fileInput");
+  document.getElementById("loadBtn").addEventListener("click", function(){
+    fileInput.click();
+  });
+  fileInput.addEventListener("change", function(){
+    var file = fileInput.files && fileInput.files[0];
+    fileInput.value = "";
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try {
+        var loaded = parseLoaded(String(reader.result || ""));
+        menu = loaded;
+        renderAll();
+        setMsg(exportMsg, "「" + file.name + "」を読み込みました。", "ok");
+      } catch (err) {
+        setMsg(exportMsg, "読み込めませんでした。設定ファイル（.json）か、書き出した menu.html を選んでください。", "error");
+      }
+    };
+    reader.onerror = function(){
+      setMsg(exportMsg, "ファイルを開けませんでした。", "error");
+    };
+    reader.readAsText(file);
+  });
+
+  function parseLoaded(text){
+    var data = null;
+    var trimmed = text.trim();
+    if (trimmed.charAt(0) === "{") {
+      data = JSON.parse(trimmed);
+      if (data && data.menu) data = data.menu;
+    } else {
+      // 書き出した menu.html から埋め込みデータを拾う
+      var m = text.match(/\/\*BUFFET_MENU_START\*\/([\s\S]*?)\/\*BUFFET_MENU_END\*\//);
+      if (!m) throw new Error("not found");
+      data = JSON.parse(m[1]);
+    }
+    if (!data || typeof data !== "object") throw new Error("bad data");
+    var out = {};
+    var any = false;
+    CATS.forEach(function(c){
+      var arr = Array.isArray(data[c.id]) ? data[c.id] : [];
+      out[c.id] = arr
+        .filter(function(d){ return d && typeof d.name === "string" && d.name.trim(); })
+        .map(function(d){ return dish(d.name.trim(), typeof d.desc === "string" ? d.desc.trim() : ""); });
+      if (out[c.id].length) any = true;
+    });
+    if (!any) throw new Error("empty");
+    return out;
+  }
+
+  /* ===== 参加者用 menu.html の生成 =====
+     編集欄・コピー欄なし。単体ファイルで動く疑似ビュッフェ。 */
+  function buildParticipantHTML(data){
+    var json = JSON.stringify(data).replace(/</g, "\\u003c");
+    return PARTICIPANT_TEMPLATE.replace("__BUFFET_MENU_JSON__", json);
+  }
+
+  var PARTICIPANT_TEMPLATE = [
+'<!doctype html>',
+'<html lang="ja">',
+'<head>',
+'<meta charset="utf-8" />',
+'<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />',
+'<meta name="color-scheme" content="light dark" />',
+'<link rel="icon" href="data:," />',
+'<title>クリスマスビュッフェ</title>',
+'<link rel="preconnect" href="https://fonts.googleapis.com">',
+'<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
+'<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">',
+'<style>',
+'  button { min-height: 2.25rem; }',
+'  * { box-sizing: border-box; }',
+'  :root{',
+'    --bg:#f4efe2; --bg2:#e7dfc9; --card:#fffdf6; --card2:#f6f0dd;',
+'    --ink:#2c2417; --sub:#7a6c52; --line:#ddd0ae;',
+'    --green:#1d5c3f; --red:#a52a35; --gold:#b8862b; --plum:#7a4a72;',
+'    --gold-soft:#f3e5c3; --shadow:0 14px 36px rgba(80,60,20,.16);',
+'  }',
+'  @media (prefers-color-scheme: dark){',
+'    :root{',
+'      --bg:#12241b; --bg2:#0a1811; --card:#1a2f23; --card2:#14261b;',
+'      --ink:#f2ead2; --sub:#b3ac93; --line:#33503e;',
+'      --green:#3f9c6c; --red:#d4656f; --gold:#d9a84e; --plum:#b983ae;',
+'      --gold-soft:#2e2a16; --shadow:0 14px 36px rgba(0,0,0,.5);',
+'    }',
+'  }',
+'  html{ -webkit-text-size-adjust:100%; }',
+'  body{ margin:0; color:var(--ink); min-height:100vh;',
+'    font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",sans-serif;',
+'    background:',
+'      radial-gradient(1.5px 1.5px at 12% 8%, rgba(255,255,255,.85) 50%, transparent 51%),',
+'      radial-gradient(1px 1px at 82% 14%, rgba(255,255,255,.75) 50%, transparent 51%),',
+'      radial-gradient(1.5px 1.5px at 64% 4%, rgba(255,255,255,.65) 50%, transparent 51%),',
+'      radial-gradient(1px 1px at 30% 20%, rgba(255,255,255,.65) 50%, transparent 51%),',
+'      linear-gradient(180deg, var(--bg), var(--bg2));',
+'  }',
+'  main{ max-width:880px; margin:0 auto; padding:24px 18px 52px; }',
+'  header{ text-align:center; margin:2px 0 18px; }',
+'  .ornament{ color:var(--gold); font-size:18px; letter-spacing:.6em; margin-left:.6em; }',
+'  h1{ font-family:"Shippori Mincho",serif; font-weight:800;',
+'    font-size:clamp(28px,6vw,42px); margin:6px 0; letter-spacing:.05em; }',
+'  header p{ margin:0; color:var(--sub); font-size:14.5px; line-height:1.75; }',
+'  .stage{ background:var(--card); border:1px solid var(--line); border-radius:24px;',
+'    box-shadow:var(--shadow); padding:26px 18px 24px; text-align:center; position:relative; }',
+'  .stage-tag{ display:inline-block; background:var(--card2); color:var(--sub);',
+'    border:1px solid var(--line); font-size:12.5px; font-weight:900; letter-spacing:.1em;',
+'    padding:6px 16px; border-radius:999px; }',
+'  .plate{ position:relative; width:min(300px,72vw); aspect-ratio:1; margin:20px auto 6px;',
+'    border-radius:50%; display:grid; place-items:center;',
+'    background:radial-gradient(circle at 50% 42%, var(--card) 0 52%, var(--card2) 53% 68%, var(--gold-soft) 69% 71%, var(--card2) 72% 100%);',
+'    border:1px solid var(--line); box-shadow:inset 0 0 0 10px var(--card), 0 16px 34px rgba(0,0,0,.14); }',
+'  .plate .picon{ width:44%; height:44%; color:var(--gold); transition:opacity .2s ease, transform .25s ease; }',
+'  .plate .picon svg{ width:100%; height:100%; }',
+'  .stage[data-cat="main"] .plate .picon{ color:var(--red); }',
+'  .stage[data-cat="side"] .plate .picon{ color:var(--green); }',
+'  .stage[data-cat="drink"] .plate .picon{ color:var(--gold); }',
+'  .stage[data-cat="dessert"] .plate .picon{ color:var(--plum); }',
+'  .stage.serving .plate .picon{ opacity:.25; transform:scale(.92); }',
+'  .serving-txt{ position:absolute; inset:0; display:grid; place-items:center;',
+'    font-family:"Shippori Mincho",serif; font-weight:800; font-size:19px;',
+'    letter-spacing:.14em; color:var(--sub); opacity:0; transition:opacity .2s ease; }',
+'  .stage.serving .serving-txt{ opacity:1; }',
+'  .steam{ position:absolute; left:50%; top:6%; pointer-events:none; }',
+'  .steam span{ position:absolute; width:9px; height:44px; border-radius:50%;',
+'    background:linear-gradient(180deg, transparent, rgba(255,255,255,.8), transparent);',
+'    filter:blur(4px); opacity:0; }',
+'  .steam span:nth-child(1){ left:-34px; } .steam span:nth-child(2){ left:-4px; } .steam span:nth-child(3){ left:26px; }',
+'  .stage.revealed .steam span{ animation:rise 1.5s ease-out; }',
+'  .stage.revealed .steam span:nth-child(2){ animation-delay:.15s; }',
+'  .stage.revealed .steam span:nth-child(3){ animation-delay:.3s; }',
+'  @keyframes rise{ 0%{opacity:0; transform:translateY(16px) scaleY(.7);} 35%{opacity:.9;} 100%{opacity:0; transform:translateY(-52px) scaleY(1.25);} }',
+'  .dish-name{ font-family:"Shippori Mincho",serif; font-weight:800;',
+'    font-size:clamp(25px,5.4vw,38px); line-height:1.3; margin:14px 0 0; overflow-wrap:anywhere; }',
+'  .dish-desc{ color:var(--sub); font-size:15.5px; line-height:1.75; margin:8px auto 0; max-width:560px; }',
+'  .stage.revealed .stage-text{ animation:pop .45s ease; }',
+'  @keyframes pop{ 0%{transform:scale(.97); opacity:.4;} 55%{transform:scale(1.015);} 100%{transform:scale(1); opacity:1;} }',
+'  @media (prefers-reduced-motion: reduce){',
+'    .stage.revealed .stage-text, .stage.revealed .steam span{ animation:none; }',
+'    .plate .picon{ transition:none; }',
+'  }',
+'  .stations{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:18px; }',
+'  .station{ position:relative; overflow:hidden; cursor:pointer; text-align:center;',
+'    background:var(--card); color:var(--ink); border:1px solid var(--line);',
+'    border-radius:18px; box-shadow:var(--shadow); padding:16px 8px 18px; font:inherit;',
+'    display:flex; flex-direction:column; align-items:center; gap:7px;',
+'    transition:transform .15s ease; }',
+'  .station:not(:disabled):hover{ transform:translateY(-2px); }',
+'  .station:not(:disabled):active{ transform:translateY(0) scale(.98); }',
+'  .station:disabled{ cursor:not-allowed; }',
+'  .station .icon{ width:52px; height:52px; border-radius:50%; display:grid; place-items:center; color:#fff; }',
+'  .station .icon svg{ width:29px; height:29px; }',
+'  .station[data-cat="main"] .icon{ background:var(--red); }',
+'  .station[data-cat="side"] .icon{ background:var(--green); }',
+'  .station[data-cat="drink"] .icon{ background:var(--gold); }',
+'  .station[data-cat="dessert"] .icon{ background:var(--plum); }',
+'  .station .name{ font-family:"Shippori Mincho",serif; font-weight:800; font-size:16.5px; line-height:1.35; }',
+'  .station .status{ font-size:12.5px; font-weight:900; color:var(--green);',
+'    background:var(--card2); border:1px solid var(--line); padding:4px 12px; border-radius:999px; min-height:26px; }',
+'  .station:disabled .status{ color:var(--sub); }',
+'  .station:disabled .icon{ filter:grayscale(.55); opacity:.65; }',
+'  .station .fill{ position:absolute; left:0; bottom:0; height:5px; width:100%;',
+'    background:var(--gold); transform-origin:left; transform:scaleX(0); }',
+'  .stations-hint{ text-align:center; color:var(--sub); font-size:12.5px; margin:10px 0 0; }',
+'  .tray{ margin-top:22px; background:var(--card); border:1px solid var(--line);',
+'    border-radius:18px; box-shadow:var(--shadow); padding:16px 18px; }',
+'  .tray h2{ font-family:"Shippori Mincho",serif; font-size:18px; margin:0; }',
+'  .tray-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:12px; }',
+'  .tray-item{ background:var(--card2); border:1px dashed var(--line); border-radius:12px; padding:9px 11px; min-width:0; }',
+'  .tray-item .label{ font-size:11px; font-weight:700; color:var(--sub); letter-spacing:.06em; }',
+'  .tray-item .value{ font-weight:900; font-size:14.5px; margin-top:3px; overflow-wrap:anywhere; }',
+'  .tray-item .value.empty{ color:var(--sub); font-weight:500; }',
+'  footer{ text-align:center; color:var(--sub); font-size:12px; margin-top:28px; line-height:1.8; }',
+'  @media (max-width:640px){',
+'    main{ padding:18px 13px 46px; }',
+'    .stations{ grid-template-columns:1fr 1fr; }',
+'    .tray-grid{ grid-template-columns:1fr 1fr; }',
+'  }',
+'</style>',
+'</head>',
+'<body>',
+'<main>',
+'  <header>',
+'    <div class="ornament" aria-hidden="true">✦ ✦ ✦</div>',
+'    <h1>クリスマスビュッフェ</h1>',
+'    <p>好きなコーナーのボタンを押すと、真ん中のお皿に一品盛り付けられます。<br>',
+'    同じコーナーは30秒おかわり待ち。別のコーナーならすぐ行けます。</p>',
+'  </header>',
+'  <section class="stage" id="stage" aria-label="盛り付けられた一品">',
+'    <span class="stage-tag" id="stageTag">クリスマスビュッフェ</span>',
+'    <div class="plate">',
+'      <div class="steam" aria-hidden="true"><span></span><span></span><span></span></div>',
+'      <div class="picon" id="plateIcon" aria-hidden="true"></div>',
+'      <div class="serving-txt" aria-hidden="true">盛り付け中…</div>',
+'    </div>',
+'    <div class="stage-text" aria-live="polite">',
+'      <h2 class="dish-name" id="dishName">ようこそ、クリスマスビュッフェへ</h2>',
+'      <p class="dish-desc" id="dishDesc">お皿を持って、好きなコーナーのボタンを押してください。何が盛り付けられるかは、そのときのお楽しみ。</p>',
+'    </div>',
+'  </section>',
+'  <div class="stations" id="stations" role="group" aria-label="ビュッフェのコーナー"></div>',
+'  <p class="stations-hint">押したコーナーだけ30秒待ってね。ほかのコーナーはその間も回れます。</p>',
+'  <section class="tray" aria-label="あなたのお皿">',
+'    <h2>あなたのお皿</h2>',
+'    <div class="tray-grid" id="trayGrid"></div>',
+'  </section>',
+'  <footer>メリークリスマス！　おかわりは計画的に。</footer>',
+'</main>',
+'<script>',
+'(function(){',
+'  "use strict";',
+'  var MENU = /*BUFFET_MENU_START*/__BUFFET_MENU_JSON__/*BUFFET_MENU_END*/;',
+'  var CATS = [',
+'    { id:"main", name:"メインディッシュ" },',
+'    { id:"side", name:"サイドメニュー" },',
+'    { id:"drink", name:"ドリンク" },',
+'    { id:"dessert", name:"デザート" }',
+'  ];',
+'  var COOLDOWN_MS = 30000;',
+'  var SERVING_MS = 750;',
+'  var ICONS = {',
+'    main: \'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17h16"/><path d="M5 17a7 7 0 0 1 14 0"/><path d="M12 10V8"/><circle cx="12" cy="6.5" r="1.2"/><path d="M3 20h18"/></svg>\',',
+'    side: \'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16a8 8 0 0 1-16 0Z"/><path d="M8 12c0-2 1.5-3 4-3s4 1 4 3"/><path d="M9 21h6"/></svg>\',',
+'    drink: \'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10l-1.2 7a3.9 3.9 0 0 1-7.6 0Z"/><path d="M12 14v6"/><path d="M8.5 21h7"/><path d="M7.6 6.5h8.8"/></svg>\',',
+'    dessert: \'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21h14"/><path d="M6 21v-6h12v6"/><path d="M6 15c2 1.6 4 1.6 6 0s4-1.6 6 0"/><path d="M12 11V8"/><circle cx="12" cy="6" r="1.4"/></svg>\'',
+'  };',
+'  var state = {};',
+'  CATS.forEach(function(c){ state[c.id] = { result:null, lastPick:null, cooldownUntil:0, timer:null }; });',
+'  var servingId = null;',
+'  var stage = document.getElementById("stage");',
+'  var stageTag = document.getElementById("stageTag");',
+'  var plateIcon = document.getElementById("plateIcon");',
+'  var dishName = document.getElementById("dishName");',
+'  var dishDesc = document.getElementById("dishDesc");',
+'  var stationsEl = document.getElementById("stations");',
+'  var trayGrid = document.getElementById("trayGrid");',
+'  var els = {};',
+'  plateIcon.innerHTML = ICONS.main;',
+'  CATS.forEach(function(cat){',
+'    var btn = document.createElement("button");',
+'    btn.type = "button"; btn.className = "station";',
+'    btn.setAttribute("data-cat", cat.id);',
+'    btn.setAttribute("aria-label", cat.name + "コーナーで一品取る");',
+'    var icon = document.createElement("span"); icon.className = "icon"; icon.innerHTML = ICONS[cat.id];',
+'    var name = document.createElement("span"); name.className = "name"; name.textContent = cat.name;',
+'    var status = document.createElement("span"); status.className = "status"; status.textContent = "取りに行く";',
+'    var fill = document.createElement("span"); fill.className = "fill";',
+'    btn.appendChild(icon); btn.appendChild(name); btn.appendChild(status); btn.appendChild(fill);',
+'    btn.addEventListener("click", function(){ take(cat.id); });',
+'    stationsEl.appendChild(btn);',
+'    var item = document.createElement("div"); item.className = "tray-item";',
+'    var lab = document.createElement("div"); lab.className = "label"; lab.textContent = cat.name;',
+'    var val = document.createElement("div"); val.className = "value empty"; val.textContent = "まだ取ってない";',
+'    item.appendChild(lab); item.appendChild(val);',
+'    trayGrid.appendChild(item);',
+'    els[cat.id] = { btn:btn, status:status, fill:fill, trayValue:val };',
+'  });',
+'  function refreshButton(id){',
+'    var st = state[id]; var el = els[id];',
+'    var remain = st.cooldownUntil - Date.now();',
+'    if (servingId === id) {',
+'      el.btn.disabled = true; el.status.textContent = "盛り付け中…";',
+'      el.fill.style.transform = "scaleX(0)";',
+'    } else if (remain > 0) {',
+'      el.btn.disabled = true;',
+'      el.status.textContent = "あと " + Math.ceil(remain / 1000) + " 秒";',
+'      el.fill.style.transform = "scaleX(" + (1 - remain / COOLDOWN_MS) + ")";',
+'    } else {',
+'      el.btn.disabled = servingId !== null;',
+'      el.status.textContent = st.result ? "おかわりする" : "取りに行く";',
+'      el.fill.style.transform = "scaleX(0)";',
+'    }',
+'  }',
+'  function refreshAll(){ CATS.forEach(function(c){ refreshButton(c.id); }); }',
+'  function take(id){',
+'    var cat = CATS.filter(function(c){ return c.id === id; })[0];',
+'    var st = state[id];',
+'    var items = MENU[id] || [];',
+'    if (servingId !== null || Date.now() < st.cooldownUntil || !items.length) return;',
+'    var pool = items;',
+'    if (pool.length > 1 && st.lastPick) {',
+'      var filtered = pool.filter(function(d){ return d.name !== st.lastPick; });',
+'      if (filtered.length) pool = filtered;',
+'    }',
+'    var chosen = pool[Math.floor(Math.random() * pool.length)];',
+'    servingId = id;',
+'    stage.setAttribute("data-cat", id);',
+'    stage.classList.remove("revealed");',
+'    stage.classList.add("serving");',
+'    refreshAll();',
+'    var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;',
+'    setTimeout(function(){',
+'      servingId = null;',
+'      st.result = chosen; st.lastPick = chosen.name;',
+'      stageTag.textContent = cat.name;',
+'      plateIcon.innerHTML = ICONS[id];',
+'      dishName.textContent = chosen.name;',
+'      dishDesc.textContent = chosen.desc;',
+'      stage.classList.remove("serving");',
+'      void stage.offsetWidth;',
+'      stage.classList.add("revealed");',
+'      els[id].trayValue.textContent = chosen.name;',
+'      els[id].trayValue.classList.remove("empty");',
+'      st.cooldownUntil = Date.now() + COOLDOWN_MS;',
+'      if (st.timer) clearInterval(st.timer);',
+'      st.timer = setInterval(function(){',
+'        if (Date.now() >= st.cooldownUntil) { clearInterval(st.timer); st.timer = null; }',
+'        refreshButton(id);',
+'      }, 100);',
+'      refreshAll();',
+'    }, reduced ? 120 : SERVING_MS);',
+'  }',
+'  refreshAll();',
+'})();',
+'<\/script>',
+'</body>',
+'</html>',
+''
+  ].join("\n");
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
