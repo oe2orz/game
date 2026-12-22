@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
-    <title>クリスマスビュッフェ＆ドリンク</title>
+    <title>クリスマスビュッフェ＆ドリンク＆運勢</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -146,6 +146,7 @@
       .icon.wolf { background: color-mix(in srgb, var(--purple) 14%, transparent); color: var(--purple); }
       .icon.puzzle { background: color-mix(in srgb, var(--blue) 14%, transparent); color: var(--blue); }
       .icon.wordwolf { background: color-mix(in srgb, var(--purple) 14%, transparent); color: var(--purple); }
+      .icon.horoscope { background: color-mix(in srgb, var(--gold) 16%, transparent); color: var(--gold); }
       .meta-note {
         margin: 14px 6px -6px;
         font-size: 0.82rem;
@@ -214,7 +215,7 @@
         <span></span><span></span><span></span><span></span><span></span>
         <span></span><span></span><span></span><span></span>
       </div>
-      <h1>クリスマスビュッフェ<br />＆ドリンク</h1>
+      <h1>クリスマスビュッフェ<br />＆ドリンク＆運勢</h1>
       <p class="lede">
         遊びたいゲームを選んで開いてください。<br />
         コードのやり取りはチャットで進めます。
@@ -276,6 +277,25 @@
             <span class="meta">
               <span>1人から</span>
               <span>約3〜5分</span>
+            </span>
+          </span>
+          <span class="arrow" aria-hidden="true">›</span>
+        </a>
+        <a class="game" href="horoscope.html">
+          <span class="icon horoscope" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="24" cy="24" r="18" />
+              <circle cx="24" cy="24" r="11" />
+              <path d="M24 6v7M24 35v7M6 24h7M35 24h7M11.3 11.3l4.9 4.9M31.8 31.8l4.9 4.9M36.7 11.3l-4.9 4.9M16.2 31.8l-4.9 4.9" />
+              <path d="M24 19l1.6 3.4 3.7.4-2.7 2.5.7 3.7-3.3-1.9-3.3 1.9.7-3.7-2.7-2.5 3.7-.4z" />
+            </svg>
+          </span>
+          <span>
+            <h2>ホロスコープ</h2>
+            <p>名前・生年月日・出生時間・出生地を入力すると、ホロスコープ円と天体の位置が表示される。画像として保存もできる。</p>
+            <span class="meta">
+              <span>1人から</span>
+              <span>PNG保存可</span>
             </span>
           </span>
           <span class="arrow" aria-hidden="true">›</span>
