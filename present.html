@@ -1,0 +1,1310 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>ロシアンプレゼント交換会</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@500;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  button, select, summary, input:not([type="checkbox"],[type="radio"]) { min-height: 2.75rem; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+</style>
+<style>
+  :root{
+    --bg:#eef3ec; --bg2:#dde8da; --card:#fffdf6; --card2:#f4efe0;
+    --ink:#1d2b22; --muted:#5c6d60; --line:#c9d4c2;
+    --pine:#14532d; --pine2:#1c6b3c; --red:#b4232e; --red2:#d63a44;
+    --gold:#b8860b; --gold2:#d9a62e; --field:#ffffff;
+    --shadow:0 10px 28px rgba(20,60,35,.14);
+    --code-bg:#20342a; --code-ink:#e8f2df;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b1a13; --bg2:#10241a; --card:#152a1f; --card2:#1a3326;
+      --ink:#eef3e4; --muted:#a9bda6; --line:#2c4a38;
+      --pine:#2e9e5b; --pine2:#3cb56c; --red:#e0525e; --red2:#ef7280;
+      --gold:#e3b341; --gold2:#f0c75e; --field:#0f2118;
+      --shadow:0 10px 28px rgba(0,0,0,.45);
+      --code-bg:#08130d; --code-ink:#cfe8c8;
+    }
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Zen Kaku Gothic New",system-ui,sans-serif;
+    background:
+      radial-gradient(1100px 480px at 85% -120px, color-mix(in srgb, var(--gold2) 22%, transparent), transparent 60%),
+      radial-gradient(900px 520px at -10% 0%, color-mix(in srgb, var(--pine) 20%, transparent), transparent 55%),
+      linear-gradient(180deg,var(--bg),var(--bg2));
+    min-height:100vh;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:20px 16px 64px}
+  h1,h2,h3{font-family:"Kaisei Decol",serif;margin:0}
+  .lead{font-size:1.06rem;line-height:1.75;margin:6px 0 4px}
+  .lead strong{color:var(--red)}
+  .flow{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px;padding:0;list-style:none}
+  .flow li{
+    display:flex;align-items:center;gap:8px;background:var(--card);
+    border:1px solid var(--line);border-radius:999px;padding:7px 14px 7px 8px;
+    font-size:.86rem;font-weight:700;box-shadow:var(--shadow);
+  }
+  .flow .n{
+    width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+    background:var(--pine);color:#fff;font-size:.82rem;flex:none;
+  }
+  .flow li:nth-child(2) .n{background:var(--gold)}
+  .flow li:nth-child(3) .n{background:var(--red)}
+
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 16px}
+  .tab{
+    appearance:none;border:2px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:16px;padding:12px 6px;font:inherit;font-weight:900;font-size:.98rem;
+    cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;
+    transition:border-color .15s, transform .15s;
+  }
+  .tab small{font-weight:700;color:var(--muted);font-size:.72rem}
+  .tab[aria-selected="true"]{border-color:var(--red);box-shadow:var(--shadow)}
+  .tab[aria-selected="true"] small{color:var(--red)}
+  .tab:active{transform:scale(.98)}
+
+  .panel{
+    background:var(--card);border:1px solid var(--line);border-radius:22px;
+    padding:22px 20px;box-shadow:var(--shadow);
+  }
+  .panel[hidden]{display:none}
+  .panel h2{font-size:1.45rem;margin-bottom:6px}
+  .panel .sub{color:var(--muted);line-height:1.7;margin:0 0 18px;font-size:.94rem}
+  label.f{display:block;font-weight:900;font-size:.9rem;margin:16px 0 6px}
+  label.f:first-of-type{margin-top:0}
+  input[type="text"],textarea{
+    width:100%;font:inherit;color:var(--ink);background:var(--field);
+    border:2px solid var(--line);border-radius:14px;padding:12px 14px;
+  }
+  textarea{resize:vertical;line-height:1.6}
+  input:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(--gold2) 55%,transparent);border-color:var(--gold)}
+  .hint{color:var(--muted);font-size:.82rem;line-height:1.65;margin-top:6px}
+  .btn{
+    appearance:none;border:none;cursor:pointer;font:inherit;font-weight:900;
+    border-radius:999px;padding:13px 26px;font-size:1rem;color:#fff;
+    background:linear-gradient(180deg,var(--red2),var(--red));
+    box-shadow:0 6px 16px color-mix(in srgb,var(--red) 40%,transparent);
+    transition:transform .12s, filter .12s;display:inline-flex;align-items:center;gap:9px;justify-content:center;
+  }
+  .btn:hover{filter:brightness(1.06)}
+  .btn:active{transform:scale(.97)}
+  .btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+  .btn.pine{background:linear-gradient(180deg,var(--pine2),var(--pine));box-shadow:0 6px 16px color-mix(in srgb,var(--pine) 40%,transparent)}
+  .btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+  .btn.small{padding:9px 18px;font-size:.9rem}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+  .msg{font-weight:700;font-size:.9rem;line-height:1.6}
+  .msg.err{color:var(--red)}
+  .msg.ok{color:var(--pine2)}
+
+  .codebox{margin-top:18px;background:var(--code-bg);border-radius:16px;padding:16px}
+  .codebox[hidden]{display:none}
+  .codebox p{color:var(--code-ink);margin:0 0 10px;font-weight:700;font-size:.9rem;line-height:1.65}
+  .codebox textarea{
+    background:rgba(255,255,255,.07);color:var(--code-ink);border-color:rgba(255,255,255,.25);
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.78rem;word-break:break-all;
+  }
+  .codebox .row{margin-top:12px}
+  .codebox .msg.ok{color:#9fe8a8}
+  .codebox .msg.err{color:#ffb3ba}
+
+  /* wrapped preview */
+  .wrap-preview{display:flex;align-items:center;gap:18px;margin-top:20px;background:var(--card2);border:1px dashed var(--line);border-radius:16px;padding:16px}
+  .wrap-preview[hidden]{display:none}
+  .wrap-preview .tag{font-weight:900}
+  .wrap-preview .tag small{display:block;color:var(--muted);font-weight:700;margin-top:3px;line-height:1.6}
+
+  /* gift box (CSS) */
+  .gift{position:relative;width:74px;height:64px;flex:none}
+  .gift .body{
+    position:absolute;left:4px;right:4px;bottom:0;height:46px;border-radius:5px;
+    background:var(--box,#b4232e);
+  }
+  .gift .lid{
+    position:absolute;left:0;right:0;bottom:42px;height:15px;border-radius:5px;
+    background:color-mix(in srgb,var(--box,#b4232e) 78%,#000);
+    transition:transform .55s cubic-bezier(.3,1.6,.5,1), opacity .4s;
+    transform-origin:20% 100%;z-index:2;
+  }
+  .gift .ribbon-v{position:absolute;top:0;bottom:0;left:50%;width:13px;transform:translateX(-50%);background:var(--rib,#d9a62e);z-index:1}
+  .gift .lid .ribbon-v{bottom:auto;height:15px}
+  .gift .bow{position:absolute;bottom:54px;left:50%;width:34px;height:18px;transform:translateX(-50%);z-index:3;transition:transform .55s,opacity .4s}
+  .gift .bow::before,.gift .bow::after{
+    content:"";position:absolute;top:2px;width:16px;height:14px;border:4px solid var(--rib,#d9a62e);border-radius:50%;
+  }
+  .gift .bow::before{left:0;transform:rotate(-24deg)}
+  .gift .bow::after{right:0;transform:rotate(24deg)}
+  .gift.stripes .body{background:repeating-linear-gradient(45deg,var(--box) 0 12px,color-mix(in srgb,var(--box) 72%,#fff) 12px 24px)}
+  .gift.dots .body{background-image:radial-gradient(rgba(255,255,255,.55) 3.2px,transparent 3.6px);background-size:17px 17px;background-color:var(--box)}
+  .gift.open .lid{transform:translate(-26px,-34px) rotate(-38deg);opacity:0}
+  .gift.open .bow{transform:translate(-50%,-40px) rotate(-30deg);opacity:0}
+  .gift .glow{
+    position:absolute;left:50%;bottom:38px;width:10px;height:10px;border-radius:50%;
+    transform:translateX(-50%) scale(0);background:radial-gradient(circle,#ffe9a8,rgba(255,210,90,0) 70%);
+    transition:transform .6s ease-out;pointer-events:none;z-index:0;
+  }
+  .gift.open .glow{transform:translateX(-50%) scale(11)}
+  @keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-4deg)}40%{transform:rotate(4deg)}60%{transform:rotate(-3deg)}80%{transform:rotate(3deg)}}
+  .gift.shaking{animation:shake .55s ease-in-out}
+
+  /* participant list */
+  .people{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;padding:0;list-style:none}
+  .people li{
+    display:flex;align-items:center;gap:9px;background:var(--card2);
+    border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 16px;font-weight:900;
+  }
+  .people .mini{width:26px;height:22px;position:relative;flex:none}
+  .people .mini i{position:absolute;left:2px;right:2px;bottom:0;height:16px;border-radius:3px;background:var(--box,#b4232e)}
+  .people .mini i::before{content:"";position:absolute;left:-2px;right:-2px;top:-5px;height:6px;border-radius:3px;background:color-mix(in srgb,var(--box,#b4232e) 75%,#000)}
+  .people .mini i::after{content:"";position:absolute;top:-5px;bottom:0;left:50%;width:5px;transform:translateX(-50%);background:#d9a62e}
+  .people button{
+    appearance:none;border:none;background:transparent;color:var(--muted);cursor:pointer;
+    width:36px;height:36px;border-radius:50%;font-size:1rem;font-weight:900;line-height:1;
+  }
+  .people button:hover{color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}
+  .empty{color:var(--muted);font-size:.92rem;margin-top:14px;line-height:1.7}
+  .count{font-weight:900;margin-top:20px}
+  .count span{color:var(--red);font-size:1.25rem}
+
+  details.direct{margin-top:18px;border:1px solid var(--line);border-radius:16px;padding:4px 16px 16px;background:var(--card2)}
+  details.direct summary{cursor:pointer;font-weight:900;padding:12px 0;list-style:none}
+  details.direct summary::-webkit-details-marker{display:none}
+  details.direct summary::before{content:"＋ ";color:var(--red)}
+  details.direct[open] summary::before{content:"－ "}
+
+  .dudbox{margin-top:22px;border:2px dashed color-mix(in srgb,var(--red) 55%,transparent);border-radius:18px;padding:18px;background:color-mix(in srgb,var(--red) 5%,var(--card))}
+  .dudbox h3{font-size:1.12rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .switch{margin-left:auto;display:inline-flex;align-items:center;gap:9px;font-family:"Zen Kaku Gothic New",sans-serif;font-size:.88rem;font-weight:900;cursor:pointer;padding:6px 0}
+  .switch input{appearance:none;width:52px;height:30px;border-radius:999px;background:var(--line);position:relative;cursor:pointer;transition:background .2s;flex:none;margin:0}
+  .switch input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+  .switch input:checked{background:var(--red)}
+  .switch input:checked::after{left:25px}
+  .dudfields{margin-top:6px}
+  .dudfields[hidden]{display:none}
+
+  /* draw */
+  .names{display:flex;flex-wrap:wrap;gap:9px;margin-top:8px}
+  .namechip{
+    appearance:none;font:inherit;font-weight:900;cursor:pointer;border-radius:999px;
+    border:2px solid var(--line);background:var(--field);color:var(--ink);padding:10px 20px;
+    transition:border-color .15s, background .15s;
+  }
+  .namechip[aria-pressed="true"]{border-color:var(--pine);background:color-mix(in srgb,var(--pine) 14%,var(--field));color:var(--pine2)}
+  .boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:14px;margin-top:22px}
+  .boxbtn{
+    appearance:none;border:2px solid var(--line);background:var(--card2);border-radius:18px;
+    cursor:pointer;padding:22px 6px 16px;display:flex;flex-direction:column;align-items:center;gap:12px;
+    font:inherit;color:var(--muted);font-weight:900;font-size:.8rem;transition:border-color .15s, transform .15s;
+  }
+  .boxbtn:hover:not(:disabled){border-color:var(--gold2);transform:translateY(-3px)}
+  .boxbtn:disabled{cursor:default}
+  .boxbtn.dim{opacity:.38}
+  .boxbtn.picked{border-color:var(--gold2);background:color-mix(in srgb,var(--gold2) 14%,var(--card2))}
+
+  .reveal{
+    margin-top:24px;border-radius:20px;padding:26px 22px;text-align:center;position:relative;overflow:hidden;
+    background:linear-gradient(160deg,color-mix(in srgb,var(--gold2) 20%,var(--card)),var(--card2));
+    border:2px solid var(--gold2);
+  }
+  .reveal[hidden]{display:none}
+  .reveal.dud{background:var(--card2);border-color:var(--line)}
+  .reveal .from{font-weight:900;color:var(--muted);letter-spacing:.04em}
+  .reveal .gname{font-family:"Kaisei Decol",serif;font-size:clamp(1.7rem,6vw,2.5rem);line-height:1.35;margin:10px 0 8px}
+  .reveal .gdesc{line-height:1.85;max-width:34em;margin:0 auto;white-space:pre-wrap}
+  .reveal .stamp{
+    display:inline-block;margin-top:16px;border:3px solid var(--red);color:var(--red);
+    font-weight:900;border-radius:8px;padding:5px 16px;transform:rotate(-4deg);letter-spacing:.14em;
+  }
+  .reveal .title-badge{
+    display:inline-block;margin-top:16px;background:var(--pine);color:#fff;font-weight:900;
+    border-radius:999px;padding:7px 18px;font-size:.88rem;
+  }
+  .reveal.dud .title-badge{background:#5b5b5b}
+  @keyframes pop{0%{transform:scale(.92);opacity:0}60%{transform:scale(1.02)}100%{transform:scale(1);opacity:1}}
+  .reveal.pop{animation:pop .45s ease-out}
+
+  .results{margin-top:22px;border-top:1px solid var(--line);padding-top:18px}
+  .results[hidden]{display:none}
+  .results ul{line-height:2;padding-left:1.2em;margin:10px 0}
+  .confetti{position:fixed;top:-16px;width:9px;height:14px;z-index:60;pointer-events:none;border-radius:2px}
+  @keyframes fall{to{transform:translateY(108vh) rotate(680deg)}}
+  footer{color:var(--muted);font-size:.82rem;line-height:1.75;margin-top:26px;text-align:center}
+  @media (max-width:560px){
+    .panel{padding:20px 15px}
+    .tab{font-size:.9rem}
+    .boxes{grid-template-columns:repeat(3,1fr);gap:10px}
+    .gift{width:62px;height:54px}
+    .gift .body{height:39px}
+    .gift .lid{bottom:36px}
+    .gift .bow{bottom:47px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.01ms !important;transition-duration:.01ms !important}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="lead">みんなのプレゼントをシャッフルして配ります。<strong>自分のプレゼントが自分に当たることはありません</strong>。ただし包みは1つ余分。誰からのものでもない<strong>ハズレ</strong>が誰かに当たれば、その代わりに誰かのプレゼントが1つ余ります。</p>
+  <ol class="flow">
+    <li><span class="n">1</span>各自が包んでコードを司会へ</li>
+    <li><span class="n">2</span>司会がシャッフルして交換会コードを共有</li>
+    <li><span class="n">3</span>各自が包みを選んで開ける</li>
+  </ol>
+
+  <div class="tabs" role="tablist" aria-label="進め方">
+    <button class="tab" role="tab" id="tab-wrap" aria-selected="true" aria-controls="panel-wrap">包む<small>参加者</small></button>
+    <button class="tab" role="tab" id="tab-host" aria-selected="false" aria-controls="panel-host">シャッフル<small>司会</small></button>
+    <button class="tab" role="tab" id="tab-draw" aria-selected="false" aria-controls="panel-draw">引く<small>参加者</small></button>
+  </div>
+
+  <!-- 1. wrap -->
+  <section class="panel" id="panel-wrap" role="tabpanel" aria-labelledby="tab-wrap">
+    <h2>プレゼントを包む</h2>
+    <p class="sub">名前・プレゼント・説明文を入れて包むと、コードができます。コードを司会に送ってください。中身はコードからは読めない形になっています。</p>
+    <label class="f" for="w-name">あなたの名前</label>
+    <input type="text" id="w-name" maxlength="20" placeholder="例：渚トラウト" autocomplete="off">
+    <label class="f" for="w-gift">プレゼント</label>
+    <input type="text" id="w-gift" maxlength="40" placeholder="例：深夜の水辺の写真集" autocomplete="off">
+    <label class="f" for="w-desc">説明文</label>
+    <textarea id="w-desc" rows="3" maxlength="200" placeholder="例：眠れない夜に開くと、少しだけ落ち着く一冊。お気に入りのページに栞を挟んでおきました。"></textarea>
+    <div class="row">
+      <button class="btn" id="w-make">包んでコードを作る</button>
+      <span class="msg err" id="w-err" role="alert"></span>
+    </div>
+    <div class="wrap-preview" id="w-preview" hidden>
+      <div class="gift" id="w-giftbox" aria-hidden="true"><span class="glow"></span><span class="body"></span><span class="ribbon-v"></span><span class="lid"><span class="ribbon-v"></span></span><span class="bow"></span></div>
+      <p class="tag" id="w-tag"></p>
+    </div>
+    <div class="codebox" id="w-codebox" hidden>
+      <p>このコードを司会に送ってください。</p>
+      <textarea id="w-code" rows="3" readonly aria-label="プレゼントコード"></textarea>
+      <div class="row">
+        <button class="btn pine small" id="w-copy">コードをコピー</button>
+        <span class="msg ok" id="w-copied" aria-live="polite"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. host -->
+  <section class="panel" id="panel-host" role="tabpanel" aria-labelledby="tab-host" hidden>
+    <h2>集めてシャッフルする</h2>
+    <p class="sub">参加者から届いたコードを貼り付けて読み込んでください。複数まとめて貼っても大丈夫です。包みの中身はここでは表示されません。</p>
+    <label class="f" for="h-paste">プレゼントコードを貼る</label>
+    <textarea id="h-paste" rows="3" placeholder="PG2.… のコードを貼り付け（複数可）"></textarea>
+    <div class="row">
+      <button class="btn pine" id="h-load">読み込む</button>
+      <button class="btn ghost small" id="h-sample">サンプル4人で試す</button>
+      <span class="msg" id="h-loadmsg" aria-live="polite"></span>
+    </div>
+
+    <details class="direct">
+      <summary>コードなしで直接追加する（司会が中身を知っている場合）</summary>
+      <label class="f" for="d-name">名前</label>
+      <input type="text" id="d-name" maxlength="20" autocomplete="off">
+      <label class="f" for="d-gift">プレゼント</label>
+      <input type="text" id="d-gift" maxlength="40" autocomplete="off">
+      <label class="f" for="d-desc">説明文</label>
+      <textarea id="d-desc" rows="2" maxlength="200"></textarea>
+      <div class="row">
+        <button class="btn ghost small" id="d-add">この包みを追加</button>
+        <span class="msg err" id="d-err" role="alert"></span>
+      </div>
+    </details>
+
+    <p class="count">集まった包み：<span id="h-count">0</span> 個<span class="hint" id="h-need">（3人以上でシャッフルできます）</span></p>
+    <ul class="people" id="h-people"></ul>
+    <p class="empty" id="h-empty">まだ包みがありません。コードを読み込むか、サンプルで試してみてください。</p>
+    <div class="row" id="h-clear-row" hidden>
+      <button class="btn ghost small" id="h-clear">全部消す</button>
+    </div>
+
+    <div class="dudbox">
+      <h3>ハズレの包みを1つ混ぜる
+        <label class="switch"><input type="checkbox" id="h-dud-on" checked>混ぜる</label>
+      </h3>
+      <p class="hint">誰からのものでもない包みです。誰かに当たるか、誰にも当たらず余るかはシャッフル次第。当たった人の代わりに、誰かのプレゼントが1つ余ります。</p>
+      <div class="dudfields" id="h-dud-fields">
+        <label class="f" for="h-dud-name">ハズレの中身</label>
+        <input type="text" id="h-dud-name" maxlength="40" autocomplete="off">
+        <label class="f" for="h-dud-desc">説明文</label>
+        <textarea id="h-dud-desc" rows="2" maxlength="200"></textarea>
+        <div class="row">
+          <button class="btn ghost small" id="h-dud-random">ハズレをランダムに決める</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <button class="btn" id="h-shuffle" disabled>シャッフルして交換会コードを作る</button>
+      <span class="msg err" id="h-err" role="alert"></span>
+    </div>
+    <div class="codebox" id="h-codebox" hidden>
+      <p>交換会コードができました。チャットで全員に共有してください。各自「引く」タブに貼って、自分の名前を選んで包みを開けます。</p>
+      <textarea id="h-code" rows="4" readonly aria-label="交換会コード"></textarea>
+      <div class="row">
+        <button class="btn pine small" id="h-copy">コードをコピー</button>
+        <button class="btn ghost small" id="h-godraw" style="color:var(--code-ink);border-color:rgba(255,255,255,.4)">この端末で引く画面へ</button>
+        <span class="msg ok" id="h-copied" aria-live="polite"></span>
+      </div>
+    </div>
+
+    <div class="results" id="h-results" hidden>
+      <h3>全員の結果（司会用）</h3>
+      <p class="hint">交換会が終わってから開いてください。参加者が先に見ると楽しみが減ります。</p>
+      <div class="row" style="margin-top:10px">
+        <button class="btn ghost small" id="h-show-results">結果を見る</button>
+      </div>
+      <ul id="h-result-list" hidden></ul>
+    </div>
+  </section>
+
+  <!-- 3. draw -->
+  <section class="panel" id="panel-draw" role="tabpanel" aria-labelledby="tab-draw" hidden>
+    <h2>包みを引く</h2>
+    <p class="sub">司会から届いた交換会コードを貼って、自分の名前を選んでください。並んだ包みから1つ選ぶと、あなたのプレゼントが開きます。</p>
+    <label class="f" for="x-paste">交換会コードを貼る</label>
+    <textarea id="x-paste" rows="3" placeholder="PX2.… のコードを貼り付け"></textarea>
+    <div class="row">
+      <button class="btn pine" id="x-load">読み込む</button>
+      <span class="msg" id="x-loadmsg" aria-live="polite"></span>
+    </div>
+
+    <div id="x-stage" hidden>
+      <label class="f">あなたの名前</label>
+      <div class="names" id="x-names" role="group" aria-label="名前を選ぶ"></div>
+      <p class="hint" id="x-guide">名前を選ぶと包みが並びます。シャッフルで決まった行き先は、どの包みを選んでも変わりません。引き直しても同じプレゼントです。</p>
+      <div class="boxes" id="x-boxes"></div>
+      <div class="reveal" id="x-reveal" hidden aria-live="polite"></div>
+      <div class="row" id="x-again-row" hidden>
+        <button class="btn ghost small" id="x-again">包み直してもう一度選ぶ</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>自分のプレゼントが自分に届くことはありません。ハズレを混ぜた場合、包みは人数より1つ多く並び、1つだけ誰の手にも渡らずに余ります。</footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------- tabs ---------- */
+  var tabs = [["tab-wrap","panel-wrap"],["tab-host","panel-host"],["tab-draw","panel-draw"]];
+  function showTab(tabId){
+    tabs.forEach(function(pair){
+      var on = pair[0] === tabId;
+      $(pair[0]).setAttribute("aria-selected", on ? "true" : "false");
+      $(pair[1]).hidden = !on;
+    });
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+  tabs.forEach(function(pair){
+    $(pair[0]).addEventListener("click", function(){ showTab(pair[0]); });
+  });
+
+  /* ---------- code encode / decode ---------- */
+  function bytesToB64url(bytes){
+    var s = "", CH = 8192;
+    for (var i = 0; i < bytes.length; i += CH){
+      s += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+    }
+    return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  }
+  function b64urlToBytes(str){
+    var b64 = str.replace(/-/g,"+").replace(/_/g,"/");
+    while (b64.length % 4) b64 += "=";
+    var bin = atob(b64), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+
+  /* ---------- short codes (PG2 / PX2) ----------
+     Free text is packed with a static Huffman code: frequent kana get
+     short codes, common kanji and common words/phrases are single
+     symbols, everything else falls back to an escape. The symbol table
+     below (contents, order and weights) IS the PG2/PX2 format: changing
+     any of it makes previously issued codes unreadable, so a future
+     change needs a new prefix (PG3/PX3), not an edit here. DUDS order
+     is part of the format too (the exchange code stores only its index
+     when the dud is a built-in one); only ever append to DUDS. */
+  var CODE_HIRA_W = {
+    "い":3500,"う":2800,"し":2600,"ん":2500,"か":2300,"た":2200,"て":2100,"に":2000,
+    "の":1900,"は":1800,"を":1700,"が":1600,"と":1500,"で":1400,"も":1300,"ま":1200,
+    "ら":1100,"す":1100,"れ":1000,"る":1000,"な":950,"さ":900,"あ":850,"き":800,
+    "く":800,"っ":800,"こ":750,"お":700,"え":650,"け":600,"せ":600,"つ":600,
+    "ち":550,"り":550,"わ":500,"だ":500,"そ":450,"よ":450,"み":450,"め":400,
+    "む":400,"ね":400,"ひ":350,"ふ":350,"へ":350,"ほ":350,"や":350,"じ":350,
+    "ょ":350,"ゆ":300,"ろ":300,"ご":300,"ど":300,"ゃ":300,"ぎ":250,"ず":250,
+    "ば":250,"ゅ":250,"ぐ":200,"げ":200,"ぶ":200,"ぼ":200,"ざ":200,"ぞ":150,
+    "べ":150,"ぬ":150,"ぱ":100,"ぜ":100,"ぴ":80,"ぷ":80,"ぽ":80,"ぺ":50,
+    "ぢ":50,"づ":50,"ぁ":50,"ぃ":50,"ぅ":50,"ぇ":50,"ぉ":50,"ゎ":20,"ゐ":10,"ゑ":10
+  };
+  var CODE_KANJI =
+    "日本人年月日時分秒週間今今日明日昨日今年去年来年午前午後朝昼晩夜春夏秋冬天気雨雪風雲空海山川森花木葉鳥魚犬猫馬" +
+    "食飲買売作会行来見聞読書話思考知忘覚教習働遊歩走止帰入出開閉始終続変使持取置送届受渡貸借返探見つ" +
+    "私僕俺君彼彼女友達家族先生学生学校会社店駅道車電飛行機船部屋家窓扉机椅子本紙手紙写真絵音楽映画歌声言葉字文" +
+    "大小高低長短明暗強弱新古早遅多少重軽厚薄太細広狭暑寒熱涼冷温甘辛酸苦美味楽嬉悲忙暇元気健康安全便利簡単難易危大丈夫" +
+    "赤青白黒黄緑茶灰金銀色形音光影力心体頭顔目耳口鼻手足指声涙笑夢希望未来過去現在思出記憶約束秘密宝物大切特別普通有名人気" +
+    "円万千百十個本枚台匹頭羽冊杯皿箱袋瓶缶詰合升斗石斤両寸尺里町市村県区国世界島港橋城寺神社仏教会館園庭畑田野原林谷池湖泉滝岩砂浜岸波潮" +
+    "写真集夜眠気栞挟落着一冊深水辺星結晶冬間付本物角度変光旅先山上酸謎解最後封編目緩味回違見空万華鏡手編" +
+    "好愛恋結婚誕生祝祭礼儀式典会場席券札硬貨財布鍵時計眼鏡傘靴鞄帽服着物帯紐糸針布革毛綿絹麻紙木竹石鉄銅銀金玉貝角骨皮肉血汗涙息声" +
+    "始終途中側辺周囲中央端角丸四角三角形線点面体積量質温度湿度圧力速度距離時間空間方向位置場所住所電話番号名前年齢性別職業趣味特技資格免許試験問題答質問意見理由原因結果方法手段道具材料原料製品商品値段割引無料有料税金給料貯金借金利息保険病院薬病気怪我治療予防注射手術検査診断処方箋";
+  var CODE_WORDS = ("クリスマス メリークリスマス プレゼント サンタクロース サンタ トナカイ ツリー オーナメント " +
+    "イルミネーション ケーキ ショートケーキ チョコレート クッキー キャンディ マフラー 手袋 帽子 セーター コート " +
+    "ピアス ネックレス ブレスレット リング 香水 ハンドクリーム 入浴剤 アロマ キャンドル 写真集 写真 カメラ 小説 漫画 " +
+    "絵本 ノート 手帳 万年筆 ボールペン 消しゴム ブックマーク マグカップ グラス ワイン コーヒー 紅茶 お茶 ジャム " +
+    "はちみつ チーズ お菓子 スイーツ チケット プラネタリウム 映画 音楽 レコード ゲーム パズル 万華鏡 ぬいぐるみ 人形 " +
+    "花束 ドライフラワー 観葉植物 多肉植物 ハンカチ タオル バッグ 財布 キーホルダー ストラップ シール ステッカー " +
+    "ポストカード 手紙 メッセージカード カード ありがとう ありがとうございます おめでとう ください ほしい 欲しい " +
+    "お気に入り 大好き 好き 嬉しい 楽しい 美味しい おいしい かわいい 可愛い 素敵 きれい 綺麗 あったかい 温かい 暖かい " +
+    "冷たい 甘い 酸っぱい 眠れない 眠い 落ち着く 癒し 今日 明日 昨日 今年 来年 毎日 いつも ずっと たくさん 少し " +
+    "ちょっと とても すごく 本当に たぶん きっと もちろん ぜひ よろしく お願いします します しました しています " +
+    "している です ます でした ました ません たい こと もの ところ みんな 誰か 何か これ それ あれ この その あの " +
+    "ここ そこ どうぞ でも けど そして それから だから ので から まで より くらい だけ みたい ように 買いました " +
+    "買った 作りました 作った 手作り 手編み 選んだ 見つけた 拾った 焼きました 編みました 挟んで 入れて 入っています " +
+    "開くと 使って 使えます 読んで 食べて 飲んで 付けて 持って 行って 星空 夜空 満月 流れ星 虹 桜 紅葉 向日葵 薔薇 " +
+    "チューリップ ラベンダー ミント レモン いちご りんご みかん ぶどう バナナ オレンジ メロン スイカ マンゴー " +
+    "ガラス 木製 陶器 金属 革 プラスチック シリコン ステンレス ウール コットン リネン シルク カシミヤ デニム レザー " +
+    "レース チェック ストライプ ドット 花柄 無地 ピンク ブルー グリーン レッド イエロー ホワイト ブラック ブラウン " +
+    "グレー ベージュ ネイビー パープル 水色 大きい 小さい 大きな 小さな 新しい 古い 良い 高い 安い 早い 遅い 強い 弱い " +
+    "重い 軽い 長い 短い 明るい 暗い 暑い 寒い 涼しい 忙しい 元気 健康 安全 便利 簡単 難しい 大丈夫 すごい 素晴らしい " +
+    "びっくり 感動 幸せ 笑顔 夢 希望 未来 思い出 約束 秘密 サプライズ 宝物 大切 特別 人気 おすすめ 限定 無料 千円 万円 " +
+    "深夜 真夜中 夕方 朝日 夕日 水辺 結晶 一冊").split(" ");
+  var CODE_PUNCT = "。、！？「」『』（）…〜：；％＠＃＄＆＊＋＝｜／＜＞｛｝［］＾＿・ー♡☆♪★♥❄☃";
+
+  var codeTableCache = null;
+  function codeTable(){
+    if (codeTableCache) return codeTableCache;
+    var symbols = []; /* {kind, value, weight, depth, code} */
+    function add(kind, value, weight){
+      symbols.push({kind:kind, value:value, weight:weight, depth:0, code:0});
+    }
+    var i, ch, o;
+    for (o = 0x3041; o <= 0x3096; o++){
+      ch = String.fromCharCode(o);
+      add("char", ch, CODE_HIRA_W[ch] || 80);
+    }
+    for (o = 0x30A1; o <= 0x30F6; o++) add("char", String.fromCharCode(o), 220);
+    for (i = 0; i < CODE_PUNCT.length; i++){
+      ch = CODE_PUNCT[i];
+      add("char", ch, (ch === "。" || ch === "、") ? 1600 : (ch === "ー" ? 1200 : 250));
+    }
+    var seen = Object.create(null);
+    symbols.forEach(function(s){ if (s.kind === "char") seen[s.value] = true; });
+    for (i = 0; i < CODE_KANJI.length; i++){
+      ch = CODE_KANJI[i];
+      if (seen[ch]) continue;
+      seen[ch] = true;
+      add("char", ch, 90);
+    }
+    /* kanji that appear inside dictionary words also get their own symbol,
+       so they stay cheap when the whole word does not match */
+    CODE_WORDS.forEach(function(w){
+      for (var j = 0; j < w.length; j++){
+        var c = w[j], cp = c.charCodeAt(0);
+        if (cp >= 0x4E00 && cp <= 0x9FFF && !seen[c]){
+          seen[c] = true;
+          add("char", c, 70);
+        }
+      }
+    });
+    CODE_WORDS.forEach(function(w){
+      add("word", w, w.length <= 3 ? 140 : (w.length <= 5 ? 70 : 40));
+    });
+    add("sep", null, 1200);
+    add("end", null, 500);
+    add("escA", null, 250);  /* + 7 bits: ASCII */
+    add("escK", null, 350);  /* + 15 bits: kanji U+4E00..U+9FFF */
+    add("escO", null, 80);   /* + 21 bits: any other code point */
+    "0123456789".split("").forEach(function(d){ add("char", d, 180); });
+    "０１２３４５６７８９".split("").forEach(function(d){ add("char", d, 80); });
+    add("char", " ", 300);
+    add("char", "\n", 150);
+
+    /* Huffman depths: repeatedly merge the two lightest groups.
+       Ties break by creation order, so encoder and decoder agree. */
+    var heap = [];
+    var seq = symbols.length;
+    function heapPush(node){
+      heap.push(node);
+      var i = heap.length - 1;
+      while (i > 0){
+        var p = (i - 1) >> 1;
+        if (heap[p].w < heap[i].w || (heap[p].w === heap[i].w && heap[p].seq < heap[i].seq)) break;
+        var t = heap[p]; heap[p] = heap[i]; heap[i] = t;
+        i = p;
+      }
+    }
+    function heapPop(){
+      var top = heap[0], last = heap.pop();
+      if (heap.length){
+        heap[0] = last;
+        var i = 0;
+        for (;;){
+          var l = i * 2 + 1, r = l + 1, m = i;
+          if (l < heap.length && (heap[l].w < heap[m].w || (heap[l].w === heap[m].w && heap[l].seq < heap[m].seq))) m = l;
+          if (r < heap.length && (heap[r].w < heap[m].w || (heap[r].w === heap[m].w && heap[r].seq < heap[m].seq))) m = r;
+          if (m === i) break;
+          var t = heap[m]; heap[m] = heap[i]; heap[i] = t;
+          i = m;
+        }
+      }
+      return top;
+    }
+    symbols.forEach(function(s, idx){ heapPush({w:s.weight, seq:idx, group:[idx]}); });
+    while (heap.length > 1){
+      var a = heapPop(), b = heapPop();
+      var group = a.group.concat(b.group);
+      group.forEach(function(idx){ symbols[idx].depth++; });
+      heapPush({w:a.w + b.w, seq:seq++, group:group});
+    }
+
+    /* canonical codes from depths, ordered by (depth, symbol index) */
+    var order = symbols.map(function(s, idx){ return idx; });
+    order.sort(function(x, y){ return symbols[x].depth - symbols[y].depth || x - y; });
+    var code = 0, prevLen = 0, maxDepth = 0;
+    var byChar = Object.create(null), byWord = Object.create(null),
+        special = Object.create(null), decodeMap = {};
+    order.forEach(function(idx){
+      var s = symbols[idx], len = s.depth;
+      code <<= (len - prevLen);
+      s.code = code;
+      code++;
+      prevLen = len;
+      if (len > maxDepth) maxDepth = len;
+      decodeMap[(1 << len) | s.code] = idx;
+      if (s.kind === "char") byChar[s.value] = s;
+      else if (s.kind === "word") byWord[s.value] = s;
+      else special[s.kind] = s;
+    });
+    var wordsByFirst = Object.create(null);
+    CODE_WORDS.forEach(function(w){
+      var f = w[0];
+      if (!wordsByFirst[f]) wordsByFirst[f] = [];
+      wordsByFirst[f].push(w);
+    });
+    Object.keys(wordsByFirst).forEach(function(f){
+      wordsByFirst[f].sort(function(x, y){ return y.length - x.length; });
+    });
+    codeTableCache = {
+      symbols:symbols, byChar:byChar, byWord:byWord, special:special,
+      decodeMap:decodeMap, maxDepth:maxDepth, wordsByFirst:wordsByFirst
+    };
+    return codeTableCache;
+  }
+
+  function packFields(fields){
+    var t = codeTable();
+    var bytes = [], cur = 0, curBits = 0;
+    function writeBits(value, len){
+      for (var i = len - 1; i >= 0; i--){
+        cur = (cur << 1) | ((value >> i) & 1);
+        if (++curBits === 8){ bytes.push(cur); cur = 0; curBits = 0; }
+      }
+    }
+    function writeSym(s){ writeBits(s.code, s.depth); }
+    function writeText(str){
+      var i = 0;
+      while (i < str.length){
+        var candidates = t.wordsByFirst[str[i]], matched = null;
+        if (candidates){
+          for (var k = 0; k < candidates.length; k++){
+            if (str.startsWith(candidates[k], i)){ matched = candidates[k]; break; }
+          }
+        }
+        if (matched){
+          writeSym(t.byWord[matched]);
+          i += matched.length;
+          continue;
+        }
+        var cp = str.codePointAt(i);
+        var ch = String.fromCodePoint(cp);
+        var sym = t.byChar[ch];
+        if (sym) writeSym(sym);
+        else if (cp < 0x80){ writeSym(t.special.escA); writeBits(cp, 7); }
+        else if (cp >= 0x4E00 && cp <= 0x9FFF){ writeSym(t.special.escK); writeBits(cp - 0x4E00, 15); }
+        else { writeSym(t.special.escO); writeBits(cp, 21); }
+        i += ch.length;
+      }
+    }
+    fields.forEach(function(f, idx){
+      if (idx) writeSym(t.special.sep);
+      writeText(f);
+    });
+    writeSym(t.special.end);
+    if (curBits) bytes.push(cur << (8 - curBits));
+    return bytes;
+  }
+
+  function unpackFields(bytes, offset){
+    var t = codeTable();
+    var bitPos = offset * 8, totalBits = bytes.length * 8;
+    function readBit(){
+      if (bitPos >= totalBits) throw new Error("truncated");
+      var bit = (bytes[bitPos >> 3] >> (7 - (bitPos & 7))) & 1;
+      bitPos++;
+      return bit;
+    }
+    function readBits(len){
+      var v = 0;
+      for (var i = 0; i < len; i++) v = (v << 1) | readBit();
+      return v;
+    }
+    var fields = [""], symbolsRead = 0;
+    for (;;){
+      var code = 0, len = 0, idx;
+      do {
+        code = (code << 1) | readBit();
+        len++;
+        if (len > t.maxDepth) throw new Error("bad code");
+        idx = t.decodeMap[(1 << len) | code];
+      } while (idx === undefined);
+      if (++symbolsRead > 20000) throw new Error("too long");
+      var s = t.symbols[idx];
+      if (s.kind === "end") break;
+      if (s.kind === "sep"){ fields.push(""); continue; }
+      if (s.kind === "char" || s.kind === "word"){ fields[fields.length - 1] += s.value; continue; }
+      if (s.kind === "escA") fields[fields.length - 1] += String.fromCharCode(readBits(7));
+      else if (s.kind === "escK") fields[fields.length - 1] += String.fromCharCode(0x4E00 + readBits(15));
+      else if (s.kind === "escO"){
+        var cp = readBits(21);
+        if (cp > 0x10FFFF) throw new Error("bad code point");
+        fields[fields.length - 1] += String.fromCodePoint(cp);
+      }
+      if (fields[fields.length - 1].length > 2000) throw new Error("too long");
+    }
+    return fields;
+  }
+
+  function codeChecksum(bytes){
+    var h = 0;
+    for (var i = 0; i < bytes.length; i++) h = (h * 31 + bytes[i]) & 255;
+    return h;
+  }
+  function finishShortCode(prefix, payload){
+    payload.push(codeChecksum(payload));
+    return prefix + "." + bytesToB64url(new Uint8Array(payload));
+  }
+  function openShortCode(code, prefix){
+    var bytes = b64urlToBytes(code.slice(prefix.length + 1));
+    if (bytes.length < 2) throw new Error("bad");
+    var payload = Array.prototype.slice.call(bytes, 0, bytes.length - 1);
+    if (codeChecksum(payload) !== bytes[bytes.length - 1]) throw new Error("bad checksum");
+    return payload;
+  }
+
+  function encodeGiftCode(name, gift, desc){
+    return finishShortCode("PG2", packFields([name, gift, desc]));
+  }
+  function decodeGiftCode2(code){
+    var payload = openShortCode(code, "PG2");
+    var fields = unpackFields(payload, 0);
+    if (fields.length !== 3) throw new Error("bad fields");
+    return fields;
+  }
+
+  function encodeExchangeCode(data){
+    var n = data.p.length;
+    var dudCode, fields = [];
+    data.p.forEach(function(person){ fields.push(person[0], person[1], person[2]); });
+    if (!data.d) dudCode = 255;
+    else {
+      dudCode = -1;
+      for (var i = 0; i < DUDS.length; i++){
+        if (DUDS[i][0] === data.d[0] && DUDS[i][1] === data.d[1]){ dudCode = i; break; }
+      }
+      if (dudCode < 0){
+        dudCode = 254;
+        fields.push(data.d[0], data.d[1]);
+      }
+    }
+    var header = [n, dudCode].concat(data.a, [data.l === null || data.l === undefined ? 255 : data.l]);
+    return finishShortCode("PX2", header.concat(packFields(fields)));
+  }
+  function decodeExchangeCode2(code){
+    var payload = openShortCode(code, "PX2");
+    if (payload.length < 4) throw new Error("bad");
+    var n = payload[0], dudCode = payload[1];
+    if (n < 2 || n > 30) throw new Error("bad count");
+    if (!(dudCode < DUDS.length || dudCode === 254 || dudCode === 255)) throw new Error("bad dud");
+    if (payload.length < 2 + n + 1 + 1) throw new Error("bad");
+    var a = payload.slice(2, 2 + n);
+    var left = payload[2 + n];
+    var hasDud = dudCode !== 255;
+    var poolSize = n + (hasDud ? 1 : 0);
+    var seenPool = Object.create(null);
+    for (var i = 0; i < n; i++){
+      if (a[i] >= poolSize || a[i] === i || seenPool[a[i]]) throw new Error("bad assignment");
+      seenPool[a[i]] = true;
+    }
+    if (hasDud){
+      if (left >= poolSize || seenPool[left]) throw new Error("bad left");
+    } else if (left !== 255) throw new Error("bad left");
+    var fields = unpackFields(payload, 2 + n + 1);
+    var expected = 3 * n + (dudCode === 254 ? 2 : 0);
+    if (fields.length !== expected) throw new Error("bad fields");
+    var p = [], names = Object.create(null);
+    for (i = 0; i < n; i++){
+      var person = [fields[3 * i], fields[3 * i + 1], fields[3 * i + 2]];
+      if (!person[0] || !person[1] || names[person[0]]) throw new Error("bad person");
+      names[person[0]] = true;
+      p.push(person);
+    }
+    var d = null;
+    if (dudCode < DUDS.length) d = [DUDS[dudCode][0], DUDS[dudCode][1]];
+    else if (dudCode === 254){
+      d = [fields[3 * n], fields[3 * n + 1]];
+      if (!d[0]) throw new Error("bad dud");
+    }
+    return {p:p, d:d, a:a, l:hasDud ? left : null};
+  }
+
+  /* PG1 / PX1 codes from the previous version still decode. */
+  async function pipeBytes(bytes, stream){
+    var out = new Blob([bytes]).stream().pipeThrough(stream);
+    return new Uint8Array(await new Response(out).arrayBuffer());
+  }
+  async function decodeLegacyCode(code){
+    var m = /^([A-Z]{2}1)([cp])\.([A-Za-z0-9_-]+)$/.exec(code.trim());
+    if (!m) throw new Error("bad format");
+    var bytes = b64urlToBytes(m[3]);
+    if (m[2] === "c"){
+      if (typeof DecompressionStream === "undefined") throw new Error("no decompress");
+      bytes = await pipeBytes(bytes, new DecompressionStream("deflate-raw"));
+    }
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+  async function decodeGiftCode(code){
+    if (code.indexOf("PG2.") === 0) return decodeGiftCode2(code);
+    return decodeLegacyCode(code);
+  }
+  async function decodeExchangeCode(code){
+    if (code.indexOf("PX2.") === 0) return decodeExchangeCode2(code);
+    return decodeLegacyCode(code);
+  }
+  function extractCodes(text, kind){
+    var re = kind === "PG" ? /PG(?:2|1[cp])\.[A-Za-z0-9_-]+/g
+                           : /PX(?:2|1[cp])\.[A-Za-z0-9_-]+/g;
+    return text.match(re) || [];
+  }
+  /* Copying must work everywhere this page gets opened: GitHub Pages,
+     a local file, or inside an app's web view. navigator.clipboard is
+     unavailable outside secure contexts and can be blocked by iframe
+     permissions, so try the legacy selection-based copy first (it must
+     run synchronously inside the tap), then the Clipboard API, and as
+     a last resort leave the code selected for a manual copy. */
+  function legacyCopy(text, sourceEl){
+    var ta = sourceEl, created = false;
+    try {
+      if (!ta){
+        ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "0";
+        ta.style.left = "0";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        created = true;
+      }
+      try { ta.focus({preventScroll:true}); } catch(e){ ta.focus(); }
+      ta.select();
+      try { ta.setSelectionRange(0, ta.value.length); } catch(e){}
+      return document.execCommand("copy");
+    } catch(e){
+      return false;
+    } finally {
+      if (created && ta.parentNode) ta.parentNode.removeChild(ta);
+    }
+  }
+  function selectCode(sourceEl){
+    if (!sourceEl) return;
+    try { sourceEl.focus({preventScroll:true}); } catch(e){ sourceEl.focus(); }
+    sourceEl.select();
+    try { sourceEl.setSelectionRange(0, sourceEl.value.length); } catch(e){}
+  }
+  async function copyText(text, doneEl, sourceEl){
+    if (doneEl._copyTimer) clearTimeout(doneEl._copyTimer);
+    var copied = legacyCopy(text, sourceEl);
+    if (!copied && navigator.clipboard && navigator.clipboard.writeText){
+      try {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      } catch(e){ copied = false; }
+    }
+    if (copied){
+      doneEl.className = "msg ok";
+      doneEl.textContent = "コピーしました。";
+    } else {
+      selectCode(sourceEl);
+      doneEl.className = "msg err";
+      doneEl.textContent = "コードを選択しました。長押し（または右クリック）で「コピー」を選んでください。";
+    }
+    doneEl._copyTimer = setTimeout(function(){ doneEl.textContent = ""; }, 5000);
+  }
+
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function shuffleArr(a){
+    for (var i = a.length - 1; i > 0; i--){
+      var r = new Uint32Array(1); crypto.getRandomValues(r);
+      var j = r[0] % (i + 1), t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  var BOX_COLORS = ["#b4232e","#1c6b3c","#274b8f","#7a3b8f","#c26a12","#0f7a7a","#a4136b","#4a5d23","#8f2d1e","#33526b"];
+  var BOX_RIBBONS = ["#d9a62e","#f2e3b3","#e8e8e8","#f0c75e","#bcd6f2"];
+  function styleGift(el, i){
+    el.style.setProperty("--box", BOX_COLORS[i % BOX_COLORS.length]);
+    el.style.setProperty("--rib", BOX_RIBBONS[i % BOX_RIBBONS.length]);
+    el.classList.remove("stripes","dots");
+    if (i % 3 === 1) el.classList.add("stripes");
+    if (i % 3 === 2) el.classList.add("dots");
+  }
+  function giftHTML(){
+    return '<span class="glow"></span><span class="body"></span><span class="ribbon-v"></span>' +
+           '<span class="lid"><span class="ribbon-v"></span></span><span class="bow"></span>';
+  }
+
+  /* ---------- 1. wrap ---------- */
+  $("w-make").addEventListener("click", async function(){
+    var name = $("w-name").value.trim(), gift = $("w-gift").value.trim(), desc = $("w-desc").value.trim();
+    var err = $("w-err");
+    if (!name){ err.textContent = "名前を入れてください。"; $("w-name").focus(); return; }
+    if (!gift){ err.textContent = "プレゼントを入れてください。"; $("w-gift").focus(); return; }
+    err.textContent = "";
+    var code = encodeGiftCode(name, gift, desc);
+    $("w-code").value = code;
+    $("w-codebox").hidden = false;
+    var box = $("w-giftbox");
+    box.classList.remove("open","shaking");
+    styleGift(box, Math.floor(Math.random() * BOX_COLORS.length));
+    $("w-tag").innerHTML = esc(name) + " さんの包み" +
+      "<small>中身は開けるまでのお楽しみ。コードを司会に送ったら、交換会コードが届くのを待ってください。</small>";
+    $("w-preview").hidden = false;
+    box.classList.add("shaking");
+    setTimeout(function(){ box.classList.remove("shaking"); }, 600);
+    $("w-codebox").scrollIntoView({behavior:"smooth", block:"nearest"});
+  });
+  $("w-copy").addEventListener("click", function(){ copyText($("w-code").value, $("w-copied"), $("w-code")); });
+  $("w-code").addEventListener("click", function(){ selectCode($("w-code")); });
+
+  /* ---------- 2. host ---------- */
+  var entries = [];           /* [{name,gift,desc}] */
+  var lastExchange = null;    /* decoded exchange data, for host results */
+  /* order is part of the PX2 format (stored as an index): only append */
+  var DUDS = [
+    ["去年のカレンダー","12月だけ、まだ使えます。"],
+    ["使いかけの消しゴム","角はもうありません。でも消えます。"],
+    ["片方だけの靴下","もう片方は旅に出ました。"],
+    ["期限切れのクーポン","昨日まで使えました。惜しい。"],
+    ["石ころ","拾ったてです。よく洗いました。"],
+    ["空の箱","中身は想像力です。無限に入ります。"],
+    ["割り箸（1本）","もう1本は、どこかへ。"],
+    ["使用済みの付箋","「あとで」と書いてあります。"],
+    ["ぬるい炭酸水","振れば、まだ少し泡立ちます。"],
+    ["昨日の天気予報","当たっていました。それだけです。"],
+    ["接触不良の充電ケーブル","角度が命です。"],
+    ["謎の鍵","どこの鍵かは、誰も知りません。"],
+    ["伸びた輪ゴム","かつては弾力がありました。"],
+    ["濡れたマッチ","火はつきませんが、気持ちは熱い。"],
+    ["サイズの合わない帽子","頭の小さい友達にどうぞ。"],
+    ["説明書だけ","本体は別売りです。"]
+  ];
+  function setRandomDud(){
+    var d = DUDS[Math.floor(Math.random() * DUDS.length)];
+    $("h-dud-name").value = d[0];
+    $("h-dud-desc").value = d[1];
+  }
+  setRandomDud();
+  $("h-dud-random").addEventListener("click", setRandomDud);
+  $("h-dud-on").addEventListener("change", function(){
+    $("h-dud-fields").hidden = !$("h-dud-on").checked;
+  });
+
+  function renderPeople(){
+    var ul = $("h-people");
+    ul.innerHTML = "";
+    entries.forEach(function(e, i){
+      var li = document.createElement("li");
+      var mini = document.createElement("span");
+      mini.className = "mini";
+      mini.style.setProperty("--box", BOX_COLORS[i % BOX_COLORS.length]);
+      mini.innerHTML = "<i></i>";
+      li.appendChild(mini);
+      li.appendChild(document.createTextNode(e.name));
+      var del = document.createElement("button");
+      del.type = "button";
+      del.textContent = "×";
+      del.setAttribute("aria-label", e.name + "さんの包みを外す");
+      del.addEventListener("click", function(){
+        entries.splice(i, 1);
+        renderPeople();
+      });
+      li.appendChild(del);
+      ul.appendChild(li);
+    });
+    $("h-count").textContent = entries.length;
+    $("h-empty").hidden = entries.length > 0;
+    $("h-clear-row").hidden = entries.length === 0;
+    $("h-shuffle").disabled = entries.length < 3;
+    $("h-need").textContent = entries.length < 3
+      ? "（あと" + (3 - entries.length) + "人でシャッフルできます）"
+      : "（シャッフルできます）";
+  }
+  function addEntry(name, gift, desc){
+    name = String(name || "").trim(); gift = String(gift || "").trim(); desc = String(desc || "").trim();
+    if (!name || !gift) return "invalid";
+    if (entries.some(function(e){ return e.name === name; })) return "dup";
+    entries.push({name:name, gift:gift, desc:desc});
+    return "ok";
+  }
+
+  $("h-load").addEventListener("click", async function(){
+    var text = $("h-paste").value;
+    var codes = extractCodes(text, "PG");
+    var msg = $("h-loadmsg");
+    if (!codes.length){
+      msg.className = "msg err";
+      msg.textContent = "コードが見つかりませんでした。PG2. で始まるコードを貼ってください。";
+      return;
+    }
+    var added = 0, dup = 0, bad = 0;
+    for (var i = 0; i < codes.length; i++){
+      try {
+        var d = await decodeGiftCode(codes[i]);
+        if (!Array.isArray(d) || d.length < 2) { bad++; continue; }
+        var r = addEntry(d[0], d[1], d[2]);
+        if (r === "ok") added++; else if (r === "dup") dup++; else bad++;
+      } catch(e){ bad++; }
+    }
+    renderPeople();
+    var parts = [];
+    if (added) parts.push(added + "個の包みを追加しました。");
+    if (dup) parts.push("同じ名前の包みが" + dup + "個あったので飛ばしました。");
+    if (bad) parts.push(bad + "個は読み取れませんでした。");
+    msg.className = "msg " + (added ? "ok" : "err");
+    msg.textContent = parts.join(" ");
+    if (added) $("h-paste").value = "";
+  });
+
+  $("d-add").addEventListener("click", function(){
+    var r = addEntry($("d-name").value, $("d-gift").value, $("d-desc").value);
+    var err = $("d-err");
+    if (r === "invalid"){ err.textContent = "名前とプレゼントを入れてください。"; return; }
+    if (r === "dup"){ err.textContent = "同じ名前の包みが既にあります。名前を変えてください。"; return; }
+    err.textContent = "";
+    $("d-name").value = ""; $("d-gift").value = ""; $("d-desc").value = "";
+    renderPeople();
+  });
+
+  $("h-sample").addEventListener("click", function(){
+    var sample = [
+      ["あかり","星空の万華鏡","回すたびに違う夜空が見えます。"],
+      ["ぼたん","手編みのマフラー","少しだけ編み目がゆるいところが味です。"],
+      ["ちどり","謎解きの本","最後のページは封をしてあります。"],
+      ["つばめ","旅先のジャム","山の上で買った、酸っぱいやつです。"]
+    ];
+    var added = 0;
+    sample.forEach(function(s){ if (addEntry(s[0], s[1], s[2]) === "ok") added++; });
+    renderPeople();
+    var msg = $("h-loadmsg");
+    msg.className = "msg ok";
+    msg.textContent = added ? "サンプルを" + added + "人分入れました。そのままシャッフルして試せます。" : "サンプルは既に入っています。";
+  });
+
+  var clearArmed = false;
+  $("h-clear").addEventListener("click", function(){
+    if (!clearArmed){
+      clearArmed = true;
+      this.textContent = "本当に全部消しますか？ もう一度押すと消えます";
+      var btn = this;
+      setTimeout(function(){ clearArmed = false; btn.textContent = "全部消す"; }, 4000);
+      return;
+    }
+    clearArmed = false;
+    this.textContent = "全部消す";
+    entries = [];
+    renderPeople();
+  });
+
+  function makeAssignment(n, hasDud){
+    /* pool indices 0..n-1 are participants' gifts; index n is the dud.
+       Returns {assign:[poolIdx per recipient], left:poolIdx|null}
+       Guarantees nobody receives their own gift. */
+    var poolSize = n + (hasDud ? 1 : 0);
+    for (var attempt = 0; attempt < 5000; attempt++){
+      var pool = [];
+      for (var i = 0; i < poolSize; i++) pool.push(i);
+      shuffleArr(pool);
+      var assign = pool.slice(0, n);
+      var ok = true;
+      for (var r = 0; r < n; r++){ if (assign[r] === r){ ok = false; break; } }
+      if (ok) return { assign: assign, left: hasDud ? pool[n] : null };
+    }
+    /* fallback: rotate by one (dud left over) — always valid for n>=2 */
+    var a = [];
+    for (var k = 0; k < n; k++) a.push((k + 1) % n);
+    return { assign: a, left: hasDud ? n : null };
+  }
+
+  $("h-shuffle").addEventListener("click", async function(){
+    var err = $("h-err");
+    if (entries.length < 3){ err.textContent = "3人以上集まってからシャッフルしてください。"; return; }
+    var dudOn = $("h-dud-on").checked;
+    var dudName = $("h-dud-name").value.trim(), dudDesc = $("h-dud-desc").value.trim();
+    if (dudOn && !dudName){ err.textContent = "ハズレの中身を入れるか、ランダムに決めてください。"; return; }
+    err.textContent = "";
+    var btn = this;
+    btn.disabled = true;
+    btn.textContent = "シャッフル中…";
+    /* little shuffle dance on the chips */
+    var ul = $("h-people");
+    var spins = 0;
+    var timer = setInterval(function(){
+      var items = Array.prototype.slice.call(ul.children);
+      shuffleArr(items).forEach(function(li){ ul.appendChild(li); });
+      if (++spins >= 6) clearInterval(timer);
+    }, 130);
+    await new Promise(function(res){ setTimeout(res, 850); });
+    renderPeople();
+
+    var result = makeAssignment(entries.length, dudOn);
+    var data = {
+      p: entries.map(function(e){ return [e.name, e.gift, e.desc]; }),
+      d: dudOn ? [dudName, dudDesc] : null,
+      a: result.assign,
+      l: result.left
+    };
+    lastExchange = data;
+    var code = encodeExchangeCode(data);
+    $("h-code").value = code;
+    $("h-codebox").hidden = false;
+    $("h-results").hidden = false;
+    $("h-result-list").hidden = true;
+    $("h-show-results").textContent = "結果を見る";
+    btn.disabled = false;
+    btn.textContent = "シャッフルして交換会コードを作る";
+    loadExchange(data, "この交換会コードが読み込まれています。自分の名前を選んでください。");
+    $("h-codebox").scrollIntoView({behavior:"smooth", block:"nearest"});
+  });
+  $("h-copy").addEventListener("click", function(){ copyText($("h-code").value, $("h-copied"), $("h-code")); });
+  $("h-code").addEventListener("click", function(){ selectCode($("h-code")); });
+  $("h-godraw").addEventListener("click", function(){ showTab("tab-draw"); });
+
+  var resultsArmed = false;
+  $("h-show-results").addEventListener("click", function(){
+    if (!lastExchange) return;
+    if (!resultsArmed){
+      resultsArmed = true;
+      this.textContent = "本当に見ますか？ もう一度押すと表示されます";
+      var btn = this;
+      setTimeout(function(){ resultsArmed = false; btn.textContent = "結果を見る"; }, 4000);
+      return;
+    }
+    resultsArmed = false;
+    this.textContent = "結果を見る";
+    var d = lastExchange, html = "";
+    d.p.forEach(function(person, i){
+      var got = d.a[i];
+      if (got === d.p.length){
+        html += "<li><strong>" + esc(person[0]) + "</strong> さん → ハズレ「" + esc(d.d[0]) + "」</li>";
+      } else {
+        html += "<li><strong>" + esc(person[0]) + "</strong> さん → " + esc(d.p[got][0]) + " さんの「" + esc(d.p[got][1]) + "」</li>";
+      }
+    });
+    if (d.d){
+      if (d.l === d.p.length){
+        html += "<li>余った包み：ハズレ「" + esc(d.d[0]) + "」（誰にも当たりませんでした）</li>";
+      } else if (d.l !== null && d.l !== undefined){
+        html += "<li>余った包み：" + esc(d.p[d.l][0]) + " さんの「" + esc(d.p[d.l][1]) + "」（誰の手にも渡りませんでした）</li>";
+      }
+    }
+    var list = $("h-result-list");
+    list.innerHTML = html;
+    list.hidden = false;
+  });
+
+  /* ---------- 3. draw ---------- */
+  var exchange = null;   /* {p,d,a,l} */
+  var myIndex = -1;
+  var opened = false;
+
+  function loadExchange(data, note){
+    exchange = data;
+    myIndex = -1;
+    opened = false;
+    $("x-stage").hidden = false;
+    $("x-reveal").hidden = true;
+    $("x-again-row").hidden = true;
+    $("x-boxes").innerHTML = "";
+    var names = $("x-names");
+    names.innerHTML = "";
+    data.p.forEach(function(person, i){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "namechip";
+      b.textContent = person[0];
+      b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", function(){ pickName(i); });
+      names.appendChild(b);
+    });
+    var msg = $("x-loadmsg");
+    msg.className = "msg ok";
+    msg.textContent = note || (data.p.length + "人分の交換会を読み込みました。自分の名前を選んでください。");
+  }
+
+  $("x-load").addEventListener("click", async function(){
+    var codes = extractCodes($("x-paste").value, "PX");
+    var msg = $("x-loadmsg");
+    if (!codes.length){
+      msg.className = "msg err";
+      msg.textContent = "コードが見つかりませんでした。PX2. で始まる交換会コードを貼ってください。";
+      return;
+    }
+    try {
+      var d = await decodeExchangeCode(codes[0]);
+      if (!d || !Array.isArray(d.p) || !Array.isArray(d.a) || d.p.length < 2) throw new Error("bad data");
+      loadExchange(d);
+    } catch(e){
+      msg.className = "msg err";
+      msg.textContent = "読み取れませんでした。コードが途中で切れていないか確認してください。";
+    }
+  });
+
+  function seededOrder(seedStr, count){
+    var h = 2166136261;
+    for (var i = 0; i < seedStr.length; i++){ h ^= seedStr.charCodeAt(i); h = Math.imul(h, 16777619); }
+    var idx = [];
+    for (var k = 0; k < count; k++) idx.push(k);
+    for (var j = count - 1; j > 0; j--){
+      h = Math.imul(h ^ (h >>> 15), 2246822519);
+      var r = ((h >>> 0) % (j + 1));
+      var t = idx[j]; idx[j] = idx[r]; idx[r] = t;
+    }
+    return idx;
+  }
+
+  function pickName(i){
+    myIndex = i;
+    opened = false;
+    Array.prototype.forEach.call($("x-names").children, function(b, k){
+      b.setAttribute("aria-pressed", k === i ? "true" : "false");
+    });
+    $("x-reveal").hidden = true;
+    $("x-again-row").hidden = true;
+    renderBoxes();
+  }
+
+  function renderBoxes(){
+    var wrap = $("x-boxes");
+    wrap.innerHTML = "";
+    if (!exchange || myIndex < 0) return;
+    var count = exchange.p.length + (exchange.d ? 1 : 0);
+    var order = seededOrder(exchange.p[myIndex][0] + "|" + exchange.a.join(",") + "|" + count, count);
+    order.forEach(function(styleIdx){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "boxbtn";
+      b.setAttribute("aria-label", "包みを選ぶ");
+      var g = document.createElement("span");
+      g.className = "gift";
+      g.setAttribute("aria-hidden", "true");
+      g.innerHTML = giftHTML();
+      styleGift(g, styleIdx);
+      b.appendChild(g);
+      var cap = document.createElement("span");
+      cap.textContent = "これにする";
+      b.appendChild(cap);
+      b.addEventListener("click", function(){ openBox(b, g); });
+      wrap.appendChild(b);
+    });
+  }
+
+  function confetti(){
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var colors = ["#b4232e","#1c6b3c","#d9a62e","#274b8f","#f0c75e","#e0525e"];
+    for (var i = 0; i < 46; i++){
+      var p = document.createElement("span");
+      p.className = "confetti";
+      p.style.left = (Math.random() * 100) + "vw";
+      p.style.background = colors[i % colors.length];
+      p.style.animation = "fall " + (2.2 + Math.random() * 1.6) + "s ease-in " + (Math.random() * 0.5) + "s forwards";
+      if (i % 3 === 0) p.style.borderRadius = "50%";
+      document.body.appendChild(p);
+      (function(el){ setTimeout(function(){ el.remove(); }, 4600); })(p);
+    }
+  }
+
+  function openBox(btn, giftEl){
+    if (opened || myIndex < 0) return;
+    opened = true;
+    Array.prototype.forEach.call($("x-boxes").children, function(b){
+      b.disabled = true;
+      if (b !== btn) b.classList.add("dim");
+    });
+    btn.classList.add("picked");
+    giftEl.classList.add("shaking");
+    setTimeout(function(){
+      giftEl.classList.remove("shaking");
+      giftEl.classList.add("open");
+      setTimeout(showReveal, 520);
+    }, 600);
+  }
+
+  function showReveal(){
+    var d = exchange;
+    var got = d.a[myIndex];
+    var isDud = got === d.p.length;
+    var reveal = $("x-reveal");
+    reveal.className = "reveal pop" + (isDud ? " dud" : "");
+    if (isDud){
+      reveal.innerHTML =
+        '<p class="from">誰からのものでもない包みでした</p>' +
+        '<p class="gname">' + esc(d.d[0]) + "</p>" +
+        (d.d[1] ? '<p class="gdesc">' + esc(d.d[1]) + "</p>" : "") +
+        '<span class="stamp">ハズレ</span><br>' +
+        '<span class="title-badge">称号：ハズレの開封者</span>';
+    } else {
+      var giver = d.p[got];
+      reveal.innerHTML =
+        '<p class="from">' + esc(giver[0]) + " さんからのプレゼント</p>" +
+        '<p class="gname">' + esc(giver[1]) + "</p>" +
+        (giver[2] ? '<p class="gdesc">' + esc(giver[2]) + "</p>" : "") +
+        '<span class="title-badge">' + esc(d.p[myIndex][0]) + " さん、メリークリスマス</span>";
+      confetti();
+    }
+    reveal.hidden = false;
+    $("x-again-row").hidden = false;
+    reveal.scrollIntoView({behavior:"smooth", block:"nearest"});
+  }
+
+  $("x-again").addEventListener("click", function(){
+    opened = false;
+    $("x-reveal").hidden = true;
+    $("x-again-row").hidden = true;
+    renderBoxes();
+  });
+
+  renderPeople();
+})();
+</script>
+</body>
+</html>
