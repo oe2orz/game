@@ -1,0 +1,1096 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>榊ネス口説きゲーム</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#dfe9f5; --panel:#f7fafd; --panel2:#eaf1f9; --ink:#16283f; --sub:#54687f;
+    --line:#c3d2e4; --accent:#c2436b; --accent2:#8e2a4c; --gold:#b07d2b; --good:#1e7d5a; --bad:#b03a4b;
+    --choice:#ffffff; --choice-hover:#fdf0f4; --bubble:#ffffff;
+    --shadow:0 18px 44px rgba(22,48,84,.16);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#070f1e; --panel:#0d1a2e; --panel2:#12233c; --ink:#e8eff8; --sub:#9db1c9;
+      --line:#24395a; --accent:#e56b93; --accent2:#f08bab; --gold:#d9a84e; --good:#4cc79a; --bad:#f07d8c;
+      --choice:#13253f; --choice-hover:#1a2f4f; --bubble:#13253f;
+      --shadow:0 18px 44px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",sans-serif;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(90,140,220,.35), transparent 60%),
+      radial-gradient(700px 500px at -10% 110%, rgba(194,67,107,.22), transparent 60%),
+      var(--bg);
+    min-height:100dvh;
+    padding:20px 16px calc(28px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  button{font:inherit; cursor:pointer; min-height:48px}
+  button:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+  .wrap{max-width:1060px;margin:0 auto}
+  .layout{display:grid;grid-template-columns:330px 1fr;gap:18px;align-items:start}
+
+  /* ---------- visual panel ---------- */
+  .visual{
+    position:relative; border-radius:22px; overflow:hidden; min-height:560px;
+    background:linear-gradient(180deg,#0a1830 0%,#10294d 52%,#0a1c38 78%,#071426 100%);
+    box-shadow:var(--shadow); color:#eaf2fc;
+  }
+  .visual svg.scene{position:absolute;inset:0;width:100%;height:100%}
+  .v-name{
+    position:absolute; top:26px; right:24px; writing-mode:vertical-rl;
+    font-family:"Shippori Mincho B1",serif; font-size:34px; font-weight:800; letter-spacing:.28em;
+    text-shadow:0 2px 14px rgba(0,0,0,.6);
+  }
+  .v-sub{position:absolute;top:26px;left:24px;font-size:12px;letter-spacing:.32em;color:#b9cde8}
+  .v-bottom{position:absolute;left:22px;right:22px;bottom:20px}
+  .mood-chip{
+    display:inline-flex;align-items:center;gap:8px;background:rgba(8,20,40,.66);
+    border:1px solid rgba(190,214,245,.35);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;
+    backdrop-filter:blur(4px);
+  }
+  .mood-dot{width:9px;height:9px;border-radius:50%;background:#8fb6e8;flex:none}
+  .hearts{margin-top:12px;font-size:22px;letter-spacing:6px;color:rgba(255,255,255,.22)}
+  .hearts .on{color:#f27ba0;text-shadow:0 0 12px rgba(242,123,160,.8)}
+  .burst{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .burst span{position:absolute;bottom:16%;color:#f58db0;font-size:20px;animation:rise 1.5s ease-out forwards;opacity:0}
+  @keyframes rise{0%{transform:translateY(0) scale(.6);opacity:0}18%{opacity:1}100%{transform:translateY(-240px) scale(1.25) rotate(14deg);opacity:0}}
+  .visual.shake{animation:shake .45s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}55%{transform:translateX(5px)}80%{transform:translateX(-3px)}}
+  @media (prefers-reduced-motion: reduce){
+    .burst span,.visual.shake{animation:none}
+    *{transition:none !important}
+  }
+
+  /* ---------- content panel ---------- */
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:28px 28px 30px;min-height:560px}
+  h1{font-family:"Shippori Mincho B1",serif;font-size:clamp(28px,4.6vw,40px);line-height:1.25;margin:0 0 10px;font-weight:800}
+  h1 .pink{color:var(--accent)}
+  .lead{color:var(--sub);line-height:1.85;margin:0 0 20px;font-size:15.5px}
+  .lead strong{color:var(--ink)}
+  .how{display:grid;gap:10px;margin:0 0 22px;padding:0;list-style:none}
+  .how li{display:flex;gap:12px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:13px 15px;line-height:1.65;font-size:14.5px}
+  .how .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-weight:900;display:grid;place-items:center;font-size:13px;margin-top:1px}
+  .mode-label{font-weight:900;margin:0 0 10px;font-size:15px}
+  .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+  .mode{
+    text-align:left;background:var(--choice);color:var(--ink);border:2px solid var(--line);
+    border-radius:16px;padding:14px 14px 12px;transition:border-color .15s, background .15s;
+  }
+  .mode:hover{border-color:var(--accent)}
+  .mode[aria-pressed="true"]{border-color:var(--accent);background:var(--choice-hover)}
+  .mode b{display:block;font-size:16px;margin-bottom:3px}
+  .mode span{display:block;color:var(--sub);font-size:12.5px;line-height:1.55}
+  .mode .goal{color:var(--accent);font-weight:900}
+  .btn-primary{
+    width:100%;border:none;border-radius:16px;padding:16px 20px;font-size:17px;font-weight:900;color:#fff;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    box-shadow:0 10px 24px rgba(194,67,107,.35);transition:transform .12s, filter .12s;
+  }
+  .btn-primary:hover{filter:brightness(1.07)}
+  .btn-primary:active{transform:scale(.985)}
+  .btn-ghost{
+    background:transparent;color:var(--sub);border:1px solid var(--line);border-radius:14px;
+    padding:12px 18px;font-weight:700;
+  }
+  .btn-ghost:hover{color:var(--ink);border-color:var(--accent)}
+  .note{color:var(--sub);font-size:12px;line-height:1.7;margin:16px 0 0;text-align:center}
+
+  /* ---------- HUD ---------- */
+  .hud{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:18px}
+  .hud .turn{font-weight:900;font-size:15px;white-space:nowrap}
+  .hud .turn small{color:var(--sub);font-weight:700}
+  .meter-wrap{flex:1 1 200px;min-width:170px}
+  .meter-label{display:flex;justify-content:space-between;font-size:12.5px;font-weight:900;margin-bottom:5px}
+  .meter-label .val{color:var(--accent)}
+  .meter{height:14px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
+  .meter-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#e58bb0,var(--accent));transition:width .7s cubic-bezier(.2,.8,.25,1)}
+  .stage{font-size:12.5px;font-weight:900;color:var(--gold);white-space:nowrap}
+
+  /* ---------- dialogue ---------- */
+  .speaker{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .speaker .face{
+    width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:900;
+    font-family:"Shippori Mincho B1",serif;font-size:17px;
+    background:radial-gradient(circle at 32% 28%, #3d639b, #12294d 72%);
+    border:2px solid rgba(160,195,240,.6);
+  }
+  .speaker b{font-size:15px}
+  .speaker .tag{font-size:11.5px;color:var(--sub);font-weight:700}
+  .bubble{
+    position:relative;background:var(--bubble);border:1px solid var(--line);border-radius:18px;
+    padding:20px 22px;font-family:"Shippori Mincho B1",serif;font-size:clamp(19px,3vw,24px);
+    line-height:1.65;font-weight:700;margin-bottom:8px;animation:fadein .35s ease;
+  }
+  .bubble.action{border-color:var(--accent);background:var(--choice-hover)}
+  .bubble-sub{color:var(--sub);font-size:13.5px;line-height:1.7;margin:0 2px 16px}
+  @keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .choices{display:grid;gap:10px}
+  .choice{
+    display:flex;align-items:center;gap:13px;text-align:left;width:100%;
+    background:var(--choice);color:var(--ink);border:1.5px solid var(--line);border-radius:15px;
+    padding:14px 16px;font-size:15.5px;font-weight:700;line-height:1.55;
+    transition:border-color .13s, background .13s, transform .13s;
+  }
+  .choice:hover{border-color:var(--accent);background:var(--choice-hover);transform:translateY(-1px)}
+  .choice .key{
+    flex:none;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;
+    background:var(--panel2);border:1px solid var(--line);font-size:12.5px;font-weight:900;color:var(--sub);
+  }
+  .choice:hover .key{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .choices.actions{grid-template-columns:1fr 1fr}
+  .choice.act{flex-direction:column;align-items:flex-start;gap:3px;padding:16px}
+  .choice.act b{font-size:17px}
+  .choice.act span{color:var(--sub);font-size:12.5px;font-weight:500;line-height:1.5}
+  .choice.act .heart{color:var(--accent);font-size:15px}
+
+  /* ---------- reaction ---------- */
+  .your-line{
+    background:var(--panel2);border:1px dashed var(--line);border-radius:14px;padding:12px 16px;
+    font-size:14.5px;line-height:1.65;margin-bottom:14px;
+  }
+  .your-line small{display:block;color:var(--sub);font-weight:900;font-size:11.5px;letter-spacing:.08em;margin-bottom:3px}
+  .delta-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 18px}
+  .delta{font-weight:900;font-size:16px;border-radius:999px;padding:7px 16px}
+  .delta.plus{background:rgba(30,125,90,.14);color:var(--good)}
+  .delta.minus{background:rgba(176,58,75,.14);color:var(--bad)}
+  .delta.zero{background:var(--panel2);color:var(--sub)}
+  .combo{font-size:13px;font-weight:900;color:var(--gold)}
+  .secret-note{font-size:13px;color:var(--sub);line-height:1.7;margin:0 0 16px}
+  .secret-note b{color:var(--accent)}
+
+  details.history{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+  details.history summary{cursor:pointer;font-weight:900;font-size:13.5px;color:var(--sub);min-height:36px;display:flex;align-items:center}
+  .history ul{margin:8px 0 0;padding-left:18px;color:var(--sub);font-size:13.5px;line-height:1.9}
+  .quit-row{margin-top:16px;text-align:right}
+  .quit-row button{background:none;border:none;color:var(--sub);font-size:13px;font-weight:700;text-decoration:underline;min-height:40px;padding:6px 4px}
+
+  /* ---------- result ---------- */
+  .result-kicker{font-weight:900;color:var(--accent);letter-spacing:.14em;font-size:13px;margin:0 0 8px}
+  .result-line{
+    font-family:"Shippori Mincho B1",serif;font-size:clamp(26px,5vw,38px);font-weight:800;line-height:1.5;margin:0 0 14px;
+  }
+
+  .night-epilogue{
+    font-family:"Shippori Mincho B1",serif;font-size:clamp(17px,2.8vw,21px);font-weight:700;
+    line-height:1.8;color:var(--ink);background:var(--choice-hover);
+    border:1px solid var(--accent);border-radius:16px;padding:16px 20px;margin:0 0 16px;
+    animation:fadein .5s ease;
+  }
+  .night-epilogue small{display:block;font-family:"Zen Kaku Gothic New",sans-serif;
+    font-size:11.5px;font-weight:900;letter-spacing:.14em;color:var(--accent);margin-bottom:4px}
+  .result-desc{color:var(--sub);line-height:1.9;margin:0 0 22px;font-size:15px}
+  .rank{
+    display:inline-grid;place-items:center;width:74px;height:74px;border-radius:50%;float:right;margin:0 0 10px 16px;
+    border:3px solid var(--gold);color:var(--gold);font-family:"Shippori Mincho B1",serif;
+    font-size:34px;font-weight:800;background:var(--panel2);
+  }
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin-bottom:20px;clear:both}
+  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:15px;padding:14px;text-align:center}
+  .stat b{display:block;font-size:21px;margin-bottom:3px}
+  .stat span{color:var(--sub);font-size:12px;font-weight:700;line-height:1.5;display:block}
+  .result-btns{display:grid;gap:10px}
+  .result-btns .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .copied{color:var(--good);font-weight:900;font-size:13px;text-align:center;min-height:20px;margin:10px 0 0}
+  [hidden]{display:none !important}
+
+  @media (max-width:820px){
+    body{padding:12px 12px calc(22px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+    .layout{grid-template-columns:1fr;gap:12px}
+    .visual{min-height:190px}
+    .v-name{font-size:23px;top:16px;right:16px}
+    .v-sub{top:16px;left:16px}
+    .v-bottom{left:16px;right:16px;bottom:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+    .hearts{margin-top:0;font-size:18px}
+    .panel{min-height:0;padding:22px 18px 24px}
+    .modes{grid-template-columns:1fr}
+    .mode{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+    .mode b{margin:0}
+    .choices.actions{grid-template-columns:1fr 1fr}
+    .choice.act{padding:13px}
+    .choice.act b{font-size:15.5px}
+    .result-btns .row{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="layout">
+
+    <!-- visual -->
+    <aside class="visual" id="visual" aria-hidden="true">
+      <svg class="scene" viewBox="0 0 330 560" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fdf6d8" stop-opacity=".9"/>
+            <stop offset="45%" stop-color="#f5e3ac" stop-opacity=".35"/>
+            <stop offset="100%" stop-color="#f5e3ac" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#16345e"/><stop offset="100%" stop-color="#081a33"/>
+          </linearGradient>
+        </defs>
+        <g fill="#cfe1f7">
+          <circle cx="38" cy="70" r="1.8" opacity=".9"/><circle cx="90" cy="40" r="1.3" opacity=".7"/>
+          <circle cx="150" cy="86" r="1.6" opacity=".8"/><circle cx="210" cy="46" r="1.2" opacity=".6"/>
+          <circle cx="52" cy="150" r="1.4" opacity=".7"/><circle cx="120" cy="180" r="1.1" opacity=".55"/>
+          <circle cx="255" cy="150" r="1.5" opacity=".8"/><circle cx="300" cy="90" r="1.2" opacity=".65"/>
+          <circle cx="180" cy="130" r="1.1" opacity=".5"/><circle cx="70" cy="230" r="1.2" opacity=".5"/>
+          <circle cx="285" cy="225" r="1.3" opacity=".6"/><circle cx="225" cy="200" r="1" opacity=".45"/>
+        </g>
+        <circle cx="108" cy="118" r="86" fill="url(#moonGlow)"/>
+        <circle cx="108" cy="118" r="40" fill="#fbf0c4"/>
+        <circle cx="92" cy="106" r="7" fill="#eed9a0" opacity=".8"/>
+        <circle cx="122" cy="132" r="5" fill="#eed9a0" opacity=".7"/>
+        <circle cx="104" cy="140" r="3.5" fill="#eed9a0" opacity=".6"/>
+        <!-- skyline -->
+        <g fill="#0a1c38">
+          <rect x="0" y="330" width="46" height="110"/><rect x="52" y="300" width="38" height="140"/>
+          <rect x="96" y="348" width="52" height="92"/><rect x="154" y="312" width="34" height="128"/>
+          <rect x="194" y="340" width="48" height="100"/><rect x="248" y="296" width="36" height="144"/>
+          <rect x="290" y="336" width="40" height="104"/>
+        </g>
+        <g fill="#ffd98a" opacity=".85">
+          <rect x="12" y="350" width="5" height="7"/><rect x="26" y="378" width="5" height="7"/><rect x="62" y="322" width="5" height="7"/>
+          <rect x="74" y="356" width="5" height="7"/><rect x="110" y="368" width="5" height="7"/><rect x="128" y="392" width="5" height="7"/>
+          <rect x="164" y="334" width="5" height="7"/><rect x="206" y="362" width="5" height="7"/><rect x="222" y="390" width="5" height="7"/>
+          <rect x="258" y="318" width="5" height="7"/><rect x="268" y="352" width="5" height="7"/><rect x="302" y="358" width="5" height="7"/>
+        </g>
+        <!-- water -->
+        <rect x="0" y="440" width="330" height="120" fill="url(#water)"/>
+        <g stroke="#9cc2ee" stroke-width="2" stroke-linecap="round" opacity=".55">
+          <line x1="70" y1="462" x2="146" y2="462"/><line x1="88" y1="482" x2="132" y2="482"/>
+          <line x1="60" y1="504" x2="158" y2="504"/><line x1="96" y1="526" x2="126" y2="526"/>
+          <line x1="196" y1="472" x2="252" y2="472" opacity=".6"/><line x1="20" y1="486" x2="58" y2="486" opacity=".6"/>
+          <line x1="238" y1="510" x2="300" y2="510" opacity=".6"/>
+        </g>
+        <!-- two glasses -->
+        <g stroke="#dbeafe" stroke-width="2.4" fill="rgba(190,60,95,.35)" stroke-linejoin="round">
+          <path d="M232 392 h34 l-5 30 a13 13 0 0 1 -24 0 z"/>
+          <path d="M272 392 h34 l-5 30 a13 13 0 0 1 -24 0 z" transform="rotate(7 289 420)"/>
+        </g>
+        <g stroke="#dbeafe" stroke-width="2.4" stroke-linecap="round">
+          <line x1="249" y1="432" x2="249" y2="452"/><line x1="236" y1="454" x2="262" y2="454"/>
+          <line x1="292" y1="430" x2="296" y2="450"/><line x1="284" y1="453" x2="310" y2="449"/>
+        </g>
+        <path d="M269 372 c-3-7-14-7-15 1 c-1 7 7 11 15 17 c8-6 16-10 15-17 c-1-8-12-8-15-1z" fill="#f27ba0"/>
+      </svg>
+      <div class="v-sub">AFTER&nbsp;STREAM</div>
+      <div class="v-name">榊ネス</div>
+      <div class="burst" id="burst"></div>
+      <div class="v-bottom">
+        <span class="mood-chip"><span class="mood-dot" id="moodDot"></span><span id="moodText">榊、神だし？</span></span>
+        <div class="hearts" id="hearts" aria-hidden="true"><span>♥</span><span>♥</span><span>♥</span><span>♥</span><span>♥</span></div>
+      </div>
+    </aside>
+
+    <!-- content -->
+    <section class="panel">
+
+      <!-- title -->
+      <div id="screen-title">
+        <h1>榊ネス<span class="pink">口説き</span>ゲーム</h1>
+        <p class="lead">配信が終わった深夜、ふたりだけの時間。コメント欄では見せない素の「俺」が、君の前でだけ崩れる瞬間を狙って。決められたターン数のうちに好感度を稼いで、ネスに<strong>「ベッドに来ていいよ♡」</strong>と言わせたら勝ち。言葉で落とすか、大胆な行動で落とすかは君次第。</p>
+        <ul class="how">
+          <li><span class="n">1</span><span><strong>ネスの質問に答える。</strong>5つの選択肢から選ぶと、答え次第で好感度がぐんと上がったり、少し下がったり。</span></li>
+          <li><span class="n">2</span><span><strong>合間に「ねえ、俺に何がしたい？」</strong>押し倒す・キス・抱きしめるなどの行動を選べる。その時ネスが密かに「されたい気分」と一致すれば大チャンス。ただし気分は毎回完全ランダムで、事前には分からない。たまに、ネスから思わぬおねだりが来ることも……？</span></li>
+          <li><span class="n">3</span><span><strong>好感度が目標に届けば即クリア。</strong>早いほど高ランク。逆に好感度が0になると、ネスは帰ってしまう。好感度が低いままだと、誰かに取られてしまうかも……？条件を満たすと、思わぬ結末が待っているかも？</span></li>
+        </ul>
+        <p class="mode-label">今夜の長さを選んでね</p>
+        <div class="modes" role="group" aria-label="モード選択">
+          <button type="button" class="mode" data-mode="short" aria-pressed="false">
+            <b>短期決戦</b><span>9ターン</span><span class="goal">目標 好感度75</span>
+          </button>
+          <button type="button" class="mode" data-mode="normal" aria-pressed="true">
+            <b>通常の夜</b><span>12ターン</span><span class="goal">目標 好感度100</span>
+          </button>
+          <button type="button" class="mode" data-mode="long" aria-pressed="false">
+            <b>じっくり</b><span>15ターン</span><span class="goal">目標 好感度120</span>
+          </button>
+        </div>
+        <button type="button" class="btn-primary" id="startBtn">口説き始める</button>
+        <p class="note">非公式のファンメイドゲームです。セリフや反応はすべてこのゲーム用に書いたもので、公式とは関係ありません。</p>
+      </div>
+
+      <!-- game -->
+      <div id="screen-game" hidden>
+        <div class="hud">
+          <span class="turn"><span id="turnNow">1</span><small> / <span id="turnTotal">12</span> ターン</small></span>
+          <div class="meter-wrap">
+            <div class="meter-label"><span>好感度</span><span class="val"><span id="affNow">10</span> / <span id="affGoal">100</span></span></div>
+            <div class="meter" role="progressbar" aria-label="好感度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="10" id="meterBar">
+              <div class="meter-fill" id="meterFill"></div>
+            </div>
+          </div>
+          <span class="stage" id="stageText">ライバーの余裕</span>
+        </div>
+
+        <div class="speaker">
+          <span class="face" aria-hidden="true">ネ</span>
+          <b>榊ネス</b><span class="tag" id="speakerTag">質問タイム</span>
+        </div>
+        <div class="bubble" id="bubble" aria-live="polite"></div>
+        <p class="bubble-sub" id="bubbleSub"></p>
+
+        <div id="choiceArea">
+          <div class="choices" id="choices"></div>
+        </div>
+
+        <div id="reactionArea" hidden>
+          <div class="your-line"><small>君の選択</small><span id="yourLine"></span></div>
+          <div class="delta-row">
+            <span class="delta" id="deltaBadge"></span>
+            <span class="combo" id="comboText"></span>
+          </div>
+          <p class="secret-note" id="secretNote" hidden></p>
+          <button type="button" class="btn-primary" id="nextBtn">次へ</button>
+          <button type="button" class="btn-ghost" id="altBtn" hidden style="width:100%;margin-top:10px">このままベッドへ♡</button>
+        </div>
+
+        <details class="history" id="historyBox" hidden>
+          <summary>これまでの会話</summary>
+          <ul id="historyList"></ul>
+        </details>
+        <div class="quit-row"><button type="button" id="quitBtn">タイトルに戻る</button></div>
+      </div>
+
+      <!-- result -->
+      <div id="screen-result" hidden>
+        <p class="result-kicker" id="resultKicker">結果</p>
+        <div class="rank" id="rankBadge" hidden>S</div>
+        <p class="result-line" id="resultLine"></p>
+        <p class="night-epilogue" id="nightEpilogue" hidden><small id="nightEpilogueLabel">その夜——</small><span id="nightEpilogueText"></span></p>
+        <p class="result-desc" id="resultDesc"></p>
+        <div class="stats" id="resultStats"></div>
+        <div class="result-btns">
+          <button type="button" class="btn-primary" id="retryBtn">もう一度、ネスを口説く♡</button>
+          <div class="row">
+            <button type="button" class="btn-ghost" id="copyBtn">結果をコピー</button>
+            <button type="button" class="btn-ghost" id="toTitleBtn">モード選択に戻る</button>
+          </div>
+        </div>
+        <p class="copied" id="copiedMsg" aria-live="polite"></p>
+        <p class="note">非公式のファンメイドゲームです。</p>
+      </div>
+
+    </section>
+  </div>
+</main>
+
+<script>
+"use strict";
+
+/* ================= data ================= */
+/* options: [text, score, reaction] — order is shuffled every game */
+var QUESTIONS = [
+  { q:"ねえ、今日の配信、どうだった？", o:[
+    ["コメント拾うタイミング、神だった。ずっと見てたよ",14,"……見ててくれたんだ。君のコメント、実は全部覚えてるよ。"],
+    ["楽しかった。また明日も見るね",9,"明日も？じゃあサムネ、君好みにしとくね。"],
+    ["普通に良かったよ",4,"普通かぁ。次はもっと驚かせるから。"],
+    ["俺の方が喋り上手いけどね",-2,"へえ、自信あるじゃん。……嫌いじゃないけど。"],
+    ["同接、少なかったね",-7,"……数字の話、今する？ちょっと冷めた。"] ]},
+  { q:"配信終わったのに、まだ話してていいの？", o:[
+    ["君が眠くなるまで、付き合うよ",14,"……そういうとこ、ずるい。じゃあ、もう少しだけ。"],
+    ["アーカイブ見ながら、感想言いたい",9,"感想聞けるの嬉しい。切り抜きポイントも教えて？"],
+    ["少しだけなら、いいよ",4,"少しだけ、ね。タイマーかけとく？"],
+    ["毎日朝まで話そうよ",-2,"毎日朝までは、さすがに生活壊れるって。"],
+    ["寝落ちするまで喋ってて",-7,"俺は睡眠導入剤じゃないんだけど。"] ]},
+  { q:"俺のどこが好き？正直に言ってみて", o:[
+    ["声。配信聞いてると落ち着くのに、ドキッとする",14,"……へえ。じゃあ、もっと近くで話そっか。"],
+    ["全部。理由なんてない",9,"全部って、欲張りだね君は。"],
+    ["顔がタイプ",4,"顔だけ？中身も見てほしいな。"],
+    ["好きとは言ってないけど？",-2,"言ってなくても、態度に出てるよ。"],
+    ["人気者だから、自慢できる",-7,"自慢のためかぁ。……ちょっと冷めた。"] ]},
+  { q:"次の配信、何が見たい？", o:[
+    ["雑談枠。君の素の話が聞きたい",14,"素の話ね。君にだけ、ちょっと漏らすかも。"],
+    ["歌枠。リクエスト送るから歌って",9,"リクエスト待ってる。君の好きな曲、覚えたいし。"],
+    ["ゲーム配信。叫んでるとこ見たい",4,"叫ぶのは演出じゃなくて本気だからね？"],
+    ["俺とコラボ配信しようよ",-2,"コラボは順番があるでしょ。まず仲良くなってから。"],
+    ["顔出し配信して",-7,"それは無理。……そういうの、好きじゃない。"] ]},
+  { q:"今日ちょっと疲れた……配信で無理しちゃったかも", o:[
+    ["何も聞かずに、隣にいるね",14,"……ありがと。今、それが一番嬉しい。"],
+    ["甘いもの買ってくる。待ってて",9,"優しいね。半分こしよ。甘いの大好きなんだ。"],
+    ["俺も疲れた。お互い様だね",4,"じゃあ今日は、早めに休もっか。"],
+    ["疲れてる君も、色っぽいよ",-2,"今はそういうの、求めてないかな。"],
+    ["元気になるまでキスしよう",-7,"疲れてる時にそれは、違うって。"] ]},
+  { q:"さっきコメント欄で、他のリスナーと楽しそうだったね", o:[
+    ["君の話をしてたんだよ",14,"俺の話？何て言ってたか、気になるな。"],
+    ["嫉妬してくれた？ちょっと嬉しい",9,"嫉妬じゃない。……たぶん、ほんの少しだけ。"],
+    ["ただのリスナー仲間だよ、気にしないで",4,"そう。なら、いいけど。"],
+    ["君もみんなに愛想振りまいてたじゃん",-2,"言い返されると、返す言葉ないな。"],
+    ["束縛するタイプ？",-7,"束縛じゃない。……もういい。"] ]},
+  { q:"デートするなら、どこ行きたい？", o:[
+    ["夜の水辺を散歩。静かに話したい",14,"いいね。月明かりの下で、君の話もっと聞きたい。"],
+    ["美味しい店を、一緒に開拓したい",9,"パスタの美味しい店、リストあるよ。順番に回ろっか。"],
+    ["人気スポットで写真、撮りまくりたい",4,"写真もいいけど、俺のことも見てね。切り抜きじゃないんだから。"],
+    ["どこでもいい。決めて",-2,"丸投げ？君の希望も聞きたいんだけど。"],
+    ["ホテルでゆっくり",-7,"いきなりそれ？順番ってもんがあるでしょ。"] ]},
+  { q:"……何か言って。沈黙、苦手なんだよね。配信だと喋り続けなきゃだし", o:[
+    ["言わなくても伝わる時間も、好きだよ",14,"……そっか。じゃあ、もう少しこのままでいよ。"],
+    ["君の横顔に、見とれてた",9,"見とれてたの？じゃあ正面から見ていいよ。"],
+    ["えっと、今日は月が綺麗だね",4,"月ね。……まあ、綺麗だね。"],
+    ["じゃあ俺がずっと喋るね",-2,"ずっと喋られると、俺が聞く側になっちゃうな。"],
+    ["気まずいから、スマホ見る",-7,"……俺といる時間、退屈？"] ]},
+  { q:"誕生日プレゼント、何が欲しい？", o:[
+    ["君が選んだ本。選んだ理由も聞きたい",14,"理由まで？じゃあ、じっくり選ぶね。"],
+    ["君と過ごす時間。それが一番",9,"その日は全部あげる。配信も休むかも。"],
+    ["サプライズで驚かせて",4,"驚かせるの得意だよ。期待してて。"],
+    ["君自身が欲しい",-2,"物じゃないんだ。……大胆だね、君は。"],
+    ["高いものなら何でも",-7,"値段で決めるの？ちょっと寂しいな。"] ]},
+  { q:"雨だね。傘、持ってきてないんだ", o:[
+    ["一緒に入ろう。濡れるのは俺でいい",14,"君が濡れるのは嫌。もっと、寄って。"],
+    ["近くの店で雨宿りしよう。奢るよ",9,"雨宿り、いいね。雨が止むまで話そっか。"],
+    ["走れば大丈夫だよ",4,"走るの？まあ、付き合うけど。"],
+    ["濡れた君も素敵だよ",-2,"褒めてる場合じゃないと思うけど。"],
+    ["俺はタクシー呼ぶから、君は歩いて",-7,"……置いていくんだ。覚えとく。"] ]},
+  { q:"映画観るなら何がいい？ホラー以外でね", o:[
+    ["観終わった後に、語り合えるやつ",14,"君の解釈、聞きたいな。配信のネタにもなるし。"],
+    ["君が泣く映画。隣でハンカチ渡したい",9,"泣くとこ、君になら見せてもいいかも。"],
+    ["なんでもいい。寝るかも",4,"寝るなら、肩貸そっか。"],
+    ["ホラー。怖がって抱きついてきて",-2,"ホラー苦手なの、知ってるでしょ。抱きつくのは君の方じゃない？"],
+    ["君より映画に集中したい",-7,"じゃあ、一人で観れば？"] ]},
+  { q:"料理、作ってくれる？いつか料理配信もやりたいんだよね", o:[
+    ["得意じゃないけど、君のために練習する",14,"練習まで？じゃあ味見は俺の役目ね。"],
+    ["一緒に作ろう。味見係して",9,"一緒に作るの、楽しそう。パスタにしよっか。"],
+    ["外食の方が美味しいよ",4,"まあ、それはそうかもね。"],
+    ["毎日作るから、同棲しよう",-2,"毎日は重いって。たまにでいいよ。"],
+    ["料理は君の担当でしょ",-7,"担当って何。作る気、失せた。納豆とパクチー出すよ？"] ]},
+  { q:"配信で失敗しちゃった……コメント、荒れちゃって", o:[
+    ["話したい分だけ、聞くよ",14,"……ありがと。君には、話せる気がする。"],
+    ["君の頑張りは、俺が見てる",9,"見ててくれたんだ。それだけで、少し楽になる。"],
+    ["誰にでもあるよ、切り替えよう",4,"うん、切り替える。ありがと。"],
+    ["失敗した君も可愛い",-2,"今は可愛いって、言われたくないかな。"],
+    ["俺なら失敗しないけどね",-7,"……今、それ言う？"] ]},
+  { q:"俺の秘密、知りたい？配信では言ってないやつ", o:[
+    ["知りたい。でも、君のペースでいい",14,"ペース大事にしてくれるんだ。じゃあ、少しだけ教える。"],
+    ["秘密がある君が、好き",9,"秘密ごと好きって、ずるい言い方するね。"],
+    ["知りたい。全部教えて",4,"全部は、まだ早いかな。"],
+    ["興味ないかな",-2,"興味ないんだ。……ちょっと寂しい。"],
+    ["知ってるよ、全部調べた",-7,"調べたの？……それは引く。"] ]},
+  { q:"将来、どうなってると思う？ライバーとして", o:[
+    ["まだ分からないけど、君とは話し続けたい",14,"話し続けたいか。俺も、そう思う。"],
+    ["隣で笑ってる未来がいい",9,"隣ね。じゃあ、その席空けとく。"],
+    ["もっと有名になってるんじゃない？",4,"有名になっても、君は隣にいてくれる？"],
+    ["俺と結婚してる",-2,"結婚は、まだ早いって。"],
+    ["どうでもいい。今が楽しければ",-7,"将来の話、したかったんだけどな。"] ]},
+  { q:"さっきは言いすぎた。ごめんね", o:[
+    ["謝ってくれてありがとう。もう大丈夫",14,"……君、優しいね。ちゃんと償わせて。"],
+    ["じゃあ今度、奢ってね",9,"奢る奢る。何食べたい？"],
+    ["気にしてないよ",4,"本当？なら、よかった。"],
+    ["本当に反省してる？",-2,"してるって。信じてほしいな。"],
+    ["許す代わりに、何でも言うこと聞いて",-7,"何でもは無理。そういうの、嫌だな。"] ]},
+  { q:"君、俺のことからかってる？", o:[
+    ["本気だよ。だから困ってる",14,"本気か。……困ってるのは、俺も同じかも。"],
+    ["からかうと、可愛い反応するから",9,"可愛いって言うな。照れるでしょ。"],
+    ["君も俺をからかうじゃん",4,"お互い様ってことね。"],
+    ["からかってない。遊んでるだけ",-2,"遊びなんだ。……ふーん。"],
+    ["からかわれて喜んでるくせに",-7,"喜んでない。……たぶん。"] ]},
+  { q:"……少し、近くない？", o:[
+    ["嫌なら離れる。……嫌？",14,"……嫌じゃない。だから、困るんだよ。"],
+    ["近い方が、声がよく聞こえる",9,"声のため？じゃあ、もっと小さい声で話そっか。"],
+    ["もっと近づいていい？",4,"聞かれると、断りにくいね。"],
+    ["気のせいだよ",-2,"気のせいじゃないと思うけど。"],
+    ["離れたくないから、我慢して",-7,"我慢させるのは、違うと思う。"] ]},
+  { q:"通知、ずっと鳴ってるね。コメント？", o:[
+    ["ごめん。今は君に集中する",14,"……ありがと。君と話す時間、大事にしたいんだ。"],
+    ["大事な用事かも。少しだけ確認させて",9,"正直でいいね。待ってるから、どうぞ。"],
+    ["気にしないで、話続けよう",4,"気になるけど……まあ、続けよっか。"],
+    ["君もスマホ見てたじゃん",-2,"俺は、一回だけだよ。"],
+    ["人気者は忙しいんだよ",-7,"人気者って言い方、嫌い。"] ]},
+  { q:"もう帰る時間だね。明日も配信あるし", o:[
+    ["帰したくないけど、また会える約束が欲しい",14,"約束ね。じゃあ、次いつにする？"],
+    ["家まで送るよ。夜道は危ない",9,"送ってくれるの？じゃあ、もう少し話せるね。"],
+    ["じゃあね、気をつけて",4,"うん、また。……あっさりしてるね。"],
+    ["帰らないで。ずっとここにいて",-2,"ずっとは無理だよ。でも、気持ちは嬉しい。"],
+    ["明日も明後日も会ってくれないと嫌だ",-7,"毎日は重いかな。配信もあるし。"] ]},
+  { q:"君って、意外と大胆だね。コメント欄では大人しいのに", o:[
+    ["君の前でだけだよ",14,"俺の前でだけ？……特別ってこと？"],
+    ["大胆な方が、口説けるでしょ",9,"口説かれてる自覚は、あるよ。赤保留くらい熱い。"],
+    ["そうかな、自覚ない",4,"自覚ないのが、一番大胆だと思うよ。"],
+    ["君を落とすためなら、何でもする",-2,"何でもは、怖いかな。"],
+    ["大胆な俺に、惚れた？",-7,"惚れてない。……まだ、ね。榊、神だし？"] ]},
+  { q:"好きって、どういう気持ちだと思う？", o:[
+    ["相手の幸せを、自分のことみたいに思うこと",14,"……いい答え。君は、そういう人なんだね。"],
+    ["一緒にいると安心して、離れると寂しいこと",9,"安心と寂しさか。分かる気がする。"],
+    ["ドキドキすること",4,"ドキドキだけじゃ、続かないかもね。"],
+    ["独占したくなること",-2,"独占は、好きとは少し違うと思う。俺はリスナーみんなのものでもあるし。"],
+    ["相手を思い通りにできること",-7,"それは好きじゃない。支配だよ。"] ]},
+  { q:"今日は、楽しかった？配信も、その後も", o:[
+    ["君といると、時間が早くて困る",14,"困るくらい早いんだ。……俺も、だよ。"],
+    ["楽しかった。また誘っていい？",9,"いいよ。次は俺から、誘うかも。"],
+    ["普通に楽しかった",4,"普通か。次は、もっと楽しませるね。"],
+    ["まあまあかな",-2,"まあまあか。精進するよ。"],
+    ["楽しくなかったら、帰ってたよ",-7,"……その言い方は、傷つく。"] ]},
+  { q:"俺に似合う色って、何色だと思う？サムネの参考にする", o:[
+    ["深い青。夜の水みたいで、落ち着く",14,"夜の水か。君の例え、好きだよ。"],
+    ["赤。色気がある",9,"色気？君の前では、そう見える？"],
+    ["黒。無難でかっこいい",4,"無難かぁ。もっと冒険しても、いいのに。"],
+    ["ピンク。可愛い",-2,"可愛いは、照れるからやめて。"],
+    ["似合わない色の方が、目立つ",-7,"目立つためだけに？それは違うね。"] ]}
+];
+
+/* actions: desire = the hidden mood that makes it a jackpot */
+var ACTIONS = [
+  { id:"push",    label:"押し倒す",     sub:"ベッドに倒れ込むように、そっと", cat:"bold",   desire:"ドキドキしたい",
+    match:"……っ。急に大胆だね。でも、今はそれが欲しかったんだ。心臓、うるさいくらい鳴ってるよ。" },
+  { id:"kiss",    label:"キスをする",   sub:"目を閉じて、そっと唇に近づく",   cat:"bold",   desire:"キスされたい",
+    match:"……ん。ちょうど、してほしいと思ってたとこ。君、エスパー？" },
+  { id:"hug",     label:"抱きしめる",   sub:"腕の中に、すっぽり包み込む",     cat:"gentle", desire:"甘えたい",
+    match:"……あったかい。今夜は、甘えたかったんだ。もう少し、このままでいて。" },
+  { id:"gaze",    label:"見つめる",     sub:"何も言わず、まっすぐ目を合わせる", cat:"gaze", desire:"見つめられたい",
+    match:"……そんなに見つめられたら、逸らせないじゃん。でも、嫌じゃない。むしろ、嬉しい。" },
+  { id:"pat",     label:"頭を撫でる",   sub:"髪を、優しくゆっくり撫でる",     cat:"gentle", desire:"優しくされたい",
+    match:"……何それ。優しい手だね。ずっと撫でててほしいくらい。" },
+  { id:"whisper", label:"耳元で囁く",   sub:"名前を、低く甘く呼ぶ",           cat:"gaze",   desire:"からかわれたい",
+    match:"……っ、耳は弱いんだって。君、分かっててやってるでしょ。……もっと、言って。" }
+];
+
+var MODES = {
+  short:  { turns:9,  goal:75,  label:"短期決戦（9ターン）" },
+  normal: { turns:12, goal:100, label:"通常の夜（12ターン）" },
+  long:   { turns:15, goal:120, label:"じっくり（15ターン）" }
+};
+var ACTION_LEADS = [
+  "ねえ、俺に何がしたい？",
+  "ねえ……俺に、何がしたいの？",
+  "正直に言ってみて。俺に何がしたい？"
+];
+var ACTION_SUBS = [
+  "今夜のネスの「されたい気分」は秘密。合えば大チャンス、外れても好感度が高ければ挽回できる。",
+  "気分は毎回ランダムで、ヒントはない。直感で選んでみて。",
+  "大胆な行動は、好感度が低いうちは逆効果になることも。"
+];
+/* rare "onodari" follow-up after 押し倒す / キスをする (20% each, once per game) */
+var SPECIALS = {
+  push: {
+    line:"……抱いてくれないんだ？",
+    sub:"押し倒したまま、ネスが上目遣いで見つめてくる。どう答える？",
+    options:[
+      { label:"はい", sub:"「抱くよ」と、ぎゅっと抱きしめる", delta:12,
+        your:"はい（「抱くよ」と抱きしめた）",
+        reaction:"……ん。やっと抱いてくれた。離さないでね？",
+        note:"ネスのおねだりに応えた。ドキドキが止まらないみたい。" },
+      { label:"いいえ", sub:"「今日はここまで」と、そっと離れる", delta:-8,
+        your:"いいえ（「今日はここまで」と離れた）",
+        reaction:"……そっか。期待しちゃった、俺が悪いね。",
+        note:"期待させておいて離れた。ネスは少し拗ねている。" }
+    ]
+  },
+  kiss: {
+    line:"もっと……深いのがいい",
+    sub:"キスを離した瞬間、ネスが袖を掴んで引き止めた。どうする？",
+    options:[
+      { label:"続ける", sub:"もっと深く、キスを続ける", delta:12,
+        your:"続ける（もっと深くキスした）",
+        reaction:"……んん。……もっと、して。",
+        note:"ネスのおねだりに応えた。頬が真っ赤だ。" },
+      { label:"続けない", sub:"そっと離れて、笑ってごまかす", delta:-8,
+        your:"続けない（そっと離れた）",
+        reaction:"……そっか。じゃあ、もういい。",
+        note:"もっと深いキスを断られて、ネスは拗ねてしまった。好感度が下がった。" }
+    ]
+  }
+};
+/* one random line after 「ベッドに来ていいよ♡」 */
+var NIGHT_EPILOGUES = [
+  "その夜は、激しい夜を過ごした。",
+  "甘くて濃密な夜を過ごした。配信のアーカイブが終わるのも、気づかないくらいに。",
+  "その夜は一睡も眠れなかった。……理由は、聞かないでほしい。",
+  "ネスくんが……いや、続きはふたりだけの秘密。",
+  "朝、目覚めたら隣でネスが「おはよう」と微笑んでいた。",
+  "ネスが耳元で「榊、神だし？」と囁いた。……反論できなかった。",
+  "窓の外が白むまで、ふたりの時間は続いた。",
+  "配信者の顔が、素の「俺」に変わる瞬間を、何度も見た夜だった。",
+  "確定演出よりも、脳汁が出た夜だったらしい。",
+  "その夜のことは、リスナーの誰にも内緒である。",
+  "朝、ネスが淹れてくれたコーヒーは、いつもより甘かった。",
+  "「また来ていいよ♡」——朝、そう言われた。"
+];
+/* one random bitter line after the hidden NTR ending */
+var NTR_EPILOGUES = [
+  "その夜、ネスはスパチャ常連の紳士と、楽しそうに夜の水辺を歩いていった。",
+  "翌朝、ネスから「昨夜は楽しかったです♡」と写真が届いた。……隣に、知らない男が写っていた。",
+  "コメント欄の通知だけが、君のスマホに残った。",
+  "ネスの笑い声が、遠くの席から聞こえた。君に向けたものじゃなかった。",
+  "「また会いましょうね」——その言葉は、君へのものではなかった。",
+  "窓の外、月明かりの下でふたりの影が寄り添っていた。",
+  "君のグラスだけが、やけに冷たく感じた夜だった。",
+  "次に会ったとき、ネスは首筋を隠すように襟を立てていた。……理由は、聞けなかった。",
+  "ネスの「おつかれさま」は、今夜は他の誰かへのものだった。"
+];
+
+
+/* ================= state ================= */
+var S = null;
+var selectedMode = "normal";
+
+function $(id){ return document.getElementById(id); }
+function shuffle(a){
+  a = a.slice();
+  for (var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+
+function showScreen(name){
+  $("screen-title").hidden  = name !== "title";
+  $("screen-game").hidden   = name !== "game";
+  $("screen-result").hidden = name !== "result";
+  window.scrollTo({ top:0, behavior:"smooth" });
+}
+
+/* ================= HUD / visual ================= */
+function stageOf(ratio){
+  if (ratio >= 1)    return ["素の俺、崩壊寸前♡", "#f27ba0"];
+  if (ratio >= 0.8)  return ["頬が赤い。あと少しだよ", "#f08bab"];
+  if (ratio >= 0.6)  return ["どきどきが止まらない", "#e58bb0"];
+  if (ratio >= 0.4)  return ["気になるリスナー", "#c9a2d8"];
+  if (ratio >= 0.2)  return ["ほんのり笑顔", "#9db8dd"];
+  return ["ライバーの余裕", "#8fb6e8"];
+}
+function updateHUD(){
+  var ratio = S.affection / S.goal;
+  $("turnNow").textContent = Math.min(S.turn + 1, S.totalTurns);
+  $("turnTotal").textContent = S.totalTurns;
+  $("affNow").textContent = S.affection;
+  $("affGoal").textContent = S.goal;
+  $("meterFill").style.width = clamp(ratio * 100, 0, 100) + "%";
+  var bar = $("meterBar");
+  bar.setAttribute("aria-valuemax", S.goal);
+  bar.setAttribute("aria-valuenow", S.affection);
+  var st = stageOf(ratio);
+  $("stageText").textContent = st[0];
+  $("moodText").textContent = st[0];
+  $("moodDot").style.background = st[1];
+  var lit = Math.round(clamp(ratio, 0, 1) * 5);
+  var hearts = $("hearts").children;
+  for (var i = 0; i < hearts.length; i++) hearts[i].className = i < lit ? "on" : "";
+}
+function burstHearts(n){
+  var box = $("burst");
+  for (var i = 0; i < n; i++){
+    var s = document.createElement("span");
+    s.textContent = "♥";
+    s.style.left = (18 + Math.random() * 64) + "%";
+    s.style.animationDelay = (Math.random() * 0.35) + "s";
+    s.style.fontSize = (15 + Math.random() * 16) + "px";
+    box.appendChild(s);
+    (function(el){ setTimeout(function(){ el.remove(); }, 2100); })(s);
+  }
+}
+
+/* ================= game flow ================= */
+function startGame(){
+  var m = MODES[selectedMode];
+  var pattern = [];
+  while (pattern.length < m.turns){ pattern.push("q","q","a"); }
+  pattern = pattern.slice(0, m.turns);
+  var qCount = pattern.filter(function(p){ return p === "q"; }).length;
+  S = {
+    mode:selectedMode, totalTurns:m.turns, goal:m.goal, pattern:pattern,
+    turn:0, affection:10, dokidoki:0, combo:0,
+    questions:shuffle(QUESTIONS).slice(0, qCount), qIndex:0,
+    bestCount:0, matchCount:0, actionCount:0, badCount:0, lastDesire:null,
+    specialUsed:{}, pendingSpecial:null,
+    allOptimal:true, qAnswered:0, qTotal:qCount, continuePerfect:false,
+    history:[], finished:false
+  };
+  $("historyList").innerHTML = "";
+  $("historyBox").hidden = true;
+  showScreen("game");
+  renderTurn();
+}
+
+function renderTurn(){
+  updateHUD();
+  $("reactionArea").hidden = true;
+  $("choiceArea").hidden = false;
+  var type = S.pattern[S.turn];
+  var bubble = $("bubble"), choices = $("choices");
+  choices.innerHTML = "";
+
+  if (type === "q"){
+    var item = S.questions[S.qIndex++];
+    S.current = { type:"q", item:item };
+    $("speakerTag").textContent = "配信終わりの雑談";
+    bubble.className = "bubble";
+    bubble.textContent = "「" + item.q + "」";
+    $("bubbleSub").textContent = "どう答える？コメント欄では見せない素のネスは、答え次第で揺れる。";
+    choices.className = "choices";
+    var keys = ["A","B","C","D","E"];
+    shuffle(item.o).forEach(function(opt, i){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "choice";
+      var k = document.createElement("span"); k.className = "key"; k.textContent = keys[i];
+      var t = document.createElement("span"); t.textContent = opt[0];
+      b.appendChild(k); b.appendChild(t);
+      b.addEventListener("click", function(){ chooseQuestion(opt); });
+      choices.appendChild(b);
+    });
+  } else {
+    var pool = ACTIONS.filter(function(a){ return a.id !== S.lastDesire; });
+    var desire = pool[Math.floor(Math.random() * pool.length)];
+    S.lastDesire = desire.id;
+    S.current = { type:"a", desire:desire };
+    $("speakerTag").textContent = "ドキドキタイム";
+    bubble.className = "bubble action";
+    bubble.textContent = "「" + ACTION_LEADS[Math.floor(Math.random() * ACTION_LEADS.length)] + "」";
+    $("bubbleSub").textContent = ACTION_SUBS[Math.floor(Math.random() * ACTION_SUBS.length)];
+    choices.className = "choices actions";
+    ACTIONS.forEach(function(act){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "choice act";
+      var h = document.createElement("span"); h.className = "heart"; h.textContent = "♥";
+      var t = document.createElement("b"); t.textContent = act.label;
+      var s = document.createElement("span"); s.textContent = act.sub;
+      b.appendChild(h); b.appendChild(t); b.appendChild(s);
+      b.addEventListener("click", function(){ chooseAction(act); });
+      choices.appendChild(b);
+    });
+  }
+  var first = choices.querySelector("button");
+  if (first) first.focus({ preventScroll:true });
+}
+
+function applyDelta(delta){
+  if (delta <= -6) S.badCount++;
+  S.affection = clamp(S.affection + delta, 0, S.goal + 40);
+  updateHUD();
+  if (delta >= 14) burstHearts(9);
+  else if (delta >= 8) burstHearts(5);
+  else if (delta < 0){
+    var v = $("visual");
+    v.classList.remove("shake"); void v.offsetWidth; v.classList.add("shake");
+  }
+}
+
+function showReaction(yourText, reaction, delta, comboBonus, secretHtml){
+  $("choiceArea").hidden = true;
+  $("reactionArea").hidden = false;
+  $("bubble").className = "bubble";
+  $("bubble").textContent = "「" + reaction + "」";
+  $("bubbleSub").textContent = "";
+  $("yourLine").textContent = yourText;
+  var badge = $("deltaBadge");
+  badge.textContent = "好感度 " + (delta > 0 ? "+" + delta : delta);
+  badge.className = "delta " + (delta > 0 ? "plus" : delta < 0 ? "minus" : "zero");
+  $("comboText").textContent = comboBonus ? "連続好印象コンボ +" + comboBonus : "";
+  /* hidden route: perfect answers so far + goal reached + turns left */
+  S.continuePerfect = S.affection >= S.goal && S.allOptimal && S.qAnswered > 0 &&
+                      S.turn < S.totalTurns - 1;
+  if (S.continuePerfect){
+    var hint = "好感度はもう十分なはずなのに、ネスは何か言いたそうにしている……「まだ、切らないで？」";
+    secretHtml = secretHtml ? secretHtml + "<br>" + hint : hint;
+  } else if (S.affection <= 12){
+    /* foreshadowing for the hidden NTR ending */
+    var warn = S.affection <= 0
+      ? "スパチャ常連の紳士が、ネスに向かって立ち上がった……嫌な予感がする。"
+      : "スパチャ常連の紳士が、ネスをちらちら見ている……このままだと、取られてしまうかも？";
+    secretHtml = secretHtml ? secretHtml + "<br>" + warn : warn;
+  }
+  var sn = $("secretNote");
+  if (secretHtml){ sn.innerHTML = secretHtml; sn.hidden = false; }
+  else sn.hidden = true;
+  $("altBtn").hidden = !S.continuePerfect;
+
+  var next = $("nextBtn");
+  if (S.continuePerfect) next.textContent = "もう少し話してみる";
+  else if (S.affection >= S.goal) next.textContent = "……ネスの様子が変わった";
+  else if (S.affection <= 0) next.textContent = "……ネスが立ち上がった";
+  else if (S.turn >= S.totalTurns - 1) next.textContent = "今夜の結末を見る";
+  else next.textContent = "次へ（残り " + (S.totalTurns - S.turn - 1) + " ターン）";
+  next.focus({ preventScroll:true });
+}
+
+function logHistory(text){
+  S.history.push(text);
+  var li = document.createElement("li");
+  li.textContent = text;
+  $("historyList").appendChild(li);
+  $("historyBox").hidden = false;
+}
+
+function chooseQuestion(opt){
+  var score = opt[1];
+  S.qAnswered++;
+  if (score < 14) S.allOptimal = false;
+  var comboBonus = 0;
+  if (score >= 9){
+    if (S.combo >= 1) comboBonus = 2;
+    S.combo++;
+    if (score >= 14){ S.bestCount++; S.dokidoki += 8; }
+    else S.dokidoki += 4;
+  } else {
+    S.combo = 0;
+    if (score < 0) S.dokidoki = Math.max(0, S.dokidoki - 5);
+  }
+  var delta = score + comboBonus;
+  applyDelta(delta);
+  logHistory((S.turn + 1) + "ターン目・質問「" + S.current.item.q + "」→ " + opt[0] + "（" + (delta > 0 ? "+" : "") + delta + "）");
+  showReaction(opt[0], opt[2], delta, comboBonus, null);
+}
+
+function chooseAction(act){
+  S.actionCount++;
+  var desire = S.current.desire;
+  var ratio = S.affection / S.goal;
+  var delta, reaction, secret;
+
+  if (act.id === desire.id){
+    S.matchCount++;
+    delta = 18 + (S.dokidoki >= 40 ? 4 : 0);
+    S.dokidoki += 15;
+    S.combo++;
+    reaction = act.match;
+    secret = "大当たり。今のネスの気分は <b>「" + desire.desire + "」</b> だったみたい。" +
+             (S.dokidoki >= 55 ? "隠れたドキドキも限界に近い……" : "");
+  } else if (act.cat === desire.cat){
+    delta = 8; S.dokidoki += 6; S.combo = 0;
+    reaction = "悪くない。……でも今欲しかったのは、もう少し違うやつだったかも。";
+    secret = "惜しい。今の気分は <b>「" + desire.desire + "」</b> だったみたい。方向性は合ってた。";
+  } else if (act.cat === "bold"){
+    S.combo = 0;
+    if (ratio >= 0.6){
+      delta = 5; S.dokidoki += 4;
+      reaction = "……大胆だね。でも、君なら許しちゃうかも。";
+    } else if (ratio >= 0.35){
+      delta = 0;
+      reaction = "……急だね。もう少し、段階を踏んで？";
+    } else {
+      delta = -6; S.dokidoki = Math.max(0, S.dokidoki - 6);
+      reaction = "急すぎる。もう少し、俺のことを知ってからにして。";
+    }
+    secret = "今の気分は <b>「" + desire.desire + "」</b> だったみたい。気分は毎回ランダムだから、次に期待。";
+  } else {
+    delta = 3; S.dokidoki += 3; S.combo = 0;
+    reaction = "ありがと。優しいね、君は。……でも今は、少し違う気分だったかも。";
+    secret = "今の気分は <b>「" + desire.desire + "」</b> だったみたい。優しさは伝わってる。";
+  }
+
+  applyDelta(delta);
+  logHistory((S.turn + 1) + "ターン目・行動「" + act.label + "」→ 気分は「" + desire.desire + "」（" + (delta > 0 ? "+" : "") + delta + "）");
+  showReaction(act.label + "（" + act.sub + "）", reaction, delta, 0, secret);
+
+  /* rare follow-up: Ness asks for more (once per action type per game) */
+  if ((act.id === "push" || act.id === "kiss") && !S.specialUsed[act.id] &&
+      S.affection > 0 && S.affection < S.goal && Math.random() < 0.2){
+    S.specialUsed[act.id] = true;
+    S.pendingSpecial = act.id;
+    $("nextBtn").textContent = "……ネスが、何か言いたそうにしている";
+    $("altBtn").hidden = true;
+  }
+}
+
+function renderSpecial(kind){
+  var sp = SPECIALS[kind];
+  updateHUD();
+  $("reactionArea").hidden = true;
+  $("choiceArea").hidden = false;
+  $("speakerTag").textContent = "特別な瞬間";
+  var bubble = $("bubble");
+  bubble.className = "bubble action";
+  bubble.textContent = "「" + sp.line + "」";
+  $("bubbleSub").textContent = sp.sub;
+  var choices = $("choices");
+  choices.innerHTML = "";
+  choices.className = "choices actions";
+  sp.options.forEach(function(opt){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "choice act";
+    var h = document.createElement("span"); h.className = "heart"; h.textContent = "♥";
+    var t = document.createElement("b"); t.textContent = opt.label;
+    var s = document.createElement("span"); s.textContent = opt.sub;
+    b.appendChild(h); b.appendChild(t); b.appendChild(s);
+    b.addEventListener("click", function(){ chooseSpecial(kind, opt); });
+    choices.appendChild(b);
+  });
+  burstHearts(5);
+  var first = choices.querySelector("button");
+  if (first) first.focus({ preventScroll:true });
+}
+
+function chooseSpecial(kind, opt){
+  var sp = SPECIALS[kind];
+  if (opt.delta > 0){ S.dokidoki += 10; S.combo++; }
+  else { S.dokidoki = Math.max(0, S.dokidoki - 5); S.combo = 0; }
+  applyDelta(opt.delta);
+  logHistory((S.turn + 1) + "ターン目・特別な瞬間「" + sp.line + "」→ " + opt.label +
+             "（" + (opt.delta > 0 ? "+" : "") + opt.delta + "）");
+  showReaction(opt.your, opt.reaction, opt.delta, 0, opt.note);
+}
+
+function nextTurn(){
+  if (S.pendingSpecial){
+    var kind = S.pendingSpecial;
+    S.pendingSpecial = null;
+    return renderSpecial(kind);
+  }
+  if (S.continuePerfect && S.turn < S.totalTurns - 1){
+    S.continuePerfect = false;
+    S.turn++;
+    return renderTurn();
+  }
+  if (S.affection >= S.goal) return showResult("clear");
+  if (S.affection <= 0) return showResult("left");
+  if (S.turn >= S.totalTurns - 1) return showResult("timeup");
+  S.turn++;
+  renderTurn();
+}
+
+/* ================= result ================= */
+function showResult(kind, forceNormal){
+  S.finished = true;
+  var used = S.turn + 1;
+  var ratio = S.affection / S.goal;
+  var kicker, line, desc, rank = null;
+
+  var hiddenED = kind === "clear" && !forceNormal && S.allOptimal &&
+                 S.qAnswered >= S.qTotal && S.qTotal > 0;
+  /* hidden NTR ending: affection stays very low to the end,
+     or repeated landmines drive it to 0 */
+  var ntrED = kind !== "clear" &&
+              ((kind === "timeup" && ratio <= 0.3) ||
+               (kind === "left" && S.badCount >= 2));
+  if (hiddenED){
+    rank = "SS";
+    kicker = "隠しエンディング ♡♡";
+    line = "「ねえ、俺と一生一緒にパチンコの確定演出を眺めない？」";
+    desc = "全ての質問に最適解を返し続けた君に、ネスはもう我慢できなかったらしい。" +
+           "逆に押し倒されて、耳元で囁かれる。「ベッドに来ていいよ♡」どころか、" +
+           "一生一緒に確定演出を眺める約束まで取り付けてしまった。完全勝利。";
+    burstHearts(22);
+  } else if (kind === "clear"){
+    var left = S.totalTurns - used;
+    rank = left >= 3 ? "S" : left >= 1 ? "A" : "B";
+    kicker = "口説き成功 ♡";
+    line = "「……ベッドに来ていいよ♡」";
+    desc = used + "ターン目で、ネスの心を射止めた。" +
+      (rank === "S" ? "余裕の最速クリア。ネスはすっかり君の虜だ。" :
+       rank === "A" ? "鮮やかな口説きだった。ネスの頬は真っ赤だ。" :
+                      "ギリギリの攻防を制した。今夜は、ふたりの夜。");
+    burstHearts(16);
+  } else if (ntrED){
+    rank = "NTR";
+    kicker = "隠しNTRエンディング……";
+    line = "「……じゃあ俺、こっちの人と行くね。君は、もう帰って？」";
+    desc = "好感度が低すぎて、ネスの心は君から離れてしまった。そこへ、コメント欄でずっと名前を呼ばれていたスパチャ常連の紳士が" +
+           "「よければ、この後うちで飲み直さない？」と声をかける。ネスは頬を染めて微笑んだ。「え、いいの？嬉しい♡」" +
+           "君の目の前で、ネスはその人の隣に座り直し、楽しそうに笑っている。振り返りもせずに。" +
+           "……口説き文句、練習してきてね。";
+  } else if (kind === "left"){
+    kicker = "口説き失敗……";
+    line = "「……もう切るね。今日の配信は、ここまで」";
+    desc = "好感度が0になって、ネスは帰ってしまった。地雷の答えと、早すぎる大胆な行動には気をつけて。";
+    rank = "D";
+  } else if (ratio >= 0.85){
+    kicker = "あと一歩……！";
+    line = "「今日はここまで。……また、誘ってね？」";
+    desc = "目標まであと " + (S.goal - S.affection) + "。ネスは名残惜しそうに微笑んだ。次こそ落とせるはず。";
+    rank = "B";
+  } else if (ratio >= 0.55){
+    kicker = "いい線いってた";
+    line = "「君といると、楽しいよ。また話そ」";
+    desc = "友達以上、恋人未満。質問で大正解を重ねて、行動の気分一致を狙えば届くはず。";
+    rank = "C";
+  } else {
+    kicker = "まだまだこれから";
+    line = "「口説き文句、練習してきてね」";
+    desc = "ネスは余裕の笑み。誠実さと観察力、そしてタイミング。もう一度挑戦してみて。";
+    rank = "D";
+  }
+
+  $("resultKicker").textContent = kicker;
+  $("resultLine").textContent = line;
+  $("resultDesc").textContent = desc;
+  var epilogue = (kind === "clear")
+    ? NIGHT_EPILOGUES[Math.floor(Math.random() * NIGHT_EPILOGUES.length)]
+    : ntrED ? NTR_EPILOGUES[Math.floor(Math.random() * NTR_EPILOGUES.length)] : "";
+  $("nightEpilogue").hidden = !epilogue;
+  $("nightEpilogueLabel").textContent = ntrED ? "その後——" : "その夜——";
+  $("nightEpilogueText").textContent = epilogue;
+  var rb = $("rankBadge");
+  rb.hidden = !rank; rb.textContent = rank || "";
+  rb.style.fontSize = rank && rank.length >= 3 ? "19px" :
+                      rank && rank.length > 1 ? "27px" : "34px";
+  $("moodText").textContent = hiddenED ? "一生一緒に確定演出♡" :
+    kind === "clear" ? "ベッドに来ていいよ♡" :
+    ntrED ? "他の人の隣で笑ってる……" : stageOf(ratio)[0];
+  $("retryBtn").textContent = ntrED ? "ネスを取り返しに行く" : "もう一度、ネスを口説く♡";
+
+  var stats = [
+    [S.affection + " / " + S.goal, "最終好感度"],
+    [used + " / " + S.totalTurns, "使用ターン"],
+    [S.bestCount + " 回", "質問の大正解"],
+    [S.matchCount + " / " + S.actionCount, "気分の一致"],
+    [S.dokidoki, "隠れドキドキ度"]
+  ];
+  $("resultStats").innerHTML = stats.map(function(s){
+    return '<div class="stat"><b>' + s[0] + "</b><span>" + s[1] + "</span></div>";
+  }).join("");
+
+  S.resultText =
+    "榊ネス口説きゲーム【" + MODES[S.mode].label + "】\n" +
+    kicker + " ランク" + (rank || "-") + "\n" +
+    line + "\n" + (epilogue ? epilogue + "\n" : "") +
+    "好感度 " + S.affection + "/" + S.goal + "・" + used + "ターン使用・大正解" + S.bestCount +
+    "回・気分一致" + S.matchCount + "/" + S.actionCount + "・隠れドキドキ度" + S.dokidoki;
+  $("copiedMsg").textContent = "";
+  showScreen("result");
+}
+
+/* ================= wiring ================= */
+document.querySelectorAll(".mode").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    selectedMode = btn.getAttribute("data-mode");
+    document.querySelectorAll(".mode").forEach(function(b){
+      b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+    });
+  });
+});
+$("startBtn").addEventListener("click", startGame);
+$("retryBtn").addEventListener("click", startGame);
+$("nextBtn").addEventListener("click", nextTurn);
+$("altBtn").addEventListener("click", function(){ showResult("clear", true); });
+function backToTitle(){
+  $("moodText").textContent = "榊、神だし？";
+  $("moodDot").style.background = "#8fb6e8";
+  var hearts = $("hearts").children;
+  for (var i = 0; i < hearts.length; i++) hearts[i].className = "";
+  showScreen("title");
+}
+$("quitBtn").addEventListener("click", backToTitle);
+$("toTitleBtn").addEventListener("click", backToTitle);
+$("copyBtn").addEventListener("click", function(){
+  var text = (S && S.resultText) || "";
+  function done(){ $("copiedMsg").textContent = "コピーしました。チャットに貼って自慢してね。"; }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+  } else fallback();
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); done(); }
+    catch (e){ $("copiedMsg").textContent = "コピーできませんでした。"; }
+    ta.remove();
+  }
+});
+</script>
+</body>
+</html>
