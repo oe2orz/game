@@ -1,0 +1,1029 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>ホロスコープ作成ツール</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Zen+Old+Mincho:wght@700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #e9eef7;
+        --bg-grad: #d7e2f2;
+        --panel: #fbfcfe;
+        --panel-2: #f0f4fb;
+        --ink: #1b2947;
+        --sub: #5b6c8c;
+        --line: #c9d4e8;
+        --accent: #9a7414;
+        --accent-ink: #ffffff;
+        --accent-soft: #f3e8c8;
+        --chart-bg: #fdfefe;
+        --chart-line: #93a5c4;
+        --chart-ink: #22335a;
+        --fire: rgba(216, 84, 63, 0.16);
+        --earth: rgba(122, 145, 74, 0.20);
+        --air: rgba(212, 172, 44, 0.20);
+        --water: rgba(63, 116, 196, 0.16);
+        --asp-conj: #b8860b;
+        --asp-sextile: #1f9d8a;
+        --asp-square: #d64545;
+        --asp-trine: #3f74c4;
+        --asp-opp: #9b4dca;
+        --error: #c0392b;
+        --shadow: 0 10px 30px rgba(27, 41, 71, 0.10);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #070e1f;
+          --bg-grad: #0d1832;
+          --panel: #101b34;
+          --panel-2: #0c1529;
+          --ink: #e9eef9;
+          --sub: #9db0d2;
+          --line: #273a63;
+          --accent: #d9b45b;
+          --accent-ink: #1a1405;
+          --accent-soft: #2a2410;
+          --chart-bg: #0b1428;
+          --chart-line: #4a6196;
+          --chart-ink: #dfe8fa;
+          --fire: rgba(232, 110, 88, 0.20);
+          --earth: rgba(150, 175, 96, 0.22);
+          --air: rgba(226, 190, 80, 0.20);
+          --water: rgba(96, 150, 230, 0.20);
+          --asp-conj: #e3bc55;
+          --asp-sextile: #3ec9b2;
+          --asp-square: #f07373;
+          --asp-trine: #7aa7e8;
+          --asp-opp: #c084e8;
+          --error: #f08a80;
+          --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", sans-serif;
+        color: var(--ink);
+        background: linear-gradient(180deg, var(--bg-grad), var(--bg) 340px);
+        min-height: 100vh;
+        line-height: 1.65;
+      }
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 20px 16px 56px; }
+      .lead { margin: 4px 2px 18px; color: var(--sub); font-size: 14.5px; }
+      .lead strong { color: var(--ink); font-family: "Zen Old Mincho", serif; font-size: 17px; letter-spacing: 0.04em; }
+      .layout { display: grid; grid-template-columns: 348px 1fr; gap: 20px; align-items: start; }
+      @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        box-shadow: var(--shadow);
+        padding: 20px;
+      }
+      .form-card { position: sticky; top: 16px; }
+      @media (max-width: 860px) { .form-card { position: static; } }
+      .form-card h2, .result-card h2 {
+        font-family: "Zen Old Mincho", serif;
+        font-size: 19px; margin: 0 0 14px; letter-spacing: 0.05em;
+      }
+      .field { margin-bottom: 16px; }
+      .field > label, .field > .label {
+        display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; letter-spacing: 0.03em;
+      }
+      .hint { font-size: 12px; color: var(--sub); margin-top: 4px; }
+      input[type="text"], input[type="number"], input[type="time"], select {
+        width: 100%; min-height: 44px; padding: 9px 11px;
+        font: inherit; font-size: 16px; color: var(--ink);
+        background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px;
+      }
+      input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+      .ymd { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 8px; }
+      .ymd .unit { display: flex; align-items: center; gap: 5px; }
+      .ymd .unit span { font-size: 13px; color: var(--sub); flex: none; }
+      .check-row, .radio-row { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+      .check-row label, .radio-row label {
+        display: inline-flex; align-items: center; gap: 7px;
+        min-height: 40px; font-size: 14.5px; cursor: pointer; padding: 4px 2px;
+      }
+      input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-color: var(--accent); flex: none; }
+      .latlon { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .latlon label { font-size: 12.5px; font-weight: 700; display: block; margin-bottom: 4px; }
+      .submit {
+        width: 100%; min-height: 52px; margin-top: 4px;
+        font: inherit; font-size: 16.5px; font-weight: 700; letter-spacing: 0.06em;
+        color: var(--accent-ink); background: var(--accent);
+        border: none; border-radius: 12px; cursor: pointer;
+      }
+      .submit:active { transform: translateY(1px); }
+      .error { display: none; color: var(--error); font-size: 13.5px; font-weight: 700; margin-top: 10px; }
+      .error.show { display: block; }
+      .result-head { text-align: center; margin-bottom: 6px; }
+      .result-head h2 { font-size: 24px; margin-bottom: 2px; }
+      .birth-line { color: var(--sub); font-size: 14px; }
+      .chart-box { max-width: 620px; margin: 8px auto 4px; }
+      .chart-box svg { width: 100%; height: auto; display: block; }
+      .legend {
+        display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px;
+        font-size: 12.5px; color: var(--sub); margin: 6px 0 2px;
+      }
+      .legend i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+      .unknown-note {
+        background: var(--accent-soft); border: 1px solid var(--line); border-radius: 10px;
+        padding: 10px 14px; font-size: 13.5px; margin: 12px 0;
+      }
+      section.block { margin-top: 26px; }
+      section.block h3 {
+        font-family: "Zen Old Mincho", serif; font-size: 17px; letter-spacing: 0.05em;
+        margin: 0 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--accent-soft);
+      }
+      table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+      th, td { padding: 7px 8px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; }
+      th { font-size: 12.5px; color: var(--sub); font-weight: 700; }
+      td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+      .glyph { font-size: 19px; line-height: 1; margin-right: 7px; vertical-align: -2px; }
+      .retro { color: var(--error); font-weight: 700; font-size: 12.5px; margin-left: 5px; }
+      .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+      @media (max-width: 640px) { .two-col { grid-template-columns: 1fr; } }
+      .asp-list { list-style: none; margin: 0; padding: 0; font-size: 14.5px; }
+      .asp-list li {
+        display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+        padding: 7px 2px; border-bottom: 1px solid var(--line);
+      }
+      .asp-name { font-weight: 700; }
+      .asp-orb { color: var(--sub); font-size: 12.5px; margin-left: auto; font-variant-numeric: tabular-nums; }
+      .balance { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 28px; }
+      @media (max-width: 640px) { .balance { grid-template-columns: 1fr; } }
+      .bal-row { display: grid; grid-template-columns: 76px 1fr 30px; align-items: center; gap: 10px; font-size: 14px; padding: 3px 0; }
+      .bal-bar { height: 10px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+      .bal-fill { height: 100%; background: var(--accent); border-radius: 6px; }
+      .bal-num { text-align: right; font-variant-numeric: tabular-nums; color: var(--sub); }
+      .save-row { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+      .save-btn {
+        min-height: 48px; padding: 10px 22px; font: inherit; font-size: 15px; font-weight: 700;
+        color: var(--accent-ink); background: var(--accent); border: none;
+        border-radius: 12px; cursor: pointer; letter-spacing: 0.04em;
+      }
+      .save-btn:active { transform: translateY(1px); }
+      .save-btn.secondary {
+        color: var(--ink); background: var(--panel-2); border: 1px solid var(--line);
+      }
+      .save-done { width: 100%; text-align: center; font-size: 13px; color: var(--sub); min-height: 1em; }
+      .copy-row { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 24px; }
+      .copy-btn {
+        min-height: 44px; padding: 9px 18px; font: inherit; font-size: 14.5px; font-weight: 700;
+        color: var(--ink); background: var(--panel-2); border: 1px solid var(--line);
+        border-radius: 10px; cursor: pointer;
+      }
+      .copy-done { font-size: 13px; color: var(--sub); }
+      .notes { margin-top: 22px; font-size: 12.5px; color: var(--sub); }
+      .notes li { margin-bottom: 3px; }
+      .empty { text-align: center; color: var(--sub); padding: 48px 16px; font-size: 15px; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <p class="lead"><strong>出生ホロスコープ</strong>　生年月日・生まれた時間・出生地から、天体の位置とプラシーダス方式のハウスを計算します。</p>
+      <div class="layout">
+        <form class="card form-card" id="form" novalidate>
+          <h2>出生データを入力</h2>
+          <div class="field">
+            <label for="name">名前（結果表示用・任意）</label>
+            <input type="text" id="name" placeholder="例：渚トラウト" autocomplete="off" />
+          </div>
+          <div class="field">
+            <span class="label">生年月日</span>
+            <div class="ymd">
+              <div class="unit"><input type="number" id="year" inputmode="numeric" min="1800" max="2050" value="1990" aria-label="年" /><span>年</span></div>
+              <div class="unit"><input type="number" id="month" inputmode="numeric" min="1" max="12" value="1" aria-label="月" /><span>月</span></div>
+              <div class="unit"><input type="number" id="day" inputmode="numeric" min="1" max="31" value="1" aria-label="日" /><span>日</span></div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="time">生まれた時間（日本時間）</label>
+            <input type="time" id="time" value="12:00" />
+            <div class="check-row">
+              <label><input type="checkbox" id="timeUnknown" />生まれた時間が不明</label>
+            </div>
+            <p class="hint">不明の場合は正午で計算し、ASC・MC・ハウスは表示しません。</p>
+          </div>
+          <div class="field">
+            <span class="label">出生地（日本国内）</span>
+            <div class="radio-row" role="radiogroup" aria-label="出生地の指定方法">
+              <label><input type="radio" name="placeMode" value="city" checked />都市から選ぶ</label>
+              <label><input type="radio" name="placeMode" value="manual" />緯度・経度を入力</label>
+            </div>
+          </div>
+          <div class="field" id="cityField">
+            <label for="city">都市</label>
+            <select id="city"></select>
+            <p class="hint">都道府県庁所在地と主な都市の座標で計算します。</p>
+          </div>
+          <div class="field" id="manualField" hidden>
+            <div class="latlon">
+              <div>
+                <label for="lat">緯度（北緯）</label>
+                <input type="number" id="lat" step="0.01" min="20" max="46" value="35.68" inputmode="decimal" />
+              </div>
+              <div>
+                <label for="lon">経度（東経）</label>
+                <input type="number" id="lon" step="0.01" min="122" max="154" value="139.69" inputmode="decimal" />
+              </div>
+            </div>
+            <p class="hint">小数で入力してください（例：東京は北緯35.68・東経139.69）。</p>
+          </div>
+          <button type="submit" class="submit">ホロスコープを作成</button>
+          <p class="error" id="error" role="alert"></p>
+          <p class="hint" style="margin-top:10px">初期表示は入力例（1990年1月1日12:00・東京）の結果です。</p>
+        </form>
+        <div class="card result-card" id="result" aria-live="polite"></div>
+      </div>
+    </div>
+    <script>
+      "use strict";
+      var D2R = Math.PI / 180;
+      function norm360(x) { x = x % 360; return x < 0 ? x + 360 : x; }
+      function sinD(x) { return Math.sin(x * D2R); }
+      function cosD(x) { return Math.cos(x * D2R); }
+
+      // ---------- 天文計算 ----------
+      // ユリウス日（UT）。入力は日本時間（UTC+9）として扱う。
+      function julianDay(y, mo, d, hourJST, min) {
+        var utcHour = hourJST - 9 + min / 60;
+        var a = Math.floor((14 - mo) / 12);
+        var y2 = y + 4800 - a;
+        var m2 = mo + 12 * a - 3;
+        var jdn = d + Math.floor((153 * m2 + 2) / 5) + 365 * y2 +
+          Math.floor(y2 / 4) - Math.floor(y2 / 100) + Math.floor(y2 / 400) - 32045;
+        return jdn - 0.5 + utcHour / 24;
+      }
+      function centuries(jd) { return (jd - 2451545.0) / 36525; }
+      function obliquity(T) {
+        return 23.43929111 - 0.013004167 * T - 0.000000164 * T * T + 0.000000504 * T * T * T;
+      }
+      // 太陽の視黄経（Meeus 低精度式、誤差約0.01度）
+      function sunLongitude(T) {
+        var L0 = norm360(280.46646 + 36000.76983 * T + 0.0003032 * T * T);
+        var M = 357.52911 + 35999.05029 * T - 0.0001537 * T * T;
+        var C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * sinD(M)
+          + (0.019993 - 0.000101 * T) * sinD(2 * M)
+          + 0.000289 * sinD(3 * M);
+        var omega = 125.04 - 1934.136 * T;
+        return norm360(L0 + C - 0.00569 - 0.00478 * sinD(omega));
+      }
+      // 月の黄経（Meeus 第47章の周期項の主要部）
+      var MOON_TERMS = [
+        [0,0,1,0,6288774],[2,0,-1,0,1274027],[2,0,0,0,658314],[0,0,2,0,213618],
+        [0,1,0,0,-185116],[0,0,0,2,-114332],[2,0,-2,0,58793],[2,-1,-1,0,57066],
+        [2,0,1,0,53322],[2,-1,0,0,45758],[0,1,-1,0,-40923],[1,0,0,0,-34720],
+        [0,1,1,0,-30383],[2,0,0,-2,15327],[0,0,1,2,-12528],[0,0,1,-2,10980],
+        [4,0,-1,0,10675],[0,0,3,0,10034],[4,0,-2,0,8548],[2,1,-1,0,-7888],
+        [2,1,0,0,-6766],[1,0,-1,0,-5163],[1,1,0,0,4987],[2,-1,1,0,4036],
+        [2,0,2,0,3994],[4,0,0,0,3861],[2,0,-3,0,3665],[0,1,-2,0,-2689],
+        [2,0,-1,2,-2602],[2,-1,-2,0,2390],[1,0,1,0,-2348],[2,-2,0,0,2236],
+        [0,1,2,0,-2120],[0,2,0,0,-2069],[2,-2,-1,0,2048],[2,0,1,-2,-1773],
+        [2,0,0,2,-1495],[0,1,-1,2,-1410],[2,-1,-1,-2,1235],[2,0,2,-2,1107],
+        [4,0,-3,0,1021],[2,-1,0,-2,-892],[2,-1,2,0,-810],[4,-1,-1,0,759],
+        [2,-2,-2,0,-713],[2,0,3,0,-700],[2,2,0,0,691],[2,1,-2,0,596],
+        [4,0,1,0,549],[0,0,4,0,537],[4,1,0,0,520],[1,0,-2,0,-487],
+        [2,1,1,0,-399],[0,2,-1,0,-381],[1,1,-1,0,351],[2,-2,1,0,-340],
+        [4,0,-4,0,330],[2,-1,2,0,327],[0,2,1,0,-323],[1,1,1,0,299],
+        [2,0,-1,-2,294],[2,0,2,2,0]
+      ];
+      function moonLongitude(T) {
+        var Lp = norm360(218.3164477 + 481267.88123421 * T - 0.0015786 * T * T);
+        var D = norm360(297.8501921 + 445267.1114034 * T - 0.0018819 * T * T);
+        var M = norm360(357.5291092 + 35999.0502909 * T - 0.0001536 * T * T);
+        var Mp = norm360(134.9633964 + 477198.8675055 * T + 0.0087414 * T * T);
+        var F = norm360(93.2720950 + 483202.0175233 * T - 0.0036539 * T * T);
+        var E = 1 - 0.002516 * T - 0.0000074 * T * T;
+        var sum = 0;
+        for (var i = 0; i < MOON_TERMS.length; i++) {
+          var t = MOON_TERMS[i];
+          var coef = t[4] * Math.pow(E, Math.abs(t[1]));
+          sum += coef * sinD(t[0] * D + t[1] * M + t[2] * Mp + t[3] * F);
+        }
+        var A1 = 119.75 + 131.849 * T;
+        var A2 = 53.09 + 479264.29 * T;
+        sum += 3958 * sinD(A1) + 1962 * sinD(Lp - F) + 318 * sinD(A2);
+        var omega = 125.04452 - 1934.136261 * T;
+        var nutation = -0.00478 * sinD(omega);
+        return norm360(Lp + sum / 1000000 + nutation);
+      }
+      // 惑星のケプラー軌道要素（JPL 近似式、1800–2050年）
+      // [a, da, e, de, I, dI, L, dL, varpi, dvarpi, Omega, dOmega]
+      var ELEMENTS = {
+        earth:   [1.00000261,0.00000562,0.01671123,-0.00004392,-0.00001531,-0.01294668,100.46457166,35999.37244981,102.93768193,0.32327364,0,0],
+        mercury: [0.38709927,0.00000037,0.20563593,0.00001906,7.00497902,-0.00594749,252.25032350,149472.67411175,77.45779628,0.16047689,48.33076593,-0.12534081],
+        venus:   [0.72333566,0.00000390,0.00677672,-0.00004107,3.39467605,-0.00078890,181.97909950,58517.81538729,131.60246718,0.00268329,76.67984255,-0.27769418],
+        mars:    [1.52371034,0.00001847,0.09339410,0.00007882,1.84969142,-0.00813131,-4.55343205,19140.30268499,-23.94362959,0.44441088,49.55953891,-0.29257343],
+        jupiter: [5.20288700,-0.00011607,0.04838624,-0.00013253,1.30439695,-0.00183714,34.39644051,3034.74612775,14.72847983,0.21252668,100.47390909,0.20469106],
+        saturn:  [9.53667594,-0.00125060,0.05386179,-0.00050991,2.48599187,0.00193609,49.95424423,1222.49362201,92.59887831,-0.41897216,113.66242448,-0.28867794],
+        uranus:  [19.18916464,-0.00196176,0.04725744,-0.00004397,0.77263783,-0.00242939,313.23810451,428.48202785,170.95427630,0.40805281,74.01692503,0.04240589],
+        neptune: [30.06992276,0.00026291,0.00859048,0.00005105,1.77004347,0.00035372,-55.12002969,218.45945325,44.96476227,-0.32241464,131.78422574,-0.00508664],
+        pluto:   [39.48211675,-0.00031596,0.24882730,0.00005170,17.14001206,0.00004818,238.92903833,145.20780515,224.06891629,-0.04062942,110.30393684,-0.01183482]
+      };
+      function heliocentric(key, T) {
+        var el = ELEMENTS[key];
+        var a = el[0] + el[1] * T;
+        var e = el[2] + el[3] * T;
+        var I = el[4] + el[5] * T;
+        var L = el[6] + el[7] * T;
+        var varpi = el[8] + el[9] * T;
+        var Omega = el[10] + el[11] * T;
+        var omega = varpi - Omega;
+        var M = norm360(L - varpi);
+        if (M > 180) M -= 360;
+        var eDeg = e / D2R;
+        var E = M + eDeg * sinD(M);
+        for (var i = 0; i < 12; i++) {
+          var dE = (M - (E - eDeg * sinD(E))) / (1 - e * cosD(E));
+          E += dE;
+          if (Math.abs(dE) < 1e-9) break;
+        }
+        var xp = a * (cosD(E) - e);
+        var yp = a * Math.sqrt(1 - e * e) * sinD(E);
+        var cw = cosD(omega), sw = sinD(omega);
+        var cO = cosD(Omega), sO = sinD(Omega);
+        var cI = cosD(I), sI = sinD(I);
+        return {
+          x: (cw * cO - sw * sO * cI) * xp + (-sw * cO - cw * sO * cI) * yp,
+          y: (cw * sO + sw * cO * cI) * xp + (-sw * sO + cw * cO * cI) * yp,
+          z: (sw * sI) * xp + (cw * sI) * yp
+        };
+      }
+      function planetLongitude(key, T) {
+        var p = heliocentric(key, T);
+        var e = heliocentric("earth", T);
+        var lon = Math.atan2(p.y - e.y, p.x - e.x) / D2R;
+        // J2000分点から当日の分点へ歳差補正
+        lon += 1.396971 * T + 0.0003086 * T * T;
+        return norm360(lon);
+      }
+      // ドラゴンヘッド（月の平均昇交点）
+      function meanNode(T) {
+        return norm360(125.04452 - 1934.136261 * T + 0.0020708 * T * T + T * T * T / 450000);
+      }
+      function gmst(jd) {
+        var T = centuries(jd);
+        return norm360(280.46061837 + 360.98564736629 * (jd - 2451545.0)
+          + 0.000387933 * T * T - T * T * T / 38710000);
+      }
+      // ASC・MC・プラシーダスカスプ
+      function computeAngles(jd, lat, lon) {
+        var T = centuries(jd);
+        var eps = obliquity(T);
+        var ramc = norm360(gmst(jd) + lon);
+        var mc = norm360(Math.atan2(sinD(ramc), cosD(ramc) * cosD(eps)) / D2R);
+        var asc = norm360(Math.atan2(cosD(ramc),
+          -(sinD(eps) * Math.tan(lat * D2R) + cosD(eps) * sinD(ramc))) / D2R);
+        function lonFromRA(ra) {
+          return norm360(Math.atan2(sinD(ra), cosD(ra) * cosD(eps)) / D2R);
+        }
+        function semiDiurnalArc(lonEcl) {
+          var dec = Math.asin(sinD(eps) * sinD(lonEcl)) / D2R;
+          var v = -Math.tan(lat * D2R) * Math.tan(dec * D2R);
+          v = Math.max(-1, Math.min(1, v));
+          return Math.acos(v) / D2R;
+        }
+        // kind: 11,12 は昼の半弧、2,3 は夜の半弧を三等分する
+        function placidusCusp(kind) {
+          var ra = ramc + (kind === 11 ? 30 : kind === 12 ? 60 : kind === 2 ? 150 : 120);
+          var lonEcl = lonFromRA(ra);
+          for (var i = 0; i < 30; i++) {
+            var sda = semiDiurnalArc(lonEcl);
+            var sna = 180 - sda;
+            if (kind === 11) ra = ramc + sda / 3;
+            else if (kind === 12) ra = ramc + 2 * sda / 3;
+            else if (kind === 2) ra = ramc + sda + sna / 3;
+            else ra = ramc + sda + 2 * sna / 3;
+            var next = lonFromRA(norm360(ra));
+            if (Math.abs(((next - lonEcl + 540) % 360) - 180) < 1e-7) { lonEcl = next; break; }
+            lonEcl = next;
+          }
+          return lonEcl;
+        }
+        var c11 = placidusCusp(11), c12 = placidusCusp(12);
+        var c2 = placidusCusp(2), c3 = placidusCusp(3);
+        var cusps = [
+          asc, c2, c3, norm360(mc + 180), norm360(c11 + 180), norm360(c12 + 180),
+          norm360(asc + 180), norm360(c2 + 180), norm360(c3 + 180), mc,
+          c11, c12
+        ];
+        return { asc: asc, mc: mc, cusps: cusps, ramc: ramc };
+      }
+      function houseOf(lon, cusps) {
+        for (var i = 0; i < 12; i++) {
+          var start = cusps[i], end = cusps[(i + 1) % 12];
+          var span = norm360(end - start);
+          if (norm360(lon - start) < span) return i + 1;
+        }
+        return 12;
+      }
+
+      // ---------- データ ----------
+      var SIGNS = [
+        ["牡羊座", "♈"], ["牡牛座", "♉"], ["双子座", "♊"], ["蟹座", "♋"],
+        ["獅子座", "♌"], ["乙女座", "♍"], ["天秤座", "♎"], ["蠍座", "♏"],
+        ["射手座", "♐"], ["山羊座", "♑"], ["水瓶座", "♒"], ["魚座", "♓"]
+      ];
+      var BODIES = [
+        { key: "sun", name: "太陽", glyph: "☉" },
+        { key: "moon", name: "月", glyph: "☽" },
+        { key: "mercury", name: "水星", glyph: "☿" },
+        { key: "venus", name: "金星", glyph: "♀" },
+        { key: "mars", name: "火星", glyph: "♂" },
+        { key: "jupiter", name: "木星", glyph: "♃" },
+        { key: "saturn", name: "土星", glyph: "♄" },
+        { key: "uranus", name: "天王星", glyph: "♅" },
+        { key: "neptune", name: "海王星", glyph: "♆" },
+        { key: "pluto", name: "冥王星", glyph: "♇" },
+        { key: "node", name: "ドラゴンヘッド", glyph: "☊" },
+        { key: "tail", name: "ドラゴンテイル", glyph: "☋" }
+      ];
+      function bodyLongitude(key, T) {
+        if (key === "sun") return sunLongitude(T);
+        if (key === "moon") return moonLongitude(T);
+        if (key === "node") return meanNode(T);
+        if (key === "tail") return norm360(meanNode(T) + 180);
+        return planetLongitude(key, T);
+      }
+      function isRetrograde(key, T) {
+        if (key === "sun" || key === "moon" || key === "node" || key === "tail") return false;
+        var dT = 0.5 / 36525;
+        var diff = norm360(bodyLongitude(key, T + dT) - bodyLongitude(key, T - dT));
+        if (diff > 180) diff -= 360;
+        return diff < 0;
+      }
+      // 出生地（都道府県庁所在地＋主な都市） [地域, [[表示名, 緯度, 経度], ...]]
+      var CITY_GROUPS = [
+        ["北海道・東北", [
+          ["北海道・札幌", 43.06, 141.35], ["北海道・旭川", 43.77, 142.36], ["北海道・函館", 41.77, 140.73],
+          ["青森県・青森", 40.82, 140.74], ["青森県・八戸", 40.51, 141.49],
+          ["岩手県・盛岡", 39.70, 141.15], ["宮城県・仙台", 38.27, 140.87],
+          ["秋田県・秋田", 39.72, 140.10], ["山形県・山形", 38.24, 140.36],
+          ["福島県・福島", 37.76, 140.47], ["福島県・郡山", 37.40, 140.36]
+        ]],
+        ["関東", [
+          ["茨城県・水戸", 36.34, 140.45], ["栃木県・宇都宮", 36.56, 139.88],
+          ["群馬県・前橋", 36.39, 139.06], ["群馬県・高崎", 36.32, 139.00],
+          ["埼玉県・さいたま", 35.86, 139.65], ["埼玉県・川越", 35.93, 139.49],
+          ["千葉県・千葉", 35.61, 140.12], ["千葉県・船橋", 35.69, 139.98],
+          ["東京都・東京", 35.68, 139.69], ["東京都・八王子", 35.67, 139.32],
+          ["神奈川県・横浜", 35.44, 139.64], ["神奈川県・川崎", 35.53, 139.70],
+          ["神奈川県・相模原", 35.57, 139.37]
+        ]],
+        ["中部", [
+          ["新潟県・新潟", 37.92, 139.06], ["新潟県・長岡", 37.45, 138.85],
+          ["富山県・富山", 36.70, 137.21], ["石川県・金沢", 36.56, 136.66],
+          ["福井県・福井", 36.06, 136.22], ["山梨県・甲府", 35.66, 138.57],
+          ["長野県・長野", 36.65, 138.18], ["岐阜県・岐阜", 35.42, 136.76],
+          ["静岡県・静岡", 34.98, 138.38], ["静岡県・浜松", 34.71, 137.73],
+          ["愛知県・名古屋", 35.18, 136.91], ["愛知県・豊田", 35.08, 137.16],
+          ["愛知県・岡崎", 34.95, 137.17]
+        ]],
+        ["近畿", [
+          ["三重県・津", 34.72, 136.51], ["滋賀県・大津", 35.00, 135.87],
+          ["京都府・京都", 35.01, 135.77], ["大阪府・大阪", 34.69, 135.50],
+          ["大阪府・堺", 34.57, 135.48], ["兵庫県・神戸", 34.69, 135.20],
+          ["兵庫県・姫路", 34.82, 134.69], ["奈良県・奈良", 34.68, 135.83],
+          ["和歌山県・和歌山", 34.23, 135.17]
+        ]],
+        ["中国・四国", [
+          ["鳥取県・鳥取", 35.50, 134.24], ["島根県・松江", 35.47, 133.05],
+          ["岡山県・岡山", 34.66, 133.92], ["岡山県・倉敷", 34.59, 133.77],
+          ["広島県・広島", 34.39, 132.46], ["広島県・福山", 34.49, 133.36],
+          ["山口県・山口", 34.19, 131.47], ["山口県・下関", 33.96, 130.94],
+          ["徳島県・徳島", 34.07, 134.56], ["香川県・高松", 34.34, 134.04],
+          ["愛媛県・松山", 33.84, 132.77], ["高知県・高知", 33.56, 133.53]
+        ]],
+        ["九州・沖縄", [
+          ["福岡県・福岡", 33.59, 130.40], ["福岡県・北九州", 33.88, 130.87],
+          ["福岡県・久留米", 33.32, 130.51], ["佐賀県・佐賀", 33.25, 130.30],
+          ["長崎県・長崎", 32.75, 129.87], ["長崎県・佐世保", 33.18, 129.72],
+          ["熊本県・熊本", 32.79, 130.74], ["大分県・大分", 33.24, 131.61],
+          ["宮崎県・宮崎", 31.91, 131.42], ["鹿児島県・鹿児島", 31.56, 130.56],
+          ["沖縄県・那覇", 26.21, 127.68]
+        ]]
+      ];
+      var ASPECTS = [
+        { angle: 0, name: "コンジャンクション", glyph: "☌", orb: 8, color: "var(--asp-conj)" },
+        { angle: 60, name: "セクスタイル", glyph: "⚹", orb: 5, color: "var(--asp-sextile)" },
+        { angle: 90, name: "スクエア", glyph: "□", orb: 7, color: "var(--asp-square)" },
+        { angle: 120, name: "トライン", glyph: "△", orb: 7, color: "var(--asp-trine)" },
+        { angle: 180, name: "オポジション", glyph: "☍", orb: 8, color: "var(--asp-opp)" }
+      ];
+
+      // ---------- 表示用ヘルパー ----------
+      function signIndex(lon) { return Math.floor(norm360(lon) / 30); }
+      function degInSign(lon) { return norm360(lon) % 30; }
+      function fmtDeg(lon) {
+        var d = degInSign(lon);
+        var deg = Math.floor(d);
+        var min = Math.round((d - deg) * 60);
+        if (min === 60) { min = 0; deg += 1; }
+        return deg + "°" + (min < 10 ? "0" : "") + min + "′";
+      }
+      function fmtPos(lon) {
+        var s = SIGNS[signIndex(lon)];
+        return s[0] + " " + fmtDeg(lon);
+      }
+      function esc(s) {
+        return String(s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+
+      // ---------- チャート計算 ----------
+      function computeChart(input) {
+        var hour = input.timeUnknown ? 12 : input.hour;
+        var min = input.timeUnknown ? 0 : input.min;
+        var jd = julianDay(input.year, input.month, input.day, hour, min);
+        var T = centuries(jd);
+        var bodies = BODIES.map(function (b) {
+          return {
+            key: b.key, name: b.name, glyph: b.glyph,
+            lon: bodyLongitude(b.key, T),
+            retro: isRetrograde(b.key, T)
+          };
+        });
+        var angles = input.timeUnknown ? null : computeAngles(jd, input.lat, input.lon);
+        if (angles) {
+          bodies.forEach(function (b) { b.house = houseOf(b.lon, angles.cusps); });
+        }
+        var aspects = [];
+        for (var i = 0; i < bodies.length; i++) {
+          for (var j = i + 1; j < bodies.length; j++) {
+            var a = bodies[i], b = bodies[j];
+            if ((a.key === "node" && b.key === "tail")) continue;
+            var sep = Math.abs(norm360(a.lon - b.lon));
+            if (sep > 180) sep = 360 - sep;
+            for (var k = 0; k < ASPECTS.length; k++) {
+              var asp = ASPECTS[k];
+              var orbLimit = asp.orb + ((a.key === "sun" || a.key === "moon" || b.key === "sun" || b.key === "moon") ? 2 : 0);
+              var orb = Math.abs(sep - asp.angle);
+              if (orb <= orbLimit) {
+                aspects.push({ a: a, b: b, type: asp, orb: orb });
+                break;
+              }
+            }
+          }
+        }
+        aspects.sort(function (x, y) { return x.orb - y.orb; });
+        return { jd: jd, bodies: bodies, angles: angles, aspects: aspects };
+      }
+
+      // ---------- ホロスコープ円（SVG） ----------
+      function chartSVG(chart, timeUnknown) {
+        var C = 340, R_OUT = 302, R_SIGN_IN = 254, R_PLANET = 222, R_HOUSE_NUM = 176, R_IN = 148;
+        var ascRef = chart.angles ? chart.angles.asc : 0;
+        function pt(lon, r) {
+          var phi = (180 + (lon - ascRef)) * D2R;
+          return [C + r * Math.cos(phi), C - r * Math.sin(phi)];
+        }
+        function f(n) { return Math.round(n * 10) / 10; }
+        var out = [];
+        out.push('<svg viewBox="0 0 680 680" role="img" aria-label="ホロスコープ円">');
+        out.push('<circle cx="' + C + '" cy="' + C + '" r="' + R_OUT + '" fill="var(--chart-bg)" stroke="var(--chart-line)" stroke-width="1.6"/>');
+        // 星座リング（エレメントで色分け）
+        var elemVar = ["var(--fire)", "var(--earth)", "var(--air)", "var(--water)"];
+        for (var s = 0; s < 12; s++) {
+          var l1 = s * 30, l2 = l1 + 30;
+          var p1 = pt(l1, R_OUT), p2 = pt(l2, R_OUT), p3 = pt(l2, R_SIGN_IN), p4 = pt(l1, R_SIGN_IN);
+          out.push('<path d="M' + f(p1[0]) + ' ' + f(p1[1]) +
+            ' A' + R_OUT + ' ' + R_OUT + ' 0 0 0 ' + f(p2[0]) + ' ' + f(p2[1]) +
+            ' L' + f(p3[0]) + ' ' + f(p3[1]) +
+            ' A' + R_SIGN_IN + ' ' + R_SIGN_IN + ' 0 0 1 ' + f(p4[0]) + ' ' + f(p4[1]) +
+            ' Z" fill="' + elemVar[s % 4] + '" stroke="var(--chart-line)" stroke-width="0.8"/>');
+          var gp = pt(l1 + 15, (R_OUT + R_SIGN_IN) / 2);
+          out.push('<text x="' + f(gp[0]) + '" y="' + f(gp[1]) + '" font-size="27" fill="var(--chart-ink)" text-anchor="middle" dominant-baseline="central">' + SIGNS[s][1] + "︎</text>");
+        }
+        // 度数の目盛り（5度ごと）
+        for (var dgr = 0; dgr < 360; dgr += 5) {
+          var len = dgr % 30 === 0 ? 0 : (dgr % 10 === 0 ? 10 : 6);
+          if (!len) continue;
+          var t1 = pt(dgr, R_SIGN_IN), t2 = pt(dgr, R_SIGN_IN - len);
+          out.push('<line x1="' + f(t1[0]) + '" y1="' + f(t1[1]) + '" x2="' + f(t2[0]) + '" y2="' + f(t2[1]) + '" stroke="var(--chart-line)" stroke-width="0.8"/>');
+        }
+        out.push('<circle cx="' + C + '" cy="' + C + '" r="' + R_SIGN_IN + '" fill="none" stroke="var(--chart-line)" stroke-width="1.2"/>');
+        out.push('<circle cx="' + C + '" cy="' + C + '" r="' + R_IN + '" fill="none" stroke="var(--chart-line)" stroke-width="1.2"/>');
+        // アスペクト線
+        chart.aspects.forEach(function (asp) {
+          if (asp.type.angle === 0) return;
+          var q1 = pt(asp.a.lon, R_IN), q2 = pt(asp.b.lon, R_IN);
+          out.push('<line x1="' + f(q1[0]) + '" y1="' + f(q1[1]) + '" x2="' + f(q2[0]) + '" y2="' + f(q2[1]) +
+            '" stroke="' + asp.type.color + '" stroke-width="1.3" opacity="0.75"/>');
+        });
+        // ハウスカスプ
+        if (chart.angles) {
+          var cusps = chart.angles.cusps;
+          for (var h = 0; h < 12; h++) {
+            var angular = (h === 0 || h === 3 || h === 6 || h === 9);
+            var c1 = pt(cusps[h], R_IN), c2 = pt(cusps[h], R_SIGN_IN);
+            out.push('<line x1="' + f(c1[0]) + '" y1="' + f(c1[1]) + '" x2="' + f(c2[0]) + '" y2="' + f(c2[1]) +
+              '" stroke="' + (angular ? "var(--accent)" : "var(--chart-line)") + '" stroke-width="' + (angular ? 2.4 : 1.1) + '"/>');
+            var span = norm360(cusps[(h + 1) % 12] - cusps[h]);
+            var np = pt(cusps[h] + span / 2, R_HOUSE_NUM);
+            out.push('<text x="' + f(np[0]) + '" y="' + f(np[1]) + '" font-size="16" fill="var(--sub)" text-anchor="middle" dominant-baseline="central">' + (h + 1) + "</text>");
+          }
+          var ascP = pt(chart.angles.asc, R_OUT + 20);
+          var mcP = pt(chart.angles.mc, R_OUT + 20);
+          out.push('<text x="' + f(ascP[0]) + '" y="' + f(ascP[1]) + '" font-size="17" font-weight="700" fill="var(--accent)" text-anchor="middle" dominant-baseline="central">ASC</text>');
+          out.push('<text x="' + f(mcP[0]) + '" y="' + f(mcP[1]) + '" font-size="17" font-weight="700" fill="var(--accent)" text-anchor="middle" dominant-baseline="central">MC</text>');
+        }
+        // 天体グリフ（重なり回避）
+        var placed = chart.bodies.map(function (b) { return { body: b, disp: b.lon }; });
+        placed.sort(function (x, y) { return x.disp - y.disp; });
+        for (var pass = 0; pass < 24; pass++) {
+          var moved = false;
+          for (var i = 0; i < placed.length; i++) {
+            var cur = placed[i], nxt = placed[(i + 1) % placed.length];
+            var gap = norm360(nxt.disp - cur.disp);
+            if (gap < 8.5) {
+              var push = (8.5 - gap) / 2;
+              cur.disp = norm360(cur.disp - push);
+              nxt.disp = norm360(nxt.disp + push);
+              moved = true;
+            }
+          }
+          if (!moved) break;
+        }
+        placed.forEach(function (pl) {
+          var b = pl.body;
+          var tick1 = pt(b.lon, R_SIGN_IN), tick2 = pt(b.lon, R_SIGN_IN - 12);
+          out.push('<line x1="' + f(tick1[0]) + '" y1="' + f(tick1[1]) + '" x2="' + f(tick2[0]) + '" y2="' + f(tick2[1]) + '" stroke="var(--accent)" stroke-width="2"/>');
+          var gp = pt(pl.disp, R_PLANET);
+          var lp = pt(b.lon, R_PLANET + 16);
+          out.push('<line x1="' + f(lp[0]) + '" y1="' + f(lp[1]) + '" x2="' + f(gp[0]) + '" y2="' + f(gp[1]) + '" stroke="var(--chart-line)" stroke-width="0.8"/>');
+          out.push('<text x="' + f(gp[0]) + '" y="' + f(gp[1] - 7) + '" font-size="25" fill="var(--chart-ink)" text-anchor="middle" dominant-baseline="central">' + b.glyph + "︎</text>");
+          var degLabel = Math.floor(degInSign(b.lon)) + "°" + (b.retro ? "R" : "");
+          out.push('<text x="' + f(gp[0]) + '" y="' + f(gp[1] + 16) + '" font-size="13" fill="var(--sub)" text-anchor="middle" dominant-baseline="central">' + degLabel + "</text>");
+        });
+        out.push("</svg>");
+        return out.join("");
+      }
+
+      // ---------- 結果表示 ----------
+      var lastCopyText = "";
+      var lastInput = null;
+      var lastChart = null;
+      var lastTitleText = "";
+      var lastBirthText = "";
+      function renderResult(input, chart) {
+        var title = input.name ? esc(input.name) + "さんのホロスコープ" : "ホロスコープ";
+        var dateStr = input.year + "年" + input.month + "月" + input.day + "日";
+        var timeStr = input.timeUnknown ? "時間不明（正午で計算）"
+          : (input.hour < 10 ? "0" : "") + input.hour + ":" + (input.min < 10 ? "0" : "") + input.min;
+        var html = [];
+        html.push('<div class="result-head"><h2>' + title + '</h2>');
+        html.push('<p class="birth-line">' + dateStr + " " + timeStr + " ／ " + esc(input.placeLabel) + "</p></div>");
+        if (input.timeUnknown) {
+          html.push('<p class="unknown-note">生まれた時間が不明のため、正午の天体位置を表示しています。月は1日で約13°動くので、星座が前後することがあります。ASC・MC・ハウスは表示していません。</p>');
+        }
+        html.push('<div class="chart-box">' + chartSVG(chart, input.timeUnknown) + "</div>");
+        html.push('<div class="legend">' +
+          ASPECTS.slice(1).map(function (a) {
+            return "<span><i style=\"background:" + a.color + '\"></i>' + a.name + "</span>";
+          }).join("") + "</div>");
+        if (chart.angles) {
+          html.push('<p class="birth-line" style="text-align:center;margin-top:8px">ASC ' + fmtPos(chart.angles.asc) +
+            "　／　MC " + fmtPos(chart.angles.mc) + "</p>");
+        }
+        html.push('<div class="save-row">' +
+          '<button type="button" class="save-btn" id="savePngBtn">ホロスコープ画像を保存（PNG）</button>' +
+          '<button type="button" class="save-btn secondary" id="sharePngBtn" hidden>共有／写真に保存</button>' +
+          '<span class="save-done" id="saveDone" role="status"></span></div>');
+        // 天体位置
+        html.push('<section class="block"><h3>天体の位置</h3><table><thead><tr><th>天体</th><th>星座</th><th class="num">度数</th>' +
+          (chart.angles ? '<th class="num">ハウス</th>' : "") + "</tr></thead><tbody>");
+        chart.bodies.forEach(function (b) {
+          var s = SIGNS[signIndex(b.lon)];
+          html.push("<tr><td><span class=\"glyph\">" + b.glyph + "︎</span>" + b.name +
+            (b.retro ? '<span class="retro">逆行</span>' : "") + "</td><td>" + s[1] + "︎ " + s[0] +
+            '</td><td class="num">' + fmtDeg(b.lon) + "</td>" +
+            (chart.angles ? '<td class="num">' + b.house + "</td>" : "") + "</tr>");
+        });
+        html.push("</tbody></table></section>");
+        // ハウスカスプ
+        if (chart.angles) {
+          html.push('<section class="block"><h3>ハウスカスプ（プラシーダス）</h3><div class="two-col">');
+          [0, 6].forEach(function (offset) {
+            html.push("<table><tbody>");
+            for (var h = offset; h < offset + 6; h++) {
+              var label = (h + 1) + "ハウス" + (h === 0 ? "（ASC）" : h === 9 ? "（MC）" : "");
+              html.push("<tr><td>" + label + '</td><td class="num">' + fmtPos(chart.angles.cusps[h]) + "</td></tr>");
+            }
+            html.push("</tbody></table>");
+          });
+          html.push("</div></section>");
+        }
+        // アスペクト
+        html.push('<section class="block"><h3>アスペクト</h3>');
+        if (chart.aspects.length) {
+          html.push('<ul class="asp-list">');
+          chart.aspects.forEach(function (asp) {
+            html.push("<li><span>" + asp.a.glyph + "︎ " + asp.a.name + "</span>" +
+              '<span class="asp-name" style="color:' + asp.type.color + '">' + asp.type.glyph + " " + asp.type.name + "</span>" +
+              "<span>" + asp.b.glyph + "︎ " + asp.b.name + "</span>" +
+              '<span class="asp-orb">オーブ ' + asp.orb.toFixed(1) + "°</span></li>");
+          });
+          html.push("</ul>");
+        } else {
+          html.push("<p>主要アスペクトはありません。</p>");
+        }
+        html.push("</section>");
+        // バランス
+        var elemNames = ["火", "地", "風", "水"];
+        var qualNames = ["活動宮", "不動宮", "柔軟宮"];
+        var elemCount = [0, 0, 0, 0], qualCount = [0, 0, 0];
+        chart.bodies.slice(0, 10).forEach(function (b) {
+          elemCount[signIndex(b.lon) % 4]++;
+          qualCount[signIndex(b.lon) % 3]++;
+        });
+        html.push('<section class="block"><h3>エレメント・区分のバランス（太陽〜冥王星）</h3><div class="balance"><div>');
+        elemNames.forEach(function (n, i) {
+          html.push('<div class="bal-row"><span>' + n + 'の星座</span><div class="bal-bar"><div class="bal-fill" style="width:' +
+            (elemCount[i] * 10) + '%"></div></div><span class="bal-num">' + elemCount[i] + "</span></div>");
+        });
+        html.push("</div><div>");
+        qualNames.forEach(function (n, i) {
+          html.push('<div class="bal-row"><span>' + n + '</span><div class="bal-bar"><div class="bal-fill" style="width:' +
+            (qualCount[i] * 10) + '%"></div></div><span class="bal-num">' + qualCount[i] + "</span></div>");
+        });
+        html.push("</div></div></section>");
+        html.push('<div class="copy-row"><span class="copy-done" id="copyDone"></span>' +
+          '<button type="button" class="copy-btn" id="copyBtn">結果をコピーする</button></div>');
+        html.push('<ul class="notes">' +
+          "<li>ハウスシステム：プラシーダス方式。ドラゴンヘッド／テイルは月の平均交点（ミーンノード）です。</li>" +
+          "<li>時間は日本時間（UTC+9）として計算しています。1948〜1951年のサマータイムや、1888年以前の地方時は反映していません。</li>" +
+          "<li>天体位置は近似計算のため、専門の天文暦と数分角程度の差が出ることがあります。</li></ul>");
+        document.getElementById("result").innerHTML = html.join("");
+        lastInput = input;
+        lastChart = chart;
+        lastTitleText = input.name ? input.name + "さんのホロスコープ" : "ホロスコープ";
+        lastBirthText = dateStr + " " + timeStr + " ／ " + input.placeLabel;
+        document.getElementById("savePngBtn").addEventListener("click", function () {
+          saveChartImage(false);
+        });
+        var shareBtn = document.getElementById("sharePngBtn");
+        if (canShareFiles()) {
+          shareBtn.hidden = false;
+          shareBtn.addEventListener("click", function () {
+            saveChartImage(true);
+          });
+        }
+        // コピー用テキスト
+        var lines = [];
+        lines.push((input.name ? input.name + "さんの" : "") + "ホロスコープ");
+        lines.push(dateStr + " " + timeStr + " / " + input.placeLabel);
+        if (chart.angles) {
+          lines.push("ASC " + fmtPos(chart.angles.asc) + " / MC " + fmtPos(chart.angles.mc));
+        }
+        chart.bodies.forEach(function (b) {
+          lines.push(b.name + "：" + fmtPos(b.lon) +
+            (chart.angles ? "（" + b.house + "ハウス）" : "") + (b.retro ? " 逆行" : ""));
+        });
+        lastCopyText = lines.join("\n");
+        var btn = document.getElementById("copyBtn");
+        btn.addEventListener("click", function () {
+          function done() { document.getElementById("copyDone").textContent = "コピーしました"; }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(lastCopyText).then(done, function () { fallbackCopy(); done(); });
+          } else { fallbackCopy(); done(); }
+        });
+        function fallbackCopy() {
+          var ta = document.createElement("textarea");
+          ta.value = lastCopyText;
+          ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); } catch (e) { /* noop */ }
+          document.body.removeChild(ta);
+        }
+      }
+
+      // ---------- 画像保存 ----------
+      function canShareFiles() {
+        try {
+          if (!navigator.canShare || typeof File === "undefined") return false;
+          var probe = new File(["x"], "probe.png", { type: "image/png" });
+          return navigator.canShare({ files: [probe] });
+        } catch (e) {
+          return false;
+        }
+      }
+      function chartFileName() {
+        var name = "horoscope";
+        if (lastInput) {
+          var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+          name += "_" + lastInput.year + pad(lastInput.month) + pad(lastInput.day);
+          if (!lastInput.timeUnknown) name += "_" + pad(lastInput.hour) + pad(lastInput.min);
+          if (lastInput.name) {
+            var safe = lastInput.name.replace(/[\\/:*?"<>|\s]+/g, "_");
+            if (safe) name += "_" + safe;
+          }
+        }
+        return name + ".png";
+      }
+      // 表示中のSVGを、名前・日時入りのPNG画像（Blob）に変換する
+      function buildChartPng(callback) {
+        var svgEl = document.querySelector(".chart-box svg");
+        if (!svgEl) { callback(null); return; }
+        var styles = getComputedStyle(document.documentElement);
+        function cssVar(name) {
+          return styles.getPropertyValue(name).trim();
+        }
+        var clone = svgEl.cloneNode(true);
+        clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+        clone.setAttribute("width", "1360");
+        clone.setAttribute("height", "1360");
+        clone.setAttribute("font-family", "'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif");
+        var svgText = new XMLSerializer().serializeToString(clone);
+        // CSS変数は単体SVGでは解決できないので、現在の配色の実値に置き換える
+        svgText = svgText.replace(/var\((--[\w-]+)\)/g, function (match, name) {
+          return cssVar(name) || "#888888";
+        });
+        var svgUrl = URL.createObjectURL(new Blob([svgText], { type: "image/svg+xml;charset=utf-8" }));
+        var img = new Image();
+        img.onload = function () {
+          URL.revokeObjectURL(svgUrl);
+          var W = 1400, chartSize = 1260, headerH = 190;
+          var footerText = "";
+          if (lastChart && lastChart.angles) {
+            footerText = "ASC " + fmtPos(lastChart.angles.asc) + "　／　MC " + fmtPos(lastChart.angles.mc);
+          }
+          var H = headerH + chartSize + (footerText ? 90 : 40);
+          var canvas = document.createElement("canvas");
+          canvas.width = W;
+          canvas.height = H;
+          var ctx = canvas.getContext("2d");
+          ctx.fillStyle = cssVar("--panel") || "#ffffff";
+          ctx.fillRect(0, 0, W, H);
+          ctx.textAlign = "center";
+          ctx.fillStyle = cssVar("--ink") || "#1b2947";
+          ctx.font = "700 52px 'Zen Old Mincho', 'Hiragino Mincho ProN', serif";
+          ctx.fillText(lastTitleText, W / 2, 88);
+          ctx.fillStyle = cssVar("--sub") || "#5b6c8c";
+          ctx.font = "400 34px 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif";
+          ctx.fillText(lastBirthText, W / 2, 146);
+          ctx.drawImage(img, (W - chartSize) / 2, headerH, chartSize, chartSize);
+          if (footerText) {
+            ctx.fillStyle = cssVar("--sub") || "#5b6c8c";
+            ctx.font = "400 34px 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif";
+            ctx.fillText(footerText, W / 2, headerH + chartSize + 58);
+          }
+          if (canvas.toBlob) {
+            canvas.toBlob(function (blob) { callback(blob); }, "image/png");
+          } else {
+            callback(null);
+          }
+        };
+        img.onerror = function () {
+          URL.revokeObjectURL(svgUrl);
+          callback(null);
+        };
+        img.src = svgUrl;
+      }
+      function saveChartImage(useShare) {
+        var doneEl = document.getElementById("saveDone");
+        if (doneEl) doneEl.textContent = "画像を作成しています…";
+        buildChartPng(function (blob) {
+          if (!blob) {
+            if (doneEl) doneEl.textContent = "画像を作成できませんでした。画面をスクリーンショットしてください。";
+            return;
+          }
+          var fileName = chartFileName();
+          function download() {
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement("a");
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+            if (doneEl) doneEl.textContent = "画像を保存しました（" + fileName + "）";
+          }
+          if (useShare && canShareFiles()) {
+            var file = new File([blob], fileName, { type: "image/png" });
+            navigator.share({ files: [file], title: lastTitleText }).then(function () {
+              if (doneEl) doneEl.textContent = "";
+            }, function (err) {
+              if (err && err.name === "AbortError") {
+                if (doneEl) doneEl.textContent = "";
+              } else {
+                download();
+              }
+            });
+          } else {
+            download();
+          }
+        });
+      }
+
+      // ---------- フォーム ----------
+      function init() {
+        var citySel = document.getElementById("city");
+        CITY_GROUPS.forEach(function (group) {
+          var og = document.createElement("optgroup");
+          og.label = group[0];
+          group[1].forEach(function (city) {
+            var opt = document.createElement("option");
+            opt.textContent = city[0];
+            opt.value = city[0];
+            opt.setAttribute("data-lat", city[1]);
+            opt.setAttribute("data-lon", city[2]);
+            if (city[0] === "東京都・東京") opt.selected = true;
+            og.appendChild(opt);
+          });
+          citySel.appendChild(og);
+        });
+        var timeInput = document.getElementById("time");
+        var unknownBox = document.getElementById("timeUnknown");
+        unknownBox.addEventListener("change", function () {
+          timeInput.disabled = unknownBox.checked;
+        });
+        var radios = document.querySelectorAll('input[name="placeMode"]');
+        radios.forEach(function (r) {
+          r.addEventListener("change", function () {
+            var manual = document.querySelector('input[name="placeMode"]:checked').value === "manual";
+            document.getElementById("cityField").hidden = manual;
+            document.getElementById("manualField").hidden = !manual;
+          });
+        });
+        function readInput() {
+          var year = parseInt(document.getElementById("year").value, 10);
+          var month = parseInt(document.getElementById("month").value, 10);
+          var day = parseInt(document.getElementById("day").value, 10);
+          var timeUnknown = unknownBox.checked;
+          var hour = 12, min = 0;
+          if (!timeUnknown) {
+            var parts = (timeInput.value || "").split(":");
+            hour = parseInt(parts[0], 10);
+            min = parseInt(parts[1], 10);
+          }
+          var manual = document.querySelector('input[name="placeMode"]:checked').value === "manual";
+          var lat, lon, placeLabel;
+          if (manual) {
+            lat = parseFloat(document.getElementById("lat").value);
+            lon = parseFloat(document.getElementById("lon").value);
+            placeLabel = "北緯" + lat + "・東経" + lon;
+          } else {
+            var opt = citySel.options[citySel.selectedIndex];
+            lat = parseFloat(opt.getAttribute("data-lat"));
+            lon = parseFloat(opt.getAttribute("data-lon"));
+            placeLabel = opt.value;
+          }
+          return {
+            name: document.getElementById("name").value.trim(),
+            year: year, month: month, day: day,
+            hour: hour, min: min, timeUnknown: timeUnknown,
+            lat: lat, lon: lon, placeLabel: placeLabel
+          };
+        }
+        function validate(input) {
+          if (!(input.year >= 1800 && input.year <= 2050)) return "年は1800〜2050年の範囲で入力してください。";
+          if (!(input.month >= 1 && input.month <= 12)) return "月を正しく入力してください。";
+          var dim = new Date(input.year, input.month, 0).getDate();
+          if (!(input.day >= 1 && input.day <= dim)) return "日を正しく入力してください（" + input.year + "年" + input.month + "月は" + dim + "日までです）。";
+          if (!input.timeUnknown && !(input.hour >= 0 && input.hour <= 23 && input.min >= 0 && input.min <= 59)) {
+            return "生まれた時間を入力するか、「生まれた時間が不明」にチェックしてください。";
+          }
+          if (!(input.lat >= 20 && input.lat <= 46)) return "緯度は北緯20〜46度の範囲で入力してください。";
+          if (!(input.lon >= 122 && input.lon <= 154)) return "経度は東経122〜154度の範囲で入力してください。";
+          return null;
+        }
+        function run() {
+          var input = readInput();
+          var err = validate(input);
+          var errEl = document.getElementById("error");
+          if (err) {
+            errEl.textContent = err;
+            errEl.classList.add("show");
+            return;
+          }
+          errEl.classList.remove("show");
+          renderResult(input, computeChart(input));
+        }
+        document.getElementById("form").addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          run();
+        });
+        run();
+      }
+      if (typeof document !== "undefined") {
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", init);
+        } else {
+          init();
+        }
+      }
+    </script>
+  </body>
+</html>

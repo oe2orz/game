@@ -1,0 +1,1375 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>今日のタロット占い</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Shippori+Mincho+B1:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * { box-sizing: border-box; }
+      button { min-height: 2.75rem; }
+      body {
+        margin: 0;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        font-family: "Shippori Mincho B1", "Hiragino Mincho ProN", "Yu Mincho", serif;
+        color: #ece3cd;
+        background:
+          radial-gradient(1.5px 1.5px at 12% 18%, rgba(255, 244, 214, 0.9), transparent 60%),
+          radial-gradient(1px 1px at 82% 12%, rgba(255, 244, 214, 0.8), transparent 60%),
+          radial-gradient(1.5px 1.5px at 68% 32%, rgba(255, 244, 214, 0.55), transparent 60%),
+          radial-gradient(1px 1px at 28% 42%, rgba(255, 244, 214, 0.6), transparent 60%),
+          radial-gradient(1px 1px at 92% 48%, rgba(255, 244, 214, 0.7), transparent 60%),
+          radial-gradient(1.5px 1.5px at 6% 62%, rgba(255, 244, 214, 0.5), transparent 60%),
+          radial-gradient(1px 1px at 45% 8%, rgba(255, 244, 214, 0.75), transparent 60%),
+          radial-gradient(1px 1px at 55% 72%, rgba(255, 244, 214, 0.45), transparent 60%),
+          radial-gradient(1px 1px at 88% 84%, rgba(255, 244, 214, 0.6), transparent 60%),
+          radial-gradient(1.5px 1.5px at 18% 90%, rgba(255, 244, 214, 0.5), transparent 60%),
+          radial-gradient(ellipse 120% 55% at 50% 112%, rgba(38, 92, 140, 0.55), transparent 70%),
+          radial-gradient(ellipse 90% 60% at 50% -10%, rgba(43, 74, 122, 0.65), transparent 70%),
+          linear-gradient(180deg, #081426 0%, #0a1a30 55%, #0c2238 100%);
+        background-attachment: fixed;
+        min-height: 100vh;
+      }
+
+      .wrap {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 2rem 1.25rem 6.5rem;
+      }
+
+      header { text-align: center; }
+      .date {
+        font-size: 0.85rem;
+        letter-spacing: 0.35em;
+        color: #c9a45c;
+        margin: 0 0 0.6rem;
+      }
+      h1 {
+        font-size: clamp(1.7rem, 5vw, 2.4rem);
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        margin: 0 0 0.7rem;
+        color: #f4ead2;
+      }
+      .lead {
+        margin: 0 auto;
+        max-width: 34em;
+        font-size: 0.98rem;
+        line-height: 1.9;
+        color: #b9c4d6;
+        text-wrap: balance;
+      }
+      .rule {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+        max-width: 420px;
+        margin: 1.6rem auto 0;
+        color: #c9a45c;
+        font-size: 0.8rem;
+      }
+      .rule::before, .rule::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(201, 164, 92, 0.7), transparent);
+      }
+
+      /* ---------- selectors ---------- */
+      .selectors {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 1.1rem 2.6rem;
+        margin-top: 1.9rem;
+      }
+      .selector-group { text-align: center; }
+      .selector-label {
+        margin: 0 0 0.55rem;
+        font-size: 0.78rem;
+        letter-spacing: 0.35em;
+        text-indent: 0.35em;
+        color: #c9a45c;
+      }
+      .selector-options {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.5rem;
+      }
+      .selector-btn {
+        font-family: inherit;
+        font-size: 0.98rem;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        color: #d8e0ee;
+        background: rgba(22, 41, 74, 0.55);
+        border: 1px solid rgba(201, 164, 92, 0.5);
+        border-radius: 999px;
+        padding: 0.55rem 1.35rem;
+        cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .selector-btn .glyph { color: #c9a45c; margin-right: 0.45em; }
+      .selector-btn:hover:not(:disabled):not(.selected) {
+        border-color: rgba(201, 164, 92, 0.95);
+        color: #f4ead2;
+      }
+      .selector-btn.selected {
+        color: #1a1408;
+        background: linear-gradient(180deg, #e3c98c, #c9a45c);
+        border-color: #a8843f;
+      }
+      .selector-btn.selected .glyph { color: #6d551f; }
+      .selector-btn:disabled { opacity: 0.55; cursor: wait; }
+      .selector-btn:focus-visible { outline: 2px solid #c9a45c; outline-offset: 3px; }
+
+      .stage {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: clamp(1.5rem, 5vw, 3.5rem);
+        align-items: center;
+        margin-top: 2.2rem;
+      }
+      .stage.three { grid-template-columns: 1fr; align-items: stretch; }
+
+      /* ---------- card ---------- */
+      .card-zone { text-align: center; }
+      .cards-row {
+        display: flex;
+        justify-content: center;
+        gap: clamp(0.6rem, 2.5vw, 1.6rem);
+      }
+      .card-unit {
+        width: min(70vw, 272px);
+        container-type: inline-size;
+      }
+      .stage.three .card-unit { width: min(27vw, 218px); }
+      .position-label {
+        margin: 0 0 0.7rem;
+        font-size: 0.92rem;
+        font-weight: 700;
+        letter-spacing: 0.3em;
+        text-indent: 0.3em;
+        color: #e6cf97;
+      }
+      .card-scene {
+        width: 100%;
+        aspect-ratio: 4 / 7;
+        margin: 0 auto;
+        perspective: 1200px;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .card-scene:focus-visible { outline: 2px solid #c9a45c; outline-offset: 6px; border-radius: 18px; }
+      .card-inner {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        transform-style: preserve-3d;
+        transition: transform 0.85s cubic-bezier(0.3, 0.7, 0.3, 1);
+      }
+      .card-inner.flipped { transform: rotateY(180deg); }
+      .card-inner.shuffling { animation: shuffle 0.55s ease-in-out; }
+      @keyframes shuffle {
+        0% { transform: rotateY(0) translateX(0) rotate(0); }
+        20% { transform: rotateY(0) translateX(-14px) rotate(-4deg); }
+        45% { transform: rotateY(0) translateX(12px) rotate(3deg); }
+        70% { transform: rotateY(0) translateX(-8px) rotate(-2deg); }
+        100% { transform: rotateY(0) translateX(0) rotate(0); }
+      }
+      .card-face {
+        position: absolute;
+        inset: 0;
+        border-radius: 16px;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55), 0 4px 14px rgba(0, 0, 0, 0.4);
+        overflow: hidden;
+      }
+
+      /* back */
+      .card-back {
+        background:
+          radial-gradient(circle at 50% 42%, rgba(201, 164, 92, 0.22), transparent 46%),
+          repeating-radial-gradient(circle at 50% 42%, rgba(201, 164, 92, 0.13) 0 1px, transparent 1px 14px),
+          linear-gradient(160deg, #16294a 0%, #0e1e3a 55%, #122544 100%);
+        border: 1px solid rgba(201, 164, 92, 0.75);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .card-back::before {
+        content: "";
+        position: absolute;
+        inset: 10px;
+        border: 1px solid rgba(201, 164, 92, 0.55);
+        border-radius: 10px;
+        background:
+          radial-gradient(1.5px 1.5px at 18% 22%, rgba(244, 234, 210, 0.9), transparent 60%),
+          radial-gradient(1px 1px at 80% 16%, rgba(244, 234, 210, 0.8), transparent 60%),
+          radial-gradient(1px 1px at 72% 78%, rgba(244, 234, 210, 0.8), transparent 60%),
+          radial-gradient(1.5px 1.5px at 24% 84%, rgba(244, 234, 210, 0.7), transparent 60%),
+          radial-gradient(1px 1px at 50% 8%, rgba(244, 234, 210, 0.7), transparent 60%),
+          radial-gradient(1px 1px at 88% 52%, rgba(244, 234, 210, 0.6), transparent 60%),
+          radial-gradient(1px 1px at 10% 55%, rgba(244, 234, 210, 0.6), transparent 60%);
+      }
+      .back-emblem {
+        position: relative;
+        width: 46%;
+        aspect-ratio: 1;
+        border: 1px solid rgba(201, 164, 92, 0.85);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #e6cf97;
+        font-size: 3.6rem;
+        font-size: 21cqw;
+        line-height: 1;
+        background: radial-gradient(circle, rgba(201, 164, 92, 0.14), transparent 70%);
+      }
+      .back-emblem span { transform: translateY(-0.14em); }
+      .back-emblem::before {
+        content: "";
+        position: absolute;
+        inset: 6px;
+        border: 1px dashed rgba(201, 164, 92, 0.5);
+        border-radius: 50%;
+      }
+
+      /* front */
+      .card-front {
+        transform: rotateY(180deg);
+        background:
+          radial-gradient(ellipse 90% 60% at 50% 0%, rgba(255, 252, 240, 0.9), transparent 70%),
+          linear-gradient(165deg, #f7efdb 0%, #efe3c6 55%, #e9d9b4 100%);
+        border: 1px solid #b08d4f;
+        color: #2e2415;
+      }
+      .face-inner {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        padding: 8.5% 8%;
+      }
+      .face-inner.reversed { transform: rotate(180deg); }
+      .face-frame {
+        position: absolute;
+        inset: 9px;
+        inset: 3.3cqw;
+        border: 1.5px solid rgba(138, 109, 47, 0.8);
+        border-radius: 10px;
+        border-radius: 3.7cqw;
+        pointer-events: none;
+      }
+      .face-frame::after {
+        content: "";
+        position: absolute;
+        inset: 3px;
+        inset: 1.1cqw;
+        border: 0.5px solid rgba(138, 109, 47, 0.45);
+        border-radius: 7px;
+      }
+      .card-top {
+        text-align: center;
+        font-family: "Cormorant Garamond", serif;
+        font-size: 1.05rem;
+        font-size: 6.2cqw;
+        font-weight: 600;
+        letter-spacing: 0.3em;
+        color: #8a6d2f;
+        min-height: 1.4em;
+      }
+      .card-art {
+        position: relative;
+        flex: 1;
+        margin: 4% 2%;
+      }
+      .major-ring {
+        position: absolute;
+        inset: 6% 4%;
+        border: 1px solid rgba(138, 109, 47, 0.65);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background:
+          radial-gradient(circle, rgba(201, 164, 92, 0.2), transparent 68%),
+          repeating-radial-gradient(circle, rgba(138, 109, 47, 0.1) 0 1px, transparent 1px 12px);
+      }
+      .major-ring::before {
+        content: "";
+        position: absolute;
+        inset: 7px;
+        border: 1px dashed rgba(138, 109, 47, 0.45);
+        border-radius: 50%;
+      }
+      .major-symbol {
+        font-size: 6rem;
+        font-size: 35cqw;
+        line-height: 1;
+        color: #7c5f24;
+        text-shadow: 0 2px 0 rgba(255, 252, 240, 0.7);
+      }
+      .pip {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        font-size: 2.1rem;
+        font-size: 12.5cqw;
+        line-height: 1;
+      }
+      .pip.flip { transform: translate(-50%, -50%) rotate(180deg); }
+      .pip.ace { font-size: 6.2rem; font-size: 36cqw; }
+      .court {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+      }
+      .court-glyph { font-size: 5.6rem; font-size: 33cqw; line-height: 1; }
+      .court-suit { font-size: 2.4rem; font-size: 14cqw; line-height: 1; }
+      .card-name {
+        text-align: center;
+        font-size: 1.7rem;
+        font-size: 9.6cqw;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-indent: 0.16em;
+        color: #33270f;
+        line-height: 1.3;
+      }
+      .card-en {
+        text-align: center;
+        font-family: "Cormorant Garamond", serif;
+        font-size: 0.92rem;
+        font-size: 5.2cqw;
+        font-weight: 600;
+        letter-spacing: 0.24em;
+        text-indent: 0.24em;
+        text-transform: uppercase;
+        color: #8a6d2f;
+        margin-top: 0.25rem;
+      }
+
+      .draw-btn {
+        margin-top: 1.6rem;
+        font-family: inherit;
+        font-size: 1.05rem;
+        font-weight: 700;
+        letter-spacing: 0.3em;
+        text-indent: 0.3em;
+        color: #1a1408;
+        background: linear-gradient(180deg, #e3c98c, #c9a45c);
+        border: 1px solid #a8843f;
+        border-radius: 999px;
+        padding: 0.85rem 2.6rem;
+        cursor: pointer;
+        box-shadow: 0 8px 24px rgba(201, 164, 92, 0.35);
+        transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+      }
+      .draw-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(201, 164, 92, 0.45); }
+      .draw-btn:active:not(:disabled) { transform: translateY(0); }
+      .draw-btn:disabled { opacity: 0.55; cursor: wait; }
+      .deck-note {
+        margin-top: 0.9rem;
+        font-size: 0.8rem;
+        letter-spacing: 0.12em;
+        color: #8fa0b8;
+      }
+
+      /* ---------- reading ---------- */
+      .reading {
+        border: 1px solid rgba(201, 164, 92, 0.4);
+        border-radius: 18px;
+        background: linear-gradient(165deg, rgba(22, 41, 74, 0.72), rgba(13, 28, 52, 0.82));
+        padding: clamp(1.4rem, 4vw, 2.2rem);
+        min-height: 320px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .reading-empty {
+        text-align: center;
+        color: #9db0c9;
+        line-height: 2.1;
+        font-size: 0.98rem;
+      }
+      .reading-empty .moon { display: block; font-size: 2rem; color: #c9a45c; margin-bottom: 0.6rem; }
+      .arcana-label {
+        font-size: 0.8rem;
+        letter-spacing: 0.35em;
+        color: #c9a45c;
+        margin: 0 0 0.5rem;
+      }
+      .reading h2 {
+        font-size: clamp(1.7rem, 5vw, 2.2rem);
+        margin: 0;
+        letter-spacing: 0.12em;
+        color: #f4ead2;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.8rem;
+      }
+      .reading-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: clamp(1.2rem, 3.5vw, 2.2rem);
+      }
+      .reading-item .position-label { margin-bottom: 0.35rem; text-indent: 0; }
+      .position-note {
+        margin: 0 0 0.9rem;
+        font-size: 0.82rem;
+        letter-spacing: 0.06em;
+        color: #8fa0b8;
+      }
+      .reading-item h3 {
+        font-size: 1.28rem;
+        margin: 0;
+        letter-spacing: 0.1em;
+        color: #f4ead2;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.6rem;
+      }
+      .reading-item .arcana-label { font-size: 0.72rem; margin-bottom: 0.4rem; }
+      .reading-item .keywords { margin-top: 0.9rem; }
+      .reading-item .keywords li { font-size: 0.8rem; padding: 0.28rem 0.8rem; }
+      .reading-item .message { margin-top: 1rem; font-size: 0.97rem; line-height: 1.95; }
+      .summary {
+        margin-top: 1.9rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid rgba(201, 164, 92, 0.35);
+      }
+      .summary-label {
+        margin: 0 0 0.6rem;
+        font-size: 0.8rem;
+        letter-spacing: 0.35em;
+        color: #c9a45c;
+      }
+      .summary-text {
+        margin: 0;
+        font-size: 1.02rem;
+        line-height: 2;
+        color: #e8dfc9;
+      }
+      .pos-badge {
+        font-size: 0.82rem;
+        font-weight: 700;
+        letter-spacing: 0.25em;
+        text-indent: 0.25em;
+        padding: 0.32rem 0.9rem;
+        border-radius: 999px;
+        border: 1px solid rgba(201, 164, 92, 0.8);
+        color: #e6cf97;
+        background: rgba(201, 164, 92, 0.12);
+      }
+      .pos-badge.reversed {
+        border-color: rgba(157, 176, 201, 0.8);
+        color: #c3d2e8;
+        background: rgba(120, 150, 195, 0.14);
+      }
+      .keywords {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin: 1.2rem 0 0;
+        padding: 0;
+        list-style: none;
+      }
+      .keywords li {
+        font-size: 0.88rem;
+        letter-spacing: 0.1em;
+        padding: 0.35rem 0.95rem;
+        border: 1px solid rgba(236, 227, 205, 0.35);
+        border-radius: 999px;
+        color: #ece3cd;
+      }
+      .message {
+        margin: 1.3rem 0 0;
+        font-size: 1.08rem;
+        line-height: 2.05;
+        color: #e8dfc9;
+      }
+      .fade-in { animation: fadeIn 0.7s ease both; }
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      /* ---------- copy result ---------- */
+      .copy-btn {
+        position: fixed;
+        right: max(1rem, env(safe-area-inset-right, 0px));
+        bottom: calc(1rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        z-index: 20;
+        font-family: inherit;
+        font-size: 0.95rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        color: #1a1408;
+        background: linear-gradient(180deg, #e3c98c, #c9a45c);
+        border: 1px solid #a8843f;
+        border-radius: 999px;
+        padding: 0.75rem 1.5rem;
+        cursor: pointer;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), 0 4px 14px rgba(201, 164, 92, 0.35);
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(10px);
+        pointer-events: none;
+        transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .copy-btn .glyph { margin-right: 0.5em; color: #6d551f; }
+      .copy-btn.visible {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+      .copy-btn:hover { filter: brightness(1.06); }
+      .copy-btn:active { transform: translateY(1px); }
+      .copy-btn:focus-visible { outline: 2px solid #f4ead2; outline-offset: 3px; }
+
+      .copy-fallback {
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.25rem;
+        background: rgba(4, 10, 20, 0.72);
+      }
+      .copy-fallback[hidden] { display: none; }
+      .copy-fallback-box {
+        width: min(100%, 520px);
+        max-height: 85vh;
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+        border: 1px solid rgba(201, 164, 92, 0.55);
+        border-radius: 18px;
+        background: linear-gradient(165deg, #16294a, #0d1c34);
+        padding: 1.4rem;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      }
+      .copy-fallback-box p {
+        margin: 0;
+        font-size: 0.95rem;
+        line-height: 1.8;
+        color: #e8dfc9;
+      }
+      .copy-fallback-box textarea {
+        width: 100%;
+        min-height: 180px;
+        resize: vertical;
+        font-family: inherit;
+        font-size: 0.92rem;
+        line-height: 1.8;
+        color: #ece3cd;
+        background: rgba(8, 20, 38, 0.8);
+        border: 1px solid rgba(201, 164, 92, 0.45);
+        border-radius: 12px;
+        padding: 0.9rem 1rem;
+      }
+      .copy-fallback-close {
+        align-self: flex-end;
+        font-family: inherit;
+        font-size: 0.95rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        color: #1a1408;
+        background: linear-gradient(180deg, #e3c98c, #c9a45c);
+        border: 1px solid #a8843f;
+        border-radius: 999px;
+        padding: 0.6rem 1.6rem;
+        cursor: pointer;
+      }
+      .copy-fallback-close:focus-visible { outline: 2px solid #f4ead2; outline-offset: 3px; }
+
+      footer {
+        text-align: center;
+        margin-top: 2.6rem;
+        font-size: 0.82rem;
+        letter-spacing: 0.14em;
+        line-height: 2;
+        color: #7e90ab;
+      }
+
+      @media (max-width: 720px) {
+        .stage { grid-template-columns: 1fr; }
+        .reading { min-height: 0; }
+        .reading-grid { grid-template-columns: 1fr; }
+        .selectors { gap: 1rem; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .card-inner { transition: none; }
+        .card-inner.shuffling, .fade-in { animation: none; }
+        .draw-btn, .selector-btn, .copy-btn { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header>
+        <p class="date" id="today"></p>
+        <h1>タロット占い</h1>
+        <p class="lead">
+          占いたいことと、引き方を選んでください。<br />
+          大アルカナと小アルカナ、全78枚から<br />
+          あなたへのメッセージをお届けします。
+        </p>
+        <div class="rule" aria-hidden="true">✦</div>
+      </header>
+
+      <div class="selectors">
+        <div class="selector-group" role="group" aria-label="占いの種類">
+          <p class="selector-label">占いの種類</p>
+          <div class="selector-options" id="categoryOptions">
+            <button class="selector-btn selected" type="button" data-category="today" aria-pressed="true"><span class="glyph" aria-hidden="true">☾</span>全体運</button>
+            <button class="selector-btn" type="button" data-category="work" aria-pressed="false"><span class="glyph" aria-hidden="true">♜</span>仕事運</button>
+            <button class="selector-btn" type="button" data-category="love" aria-pressed="false"><span class="glyph" aria-hidden="true">♥︎</span>恋愛運</button>
+          </div>
+        </div>
+        <div class="selector-group" role="group" aria-label="引き方">
+          <p class="selector-label">引き方</p>
+          <div class="selector-options" id="countOptions">
+            <button class="selector-btn selected" type="button" data-count="1" aria-pressed="true">一枚引き</button>
+            <button class="selector-btn" type="button" data-count="3" aria-pressed="false">三枚引き</button>
+          </div>
+        </div>
+      </div>
+
+      <section class="stage" id="stage">
+        <div class="card-zone">
+          <div class="cards-row" id="cardsRow"></div>
+          <button class="draw-btn" id="drawBtn" type="button">カードを引く</button>
+          <p class="deck-note" id="deckNote"></p>
+        </div>
+
+        <div class="reading" id="reading" aria-live="polite"></div>
+      </section>
+
+      <footer>
+        大アルカナ22枚・小アルカナ56枚（ワンド／カップ／ソード／ペンタクル）<br />
+        みんなで引いて、結果を見せ合うのもおすすめです
+      </footer>
+    </main>
+
+    <button class="copy-btn" id="copyBtn" type="button" aria-live="polite" tabindex="-1" aria-hidden="true">
+      <span class="glyph" aria-hidden="true">✦</span><span id="copyBtnLabel">結果をコピーする</span>
+    </button>
+
+    <div class="copy-fallback" id="copyFallback" hidden role="dialog" aria-modal="true" aria-label="占い結果のテキスト">
+      <div class="copy-fallback-box">
+        <p>自動でコピーできなかったので、下の文章を長押し（または全選択）してコピーしてください。</p>
+        <textarea id="copyFallbackText" readonly></textarea>
+        <button class="copy-fallback-close" id="copyFallbackClose" type="button">閉じる</button>
+      </div>
+    </div>
+
+    <script>
+      "use strict";
+
+      /* [番号, 名前, 英語名, 象徴, 正位置キーワード, 逆位置キーワード,
+          正位置メッセージ, 逆位置メッセージ] */
+      var MAJOR = [
+        ["0", "愚者", "The Fool", "✿", "自由・新しい始まり・好奇心", "無計画・軽率・足元への注意",
+          "今日は計画よりも好奇心が道を開く日。気になったことには、まず一歩踏み出してみて。",
+          "勢いだけで進むと足元をすくいかねない日。出発前に持ち物と約束事だけ確認を。"],
+        ["I", "魔術師", "The Magician", "∞", "創造・実行力・始動", "空回り・自信不足・準備不足",
+          "思い描いたことを形にできる日。道具はそろっているので、あとは手を動かすだけ。",
+          "やりたい気持ちに準備が追いついていないかも。まず小さく試して感触をつかんで。"],
+        ["II", "女教皇", "The High Priestess", "☽", "直感・静けさ・洞察", "迷い・秘密・考えすぎ",
+          "答えは外ではなく自分の内側に。静かな時間の中で浮かんだ直感を信じて。",
+          "情報が多すぎて心がざわつきやすい日。判断は一晩置いてからでも遅くない。"],
+        ["III", "女帝", "The Empress", "♀", "豊かさ・愛情・実り", "甘え・停滞・浪費",
+          "人にも自分にも優しくできる日。美味しいものや心地よい時間を味わって。",
+          "つい自分を甘やかしすぎたり、逆に我慢しすぎたり。心地よい加減を探して。"],
+        ["IV", "皇帝", "The Emperor", "♚", "安定・責任・リーダーシップ", "頑固・支配・融通のなさ",
+          "決断と段取りが冴える日。任されたことは堂々と引き受けて大丈夫。",
+          "正しさにこだわりすぎると周りが息苦しくなるかも。少し緩める余白を。"],
+        ["V", "教皇", "The Hierophant", "⚜", "学び・助言・信頼", "型にはまる・建前・助言への反発",
+          "経験者の言葉にヒントがある日。素直に聞くことで近道が見つかりそう。",
+          "「こうすべき」に縛られていないか点検を。自分の納得感も大切に。"],
+        ["VI", "恋人", "The Lovers", "♥︎", "選択・調和・心のときめき", "迷い・不調和・優柔不断",
+          "心が惹かれる方を選んでよい日。人との距離も自然に縮まりそう。",
+          "選びきれずに心が揺れやすい日。条件より「一緒にいて楽か」で考えてみて。"],
+        ["VII", "戦車", "The Chariot", "♞", "前進・勝利・意志の力", "暴走・方向の迷い・焦り",
+          "目標を定めて進めば勢いがつく日。迷わずアクセルを踏んで。",
+          "急ぎすぎて周りが見えていないかも。進む前に方向だけ再確認を。"],
+        ["VIII", "力", "Strength", "♌", "忍耐・優しい強さ・自信", "自信喪失・感情の爆発・無理",
+          "力ずくではなく、穏やかな粘り強さが効く日。自分を信じて続けて。",
+          "頑張りすぎて心が悲鳴を上げているかも。今日は休むことも立派な選択。"],
+        ["IX", "隠者", "The Hermit", "✧", "内省・探求・一人の時間", "孤立・閉じこもり・考え込みすぎ",
+          "一人の時間が心を整えてくれる日。散歩や読書で静かに充電を。",
+          "考え込みすぎて視野が狭くなっているかも。信頼できる人に少し話してみて。"],
+        ["X", "運命の輪", "Wheel of Fortune", "☸", "転機・幸運・流れの変化", "停滞・タイミングのずれ・空回り",
+          "流れが変わる転機の日。偶然の出会いや知らせを素直に受け取って。",
+          "思うように進まなくても、それはタイミングの問題。焦らず次の波を待って。"],
+        ["XI", "正義", "Justice", "⚖︎", "公平・誠実・バランス", "不公平感・偏り・言い訳",
+          "物事を冷静に見極められる日。誠実な対応が信頼を呼ぶ。",
+          "どちらかに偏った見方をしていないか点検を。事実と感情を分けて考えて。"],
+        ["XII", "吊るされた男", "The Hanged Man", "▽", "視点の転換・忍耐・手放し", "停滞・犠牲感・無駄な我慢",
+          "進まない時間にも意味がある日。逆さまの視点から見ると新しい発見が。",
+          "我慢が報われないと感じるかも。抱え込みを手放す勇気も必要。"],
+        ["XIII", "死神", "Death", "☠", "終わりと再生・手放し・区切り", "執着・変化への抵抗・先延ばし",
+          "古いものを手放すことで新しい流れが入ってくる日。区切りをつける好機。",
+          "終わったことにしがみついていないか点検を。小さな整理から始めて。"],
+        ["XIV", "節制", "Temperance", "⚱", "調和・節度・穏やかな流れ", "アンバランス・過剰・焦り",
+          "何事もほどほどがちょうどいい日。人とのやり取りも穏やかに進みそう。",
+          "頑張りすぎ・食べすぎ・考えすぎに注意。ペース配分を見直して。"],
+        ["XV", "悪魔", "The Devil", "♑", "欲望・執着・魅力", "解放・執着からの脱却・目覚め",
+          "欲しいものへの気持ちが強まる日。楽しむのは良いけれど、のめり込みすぎに注意。",
+          "縛られていたものから解放される兆し。悪習慣を断つなら今日が好機。"],
+        ["XVI", "塔", "The Tower", "♜", "衝撃・崩壊・真実の露見", "危機回避・小さなほころび・変化への抵抗",
+          "予想外の出来事が古い思い込みを壊す日。驚いても、それは再建の始まり。",
+          "小さな違和感を見過ごさないで。早めの手当てで大きな崩れを防げる。"],
+        ["XVII", "星", "The Star", "★", "希望・ひらめき・癒やし", "失望・自信のなさ・希望の見えなさ",
+          "希望の光が見えてくる日。願いごとを言葉にすると流れが動き出す。",
+          "思い描く未来が遠く感じるかも。でも星は消えていない。小さな一歩から。"],
+        ["XVIII", "月", "The Moon", "☾", "不安・夢・無意識", "不安の解消・真実が見える・霧が晴れる",
+          "先が見えず不安になりやすい日。決断は急がず、夢や直感の声に耳を澄まして。",
+          "霧が晴れて本当の姿が見えてくる日。不安の正体が分かれば怖くない。"],
+        ["XIX", "太陽", "The Sun", "☀︎", "喜び・成功・生命力", "元気不足・空回りの明るさ・自信の陰り",
+          "明るいエネルギーが満ちる日。素直な笑顔が周りも照らす。",
+          "無理に明るく振る舞わなくて大丈夫。日光を浴びてゆっくり充電を。"],
+        ["XX", "審判", "Judgement", "⚑", "復活・目覚め・再挑戦", "後悔・決断の先延ばし・過去への執着",
+          "過去の努力が実を結ぶ、再出発の日。もう一度挑戦する価値がある。",
+          "過去の後悔に引っ張られやすい日。自分を許すことから始めて。"],
+        ["XXI", "世界", "The World", "◎", "完成・達成・調和", "未完成・あと一歩・物足りなさ",
+          "物事が円満にまとまる日。達成感を味わい、次の扉を楽しみにして。",
+          "ゴールは近いのにあと一歩が遠い日。最後の仕上げを丁寧に。"]
+      ];
+
+      var RANKS = [
+        { jp: "エース", en: "Ace" }, { jp: "2", en: "Two" }, { jp: "3", en: "Three" },
+        { jp: "4", en: "Four" }, { jp: "5", en: "Five" }, { jp: "6", en: "Six" },
+        { jp: "7", en: "Seven" }, { jp: "8", en: "Eight" }, { jp: "9", en: "Nine" },
+        { jp: "10", en: "Ten" }, { jp: "ペイジ", en: "Page" }, { jp: "ナイト", en: "Knight" },
+        { jp: "クイーン", en: "Queen" }, { jp: "キング", en: "King" }
+      ];
+      var COURT_GLYPHS = ["♟", "♞", "♛", "♚"]; /* ペイジ〜キング */
+
+      /* cards: [正位置キーワード, 逆位置キーワード, 正位置メッセージ, 逆位置メッセージ] ×14 */
+      var SUITS = [
+        {
+          name: "ワンド", en: "Wands", symbol: "♣︎", color: "#a8542a", theme: "情熱と行動",
+          cards: [
+            ["情熱の芽生え・やる気", "やる気の空回り・出遅れ", "新しい挑戦への情熱が湧く日。思いついたらまず動いてみて。", "やりたい気持ちが空回りしやすい日。小さな一歩から火をつけて。"],
+            ["計画・展望・選択", "計画倒れ・視野の狭さ", "先を見据えた計画が立てられる日。世界を広げる選択を。", "計画が漠然として進まないかも。まず期限を決めてみて。"],
+            ["前進・協力・見通し", "遅れ・連携不足", "努力が形になり始め、協力者も現れる日。先の見通しが明るい。", "連携がうまくいかず遅れが出やすい日。連絡をこまめに。"],
+            ["祝福・安定・達成", "不安定・落ち着かなさ", "小さな達成を祝える日。身近な人と喜びを分かち合って。", "落ち着かない環境に振り回されやすい日。自分の居場所を整えて。"],
+            ["競争・切磋琢磨", "衝突・消耗", "競い合いの中で力が伸びる日。意見のぶつかりも前向きに。", "不毛な争いに消耗しやすい日。引く勇気も戦略のうち。"],
+            ["勝利・評価・自信", "評価への不満・慢心", "努力が認められる日。堂々と成果を受け取って。", "評価が思うほどでなくても腐らないで。実力は確かに育っている。"],
+            ["奮闘・防衛・粘り", "圧倒される・劣勢", "困難に立ち向かう粘りが試される日。自分の立場を守り抜いて。", "あれもこれもと抱えすぎかも。守るべきものを絞って。"],
+            ["急展開・スピード・知らせ", "遅延・行き違い", "物事が一気に進む日。うれしい知らせも届きそう。", "連絡の行き違いや遅れに注意。確認を丁寧に。"],
+            ["忍耐・警戒・あと一歩", "疲弊・疑心暗鬼", "ゴールはもう少し。最後の粘りが実を結ぶ日。", "疲れがたまって身構えすぎかも。休息を挟んでから再開を。"],
+            ["責任・重圧・抱え込み", "手放し・負担の軽減", "仕事や責任が山積みになりやすい日。優先順位をつけて一つずつ。", "抱え込んだ荷物を下ろせる日。人に任せることも覚えて。"],
+            ["報せ・好奇心・学び", "飽きっぽさ・未熟さ", "ワクワクする知らせや学びのきっかけがある日。素直に飛びついて。", "興味が散らかりやすい日。まずは一つを最後まで。"],
+            ["情熱・冒険・勢い", "無謀・衝動的", "勢いよく進める日。冒険心が新しい景色を見せてくれる。", "衝動で動くと後悔のもと。一呼吸置いてから出発を。"],
+            ["自信・魅力・温かさ", "嫉妬・気分の波", "自信と温かさで周りを惹きつける日。自分の魅力を信じて。", "気分の波に振り回されやすい日。比べるのをやめると楽になる。"],
+            ["リーダーシップ・決断・ビジョン", "独断・短気", "大きな視野で決断できる日。周りを率いる力が冴える。", "独りよがりな判断に注意。周りの声にも耳を傾けて。"]
+          ]
+        },
+        {
+          name: "カップ", en: "Cups", symbol: "♥︎", color: "#a83a4a", theme: "感情と人とのつながり",
+          cards: [
+            ["愛の始まり・心の潤い", "心の渇き・感情の停滞", "心が満たされる出来事がある日。素直な気持ちを受け取って。", "心が乾きやすい日。まず自分をいたわる時間を作って。"],
+            ["絆・共感・出会い", "すれ違い・誤解", "心が通い合う日。大切な人との絆が深まりそう。", "気持ちのすれ違いが起きやすい日。言葉にして伝える努力を。"],
+            ["喜びの共有・友情・祝い", "孤立感・噂話", "仲間と笑い合える日。集まりやお祝いごとに縁がある。", "輪の中に入りづらく感じるかも。無理せず少人数でほっと一息。"],
+            ["倦怠・無関心・マンネリ", "新しい気づき・再出発", "恵まれているのに心が動かない日。目の前の幸せに目を向けて。", "停滞から抜け出すきっかけが来る日。差し伸べられた手を受け取って。"],
+            ["後悔・失望・喪失感", "回復・前向きな転換", "失ったものに目が向きやすい日。でも残っているものも確かにある。", "悲しみから回復し始める日。前を向く準備が整ってきた。"],
+            ["懐かしさ・思い出・純粋さ", "過去への執着・幼さ", "懐かしい人や思い出が心を温める日。昔の縁が戻ってくるかも。", "過去に引っ張られやすい日。今の自分にも目を向けて。"],
+            ["夢・幻想・選択肢の多さ", "現実直視・目覚め", "夢が膨らむ日。ただし選択肢の多さに惑わされないで。", "幻想から覚めて現実が見える日。地に足のついた選択を。"],
+            ["手放し・旅立ち・見切り", "未練・立ち去れない", "物足りなさを感じたら、新しい場所へ進む合図の日。", "未練が足を引っ張る日。去るか残るか、心に正直に。"],
+            ["満足・願いが叶う・幸福感", "物足りなさ・贅沢への渇望", "願いが叶いやすい、満足感のある日。幸せを素直に味わって。", "満たされているはずなのに物足りない日。欲の正体を見つめて。"],
+            ["家庭の幸福・円満・愛情", "不和・家庭内の波風", "大切な人たちと穏やかに過ごせる日。感謝を言葉にして。", "身近な人との小さな摩擦に注意。思いやりの一言を。"],
+            ["嬉しい知らせ・感受性・ときめき", "感情的・甘え", "心ときめく知らせや出会いがある日。感受性を大切に。", "感情に振り回されやすい日。甘えたい気持ちは素直に伝えて。"],
+            ["ロマンチック・誘い・優しさ", "気まぐれ・口先だけ", "優しい誘いや心を動かす提案がある日。ときめきを楽しんで。", "甘い言葉に流されないで。行動が伴っているか見極めて。"],
+            ["共感・包容力・直感", "感情過多・依存", "人の気持ちに寄り添える日。あなたの優しさが誰かの救いに。", "感情を受け止めすぎて疲れやすい日。自分の心の境界線も大切に。"],
+            ["寛容・感情の安定・包容力", "感情の抑圧・気分屋", "落ち着いた包容力で周りを安心させる日。相談役に適している。", "気持ちを抑え込みすぎかも。信頼できる人に本音を少し。"]
+          ]
+        },
+        {
+          name: "ソード", en: "Swords", symbol: "♠︎", color: "#4d5570", theme: "思考と言葉",
+          cards: [
+            ["明晰・突破・決断", "混乱・誤解・言葉の刃", "思考が冴え、迷いを断ち切れる日。決断に最適。", "言葉が鋭くなりすぎる日。伝える前に一呼吸を。"],
+            ["均衡・保留・迷い", "決断の時・情報不足", "決めきれず保留になりやすい日。情報がそろうまで待つのも手。", "先延ばしにしていた決断の時。目を開いて現実を見て。"],
+            ["悲しみ・傷心・別れ", "回復・癒やし・許し", "心が痛む出来事があるかも。無理に笑わず、悲しみを認めて。", "傷が癒え始める日。許すことで心が軽くなる。"],
+            ["休息・回復・静養", "休息不足・再始動", "休むことが最優先の日。心と体を静かに回復させて。", "休みすぎ・休まなすぎのどちらかに偏りがち。適度な再始動を。"],
+            ["争い・勝敗・後味の悪さ", "和解・争いの終わり", "勝ち負けにこだわると後味が残る日。引く判断も賢明。", "争いが収束に向かう日。和解のきっかけを逃さないで。"],
+            ["移動・移行・困難からの脱出", "足止め・未練", "困難な状況から抜け出し、穏やかな場所へ移れる日。", "進みたいのに足止めされやすい日。荷物を減らすと動き出せる。"],
+            ["策略・機転・単独行動", "嘘の露見・良心の呵責", "機転を利かせて切り抜けられる日。ただし正直さも忘れずに。", "ごまかしが通用しない日。正直に向き合う方が結局早い。"],
+            ["束縛・思い込み・八方塞がり", "解放・視野の広がり", "思い込みに縛られて身動きが取れない日。縛りは意外と緩いかも。", "束縛から解き放たれる日。視野が広がり選択肢が見えてくる。"],
+            ["不安・心配・眠れぬ夜", "不安の解消・希望の兆し", "心配事が頭を離れない日。考えすぎは禁物、体を休めて。", "不安が和らぎ始める日。心配の多くは杞憂だったと分かる。"],
+            ["終焉・どん底・区切り", "回復・最悪期の終わり", "物事が終わりを迎える日。でもここが底、後は上がるだけ。", "最悪の時期を抜け出し始める日。少しずつ光が戻ってくる。"],
+            ["探究心・知らせ・警戒", "噂話・軽率な発言", "知りたい気持ちが冴える日。情報収集に最適。", "軽率な発言や噂話に注意。確かめてから話して。"],
+            ["迅速・直進・論破", "攻撃的・拙速", "スピード感を持って進める日。迷わず切り込んで。", "勢い余って人を傷つける言動に注意。速度より正確さを。"],
+            ["明晰・自立・率直さ", "冷たさ・批判的", "冷静で的確な判断ができる日。率直な言葉が信頼を呼ぶ。", "正論が冷たく響きやすい日。優しさを添えて伝えて。"],
+            ["知性・公正・権威", "厳しすぎる・融通のなさ", "論理的で公正な判断が冴える日。専門家に相談するのも吉。", "厳しさが過ぎると周りが萎縮するかも。柔らかさも忘れずに。"]
+          ]
+        },
+        {
+          name: "ペンタクル", en: "Pentacles", symbol: "♦︎", color: "#77651f", theme: "お金と暮らし",
+          cards: [
+            ["豊かさの種・好機", "機会損失・金銭の停滞", "お金や仕事の新しい種がまかれる日。好機を掴んで。", "チャンスを逃しやすい日。条件をよく確認してから決めて。"],
+            ["両立・やりくり・柔軟さ", "バランス崩壊・やりくり下手", "複数のことを器用に回せる日。柔軟さが鍵。", "あれこれ抱えてバランスが崩れやすい日。優先順位を決めて。"],
+            ["協力・技術・評価", "連携不足・未熟さ", "チームワークで成果が出る日。技術が認められそう。", "連携が噛み合わない日。役割分担を明確に。"],
+            ["安定・倹約・守り", "執着・手放し", "お金や持ち物をしっかり守れる日。貯蓄の好機。", "守りに入りすぎて窮屈かも。たまには自分への投資も。"],
+            ["苦境・孤立・金銭難", "回復・助けの手", "少し苦しい時期かも。助けを求めることは恥ずかしくない。", "苦境から抜け出す兆し。差し伸べられた手を受け取って。"],
+            ["分かち合い・援助・公平", "不公平・見返りへの期待", "与えることで巡ってくる日。誰かへの小さな親切が吉。", "貸し借りのバランスに注意。見返りを期待しすぎないで。"],
+            ["忍耐・育成・見直し", "焦り・成果の遅れ", "努力の成果を待つ時期。焦らず育て続けて。", "成果が見えず焦りやすい日。やり方の見直しも選択肢に。"],
+            ["勤勉・技能向上・コツコツ", "惰性・手抜き", "コツコツ積み上げる努力が実る日。技術磨きに最適。", "惰性で作業していないか点検を。丁寧さが成果を分ける。"],
+            ["豊かさ・自立・優雅さ", "浪費・依存", "自分の力で豊かさを楽しめる日。少し贅沢しても大丈夫。", "浪費に注意の日。見栄のためにお金を使わないで。"],
+            ["富・家族の繁栄・継承", "金銭トラブル・家族の不和", "家族や身近な人と豊かさを分かち合える日。長期的な安定の兆し。", "お金や家族のことで小さな波風に注意。話し合いを丁寧に。"],
+            ["学び・堅実な一歩・知らせ", "怠惰・計画倒れ", "新しい学びや資格に縁がある日。堅実な一歩を踏み出して。", "やる気が続かない日。目標を小さく刻んでみて。"],
+            ["堅実・着実・忍耐", "停滞・マンネリ", "着実に進める日。地道な努力が信頼を生む。", "変化がなく退屈に感じるかも。ルーティンに小さな工夫を。"],
+            ["豊かさ・実務能力・温かさ", "物質主義・過干渉", "暮らしを整え、人をもてなす力が冴える日。美味しいご飯が吉。", "世話を焼きすぎて疲れやすい日。自分の時間も確保して。"],
+            ["成功・安定・実業家", "物質への執着・頑固さ", "現実的な成功と安定を手にできる日。大きな決断にも向いている。", "お金や地位に固執しすぎかも。大切なものを見失わないで。"]
+          ]
+        }
+      ];
+
+
+      /* 78枚のデッキを組み立てる */
+      var deck = [];
+      MAJOR.forEach(function (m) {
+        deck.push({
+          arcana: "大アルカナ", name: m[1], en: m[2], top: m[0], symbol: m[3],
+          upKw: m[4], revKw: m[5], upMsg: m[6], revMsg: m[7],
+          kind: "major", suitKey: "major", color: "#7c5f24"
+        });
+      });
+      SUITS.forEach(function (suit) {
+        suit.cards.forEach(function (c, i) {
+          var rank = RANKS[i];
+          deck.push({
+            arcana: "小アルカナ ・ " + suit.name + "（" + suit.theme + "）",
+            name: suit.name + "の" + rank.jp,
+            en: rank.en + " of " + suit.en,
+            top: rank.jp,
+            symbol: suit.symbol,
+            upKw: c[0], revKw: c[1], upMsg: c[2], revMsg: c[3],
+            kind: i < 10 ? "pip" : "court",
+            suitKey: suit.en.toLowerCase(),
+            pips: i + 1,
+            courtGlyph: i >= 10 ? COURT_GLYPHS[i - 10] : null,
+            color: suit.color
+          });
+        });
+      });
+
+      /* 数字カードのスート配置（x%, y%） */
+      var PIP_LAYOUTS = {
+        1: [[50, 50]],
+        2: [[50, 20], [50, 80]],
+        3: [[50, 16], [50, 50], [50, 84]],
+        4: [[30, 20], [70, 20], [30, 80], [70, 80]],
+        5: [[30, 18], [70, 18], [50, 50], [30, 82], [70, 82]],
+        6: [[30, 16], [70, 16], [30, 50], [70, 50], [30, 84], [70, 84]],
+        7: [[30, 14], [70, 14], [50, 32], [30, 50], [70, 50], [30, 86], [70, 86]],
+        8: [[30, 14], [70, 14], [50, 32], [30, 50], [70, 50], [50, 68], [30, 86], [70, 86]],
+        9: [[30, 12], [70, 12], [30, 37], [70, 37], [50, 50], [30, 63], [70, 63], [30, 88], [70, 88]],
+        10: [[30, 12], [70, 12], [50, 25], [30, 37], [70, 37], [30, 63], [70, 63], [50, 75], [30, 88], [70, 88]]
+      };
+
+      function artHtml(card) {
+        if (card.kind === "major") {
+          return '<div class="major-ring"><span class="major-symbol">' + card.symbol + "</span></div>";
+        }
+        if (card.kind === "court") {
+          return '<div class="court" style="color:' + card.color + '">' +
+            '<span class="court-glyph">' + card.courtGlyph + "</span>" +
+            '<span class="court-suit">' + card.symbol + "</span></div>";
+        }
+        var layout = PIP_LAYOUTS[card.pips];
+        return layout.map(function (pos) {
+          var cls = "pip" + (card.pips === 1 ? " ace" : "") + (pos[1] > 55 ? " flip" : "");
+          return '<span class="' + cls + '" style="left:' + pos[0] + "%;top:" + pos[1] +
+            "%;color:" + card.color + '">' + card.symbol + "</span>";
+        }).join("");
+      }
+
+      function esc(s) {
+        return s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+      }
+
+      /* ---------- 占いの種類と引き方 ---------- */
+      var CATEGORIES = {
+        today: {
+          label: "全体運",
+          positions: ["朝", "昼", "夜"],
+          notes: [
+            "一日の始まりに表れる気配",
+            "日中の出来事や人との関わり",
+            "一日の締めくくりと、明日への余韻"
+          ],
+          closing: "朝から夜への流れを意識して、一日を過ごしてみてください。"
+        },
+        work: {
+          label: "仕事運",
+          positions: ["現状", "課題", "アドバイス"],
+          notes: [
+            "いまの仕事を取り巻く状況",
+            "向き合うべきテーマや注意点",
+            "流れを良くするためのヒント"
+          ],
+          closing: "現状を受け止め、課題への向き合い方が次の展開を決めそうです。"
+        },
+        love: {
+          label: "恋愛運",
+          positions: ["あなたの気持ち", "相手の気持ち", "これから"],
+          notes: [
+            "いまのあなたの心の状態",
+            "相手側の心の動き",
+            "二人の関係の今後の流れ"
+          ],
+          closing: "自分の気持ちと相手の気持ち、その両方を大切にすることが鍵になりそうです。"
+        }
+      };
+
+      /* カテゴリ別の読み解き（スート×正逆）。全体運はカード本文がそのまま今日向け。 */
+      var SUPPLEMENTS = {
+        work: {
+          major: [
+            "仕事の面では、大きな節目や方向性の確認がテーマになりそうです。目先の作業だけでなく、この先どうありたいかも含めて考えてみてください。",
+            "仕事の面では、進め方そのものを見直す合図かもしれません。無理に押し切らず、やり方を変える余地を探ってみてください。"
+          ],
+          wands: [
+            "仕事では、情熱と行動力が評価につながる流れです。提案や立候補など、自分から動くほど手応えが得られそうです。",
+            "仕事では、勢い任せや空回りに注意したいところです。始める前に段取りを整えると、力を無駄なく使えます。"
+          ],
+          cups: [
+            "仕事では、人との関係性が鍵になります。相談や協力を持ちかけることで、物事が柔らかく進みそうです。",
+            "仕事では、感情に流されたり、周りに気を遣いすぎたりしやすいかもしれません。自分の負担も正直に伝えてみてください。"
+          ],
+          swords: [
+            "仕事では、判断と言葉の正確さが求められます。事実を整理して伝えることで、信頼が高まりそうです。",
+            "仕事では、誤解やすれ違いが起きやすい流れです。大切な連絡は文字に残し、確認を重ねると安心です。"
+          ],
+          pentacles: [
+            "仕事では、地道な実務と数字の積み重ねが実を結びます。目の前の作業を丁寧に仕上げることが近道です。",
+            "仕事では、条件やお金の面で確認不足がないか見直したいところです。契約や見積もりは慎重に扱ってください。"
+          ]
+        },
+        love: {
+          major: [
+            "恋愛の面では、心の向き合い方そのものが大切なテーマになりそうです。相手だけでなく、自分の気持ちにも正直でいてください。",
+            "恋愛の面では、無理に答えを出そうとせず、関係のあり方を見つめ直す時期かもしれません。焦りは禁物です。"
+          ],
+          wands: [
+            "恋愛では、ときめきと行動力が追い風です。気になる相手には、自分から声をかけてみると進展がありそうです。",
+            "恋愛では、勢い任せのアプローチや、気持ちの空回りに注意です。相手のペースも尊重するとうまくいきます。"
+          ],
+          cups: [
+            "恋愛では、心の通い合いが深まる流れです。素直な気持ちを言葉にすることで、距離がぐっと縮まりそうです。",
+            "恋愛では、すれ違いや甘えすぎに注意したいところです。「言わなくても分かる」を期待しすぎないでください。"
+          ],
+          swords: [
+            "恋愛では、率直な会話が関係を前に進めます。曖昧にせず、気持ちや希望をはっきり伝えてみてください。",
+            "恋愛では、言葉の行き違いで傷つけ合いやすい流れです。送る前に一度読み返すくらいの慎重さが吉です。"
+          ],
+          pentacles: [
+            "恋愛では、日常の小さな積み重ねが信頼を育てます。一緒に美味しいものを食べるような、穏やかな時間が吉です。",
+            "恋愛では、現実的な条件や生活のすり合わせが課題になりそうです。お金や時間の使い方を話し合ってみてください。"
+          ]
+        }
+      };
+
+      var stage = document.getElementById("stage");
+      var cardsRow = document.getElementById("cardsRow");
+      var drawBtn = document.getElementById("drawBtn");
+      var deckNote = document.getElementById("deckNote");
+      var reading = document.getElementById("reading");
+      var categoryBtns = Array.prototype.slice.call(
+        document.querySelectorAll("#categoryOptions .selector-btn"));
+      var countBtns = Array.prototype.slice.call(
+        document.querySelectorAll("#countOptions .selector-btn"));
+      var copyBtn = document.getElementById("copyBtn");
+      var copyBtnLabel = document.getElementById("copyBtnLabel");
+      var copyFallback = document.getElementById("copyFallback");
+      var copyFallbackText = document.getElementById("copyFallbackText");
+      var copyFallbackClose = document.getElementById("copyFallbackClose");
+      var lastShareText = "";
+      var copyFeedbackTimer = null;
+
+      var category = "today";
+      var count = 1;
+      var revealed = false;
+      var busy = false;
+      var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var cardEls = []; /* [{scene, inner, front}] */
+
+      function buildCards() {
+        cardsRow.innerHTML = "";
+        cardEls = [];
+        var cat = CATEGORIES[category];
+        for (var i = 0; i < count; i++) {
+          var unit = document.createElement("div");
+          unit.className = "card-unit";
+          var labelHtml = count === 3
+            ? '<p class="position-label">' + esc(cat.positions[i]) + "</p>"
+            : "";
+          unit.innerHTML = labelHtml +
+            '<div class="card-scene" role="button" tabindex="0" aria-label="カードを引く">' +
+              '<div class="card-inner">' +
+                '<div class="card-face card-back" aria-hidden="true">' +
+                  '<div class="back-emblem"><span>☾</span></div>' +
+                "</div>" +
+                '<div class="card-face card-front" aria-hidden="true"></div>' +
+              "</div>" +
+            "</div>";
+          cardsRow.appendChild(unit);
+          var scene = unit.querySelector(".card-scene");
+          cardEls.push({
+            scene: scene,
+            inner: unit.querySelector(".card-inner"),
+            front: unit.querySelector(".card-front")
+          });
+          scene.addEventListener("click", draw);
+          scene.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              draw();
+            }
+          });
+        }
+        stage.classList.toggle("three", count === 3);
+        deckNote.textContent = count === 3
+          ? "全78枚から三枚引き（重複なし）／ 正位置・逆位置あり"
+          : "全78枚から一枚引き ／ 正位置・逆位置あり";
+      }
+
+      function renderEmpty() {
+        var cat = CATEGORIES[category];
+        var spread = count === 3
+          ? cat.positions.join("・") + "の順に読み解きます。<br />"
+          : "";
+        reading.innerHTML =
+          '<div class="reading-empty">' +
+            '<span class="moon" aria-hidden="true">☾</span>' +
+            esc(cat.label) + "を" + (count === 3 ? "三枚引き" : "一枚引き") + "で占います。<br />" +
+            spread +
+            "心を静めて、カードを引いてください。" +
+          "</div>";
+      }
+
+      function reset() {
+        revealed = false;
+        lastShareText = "";
+        hideCopyButton();
+        buildCards();
+        renderEmpty();
+        drawBtn.textContent = "カードを引く";
+      }
+
+      function showCopyButton() {
+        copyBtn.classList.add("visible");
+        copyBtn.removeAttribute("tabindex");
+        copyBtn.removeAttribute("aria-hidden");
+      }
+
+      function hideCopyButton() {
+        if (copyFeedbackTimer) {
+          clearTimeout(copyFeedbackTimer);
+          copyFeedbackTimer = null;
+        }
+        copyBtnLabel.textContent = "結果をコピーする";
+        copyBtn.classList.remove("visible");
+        copyBtn.setAttribute("tabindex", "-1");
+        copyBtn.setAttribute("aria-hidden", "true");
+      }
+
+      function shareHeader() {
+        var dateText = document.getElementById("today").textContent;
+        var cat = CATEGORIES[category];
+        return "☾ タロット占い" + (dateText ? "｜" + dateText : "") + "\n" +
+          cat.label + "・" + (count === 3 ? "三枚引き" : "一枚引き");
+      }
+
+      function shareCardLines(result, message, position) {
+        var card = result.card;
+        var lines = [];
+        lines.push((position ? "【" + position + "】" : "") +
+          "「" + card.name + "」（" + (result.reversed ? "逆位置" : "正位置") + "）");
+        lines.push("キーワード：" + (result.reversed ? card.revKw : card.upKw));
+        lines.push(message);
+        return lines;
+      }
+
+      function setShareText(text) {
+        lastShareText = text;
+        copyBtnLabel.textContent = "結果をコピーする";
+        showCopyButton();
+      }
+
+      function showCopyFallback() {
+        copyFallbackText.value = lastShareText;
+        copyFallback.hidden = false;
+        copyFallbackText.focus();
+        copyFallbackText.select();
+      }
+
+      function copyWithFallback() {
+        var ta = document.createElement("textarea");
+        ta.value = lastShareText;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try {
+          ok = document.execCommand("copy");
+        } catch (e) {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      function onCopied() {
+        copyBtnLabel.textContent = "コピーしました";
+        if (copyFeedbackTimer) clearTimeout(copyFeedbackTimer);
+        copyFeedbackTimer = setTimeout(function () {
+          copyBtnLabel.textContent = "結果をコピーする";
+          copyFeedbackTimer = null;
+        }, 2200);
+      }
+
+      function copyResult() {
+        if (!lastShareText) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(lastShareText).then(onCopied, function () {
+            if (copyWithFallback()) {
+              onCopied();
+            } else {
+              showCopyFallback();
+            }
+          });
+        } else if (copyWithFallback()) {
+          onCopied();
+        } else {
+          showCopyFallback();
+        }
+      }
+
+      function setBusy(on) {
+        busy = on;
+        drawBtn.disabled = on;
+        categoryBtns.concat(countBtns).forEach(function (b) { b.disabled = on; });
+      }
+
+      function renderCardFace(el, card, reversed) {
+        el.front.innerHTML =
+          '<div class="face-inner' + (reversed ? " reversed" : "") + '">' +
+            '<div class="face-frame"></div>' +
+            '<div class="card-top">' + esc(card.top) + "</div>" +
+            '<div class="card-art">' + artHtml(card) + "</div>" +
+            '<div class="card-name">' + esc(card.name) + "</div>" +
+            '<div class="card-en">' + esc(card.en) + "</div>" +
+          "</div>";
+      }
+
+      function messageFor(card, reversed, skipSupplement) {
+        var msg = reversed ? card.revMsg : card.upMsg;
+        var sup = SUPPLEMENTS[category];
+        if (sup && !skipSupplement) msg += sup[card.suitKey][reversed ? 1 : 0];
+        return msg;
+      }
+
+      function badgeHtml(reversed) {
+        return '<span class="pos-badge' + (reversed ? " reversed" : "") + '">' +
+          (reversed ? "逆位置" : "正位置") + "</span>";
+      }
+
+      function keywordsHtml(card, reversed) {
+        var kw = (reversed ? card.revKw : card.upKw).split("・");
+        return '<ul class="keywords">' +
+          kw.map(function (k) { return "<li>" + esc(k) + "</li>"; }).join("") +
+        "</ul>";
+      }
+
+      function renderReading(results) {
+        var cat = CATEGORIES[category];
+        if (count === 1) {
+          var r = results[0];
+          var singleMessage = messageFor(r.card, r.reversed);
+          reading.innerHTML =
+            '<div class="fade-in">' +
+              '<p class="arcana-label">' + esc(cat.label) + " ・ " + esc(r.card.arcana) + "</p>" +
+              "<h2>" + esc(r.card.name) + badgeHtml(r.reversed) + "</h2>" +
+              keywordsHtml(r.card, r.reversed) +
+              '<p class="message">' + esc(singleMessage) + "</p>" +
+            "</div>";
+          setShareText(
+            shareHeader() + "\n\n" +
+            shareCardLines(r, singleMessage).join("\n")
+          );
+          return;
+        }
+
+        var usedSupplements = {};
+        var shareSections = [];
+        var items = results.map(function (r, i) {
+          var supKey = r.card.suitKey + (r.reversed ? "-rev" : "-up");
+          var skipSupplement = !!usedSupplements[supKey];
+          usedSupplements[supKey] = true;
+          var message = messageFor(r.card, r.reversed, skipSupplement);
+          shareSections.push(shareCardLines(r, message, cat.positions[i]).join("\n"));
+          return '<div class="reading-item fade-in" style="animation-delay:' + (i * 0.18) + 's">' +
+            '<p class="position-label">' + esc(cat.positions[i]) + "</p>" +
+            '<p class="position-note">' + esc(cat.notes[i]) + "</p>" +
+            '<p class="arcana-label">' + esc(r.card.arcana) + "</p>" +
+            "<h3>" + esc(r.card.name) + badgeHtml(r.reversed) + "</h3>" +
+            keywordsHtml(r.card, r.reversed) +
+            '<p class="message">' + esc(message) + "</p>" +
+          "</div>";
+        }).join("");
+
+        var uprights = results.filter(function (r) { return !r.reversed; }).length;
+        var majors = results.filter(function (r) { return r.card.kind === "major"; }).length;
+        var summary;
+        if (uprights === 3) {
+          summary = "三枚とも正位置。流れは素直で、進みたい方向へ力を注いで大丈夫そうです。";
+        } else if (uprights === 2) {
+          summary = "正位置が優勢で、全体の流れは前向きです。逆位置のカードが示す点だけ、少し丁寧に扱ってください。";
+        } else if (uprights === 1) {
+          summary = "逆位置が多めで、思うように進みにくい場面もありそうです。急がず、整えることを優先すると流れが変わります。";
+        } else {
+          summary = "三枚とも逆位置。今は無理に進めるより、立ち止まって見直す時期のようです。";
+        }
+        if (majors >= 2) {
+          summary += "大アルカナが複数出ているので、日常の小さな出来事以上の転機が含まれていそうです。";
+        }
+        summary += cat.closing;
+
+
+        reading.innerHTML =
+          '<div class="reading-grid">' + items + "</div>" +
+          '<div class="summary fade-in" style="animation-delay:0.55s">' +
+            '<p class="summary-label">総合メッセージ</p>' +
+            '<p class="summary-text">' + esc(summary) + "</p>" +
+          "</div>";
+        setShareText(
+          shareHeader() + "\n\n" +
+          shareSections.join("\n\n") +
+          "\n\n【総合メッセージ】\n" + summary
+        );
+      }
+
+      function draw() {
+        if (busy) return;
+        hideCopyButton();
+        setBusy(true);
+        drawBtn.textContent = "シャッフル中…";
+
+        /* 重複なしで引く */
+        var indices = deck.map(function (_, i) { return i; });
+        for (var i = indices.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = indices[i]; indices[i] = indices[j]; indices[j] = tmp;
+        }
+        var results = indices.slice(0, count).map(function (index) {
+          return { index: index, card: deck[index], reversed: Math.random() < 0.5 };
+        });
+
+        var shuffleMs = reduced ? 0 : 600;
+        var flipBackMs = revealed && !reduced ? 450 : 0;
+
+        if (revealed) {
+          cardEls.forEach(function (el) { el.inner.classList.remove("flipped"); });
+        }
+
+        setTimeout(function () {
+          if (!reduced) {
+            cardEls.forEach(function (el) { el.inner.classList.add("shuffling"); });
+          }
+          setTimeout(function () {
+            cardEls.forEach(function (el, i) {
+              el.inner.classList.remove("shuffling");
+              renderCardFace(el, results[i].card, results[i].reversed);
+            });
+            /* 一枚ずつめくる */
+            cardEls.forEach(function (el, i) {
+              setTimeout(function () {
+                el.inner.classList.add("flipped");
+                el.scene.setAttribute("aria-label", "もう一度カードを引く");
+              }, reduced ? 0 : i * 380);
+            });
+            revealed = true;
+            var readingDelay = reduced ? 0 : 420 + (count - 1) * 380;
+            setTimeout(function () {
+              renderReading(results);
+              drawBtn.textContent = "もう一度引く";
+              setBusy(false);
+            }, readingDelay);
+          }, shuffleMs);
+        }, flipBackMs);
+      }
+
+      drawBtn.addEventListener("click", draw);
+      copyBtn.addEventListener("click", copyResult);
+      copyFallbackClose.addEventListener("click", function () {
+        copyFallback.hidden = true;
+        copyBtn.focus();
+      });
+      copyFallback.addEventListener("click", function (e) {
+        if (e.target === copyFallback) {
+          copyFallback.hidden = true;
+          copyBtn.focus();
+        }
+      });
+
+      categoryBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          if (busy || btn.dataset.category === category) return;
+          category = btn.dataset.category;
+          categoryBtns.forEach(function (b) {
+            var on = b === btn;
+            b.classList.toggle("selected", on);
+            b.setAttribute("aria-pressed", on ? "true" : "false");
+          });
+          reset();
+        });
+      });
+      countBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var n = parseInt(btn.dataset.count, 10);
+          if (busy || n === count) return;
+          count = n;
+          countBtns.forEach(function (b) {
+            var on = b === btn;
+            b.classList.toggle("selected", on);
+            b.setAttribute("aria-pressed", on ? "true" : "false");
+          });
+          reset();
+        });
+      });
+
+      reset();
+      var now = new Date();
+      var weekdays = ["日", "月", "火", "水", "木", "金", "土"];
+      document.getElementById("today").textContent =
+        now.getFullYear() + "年" + (now.getMonth() + 1) + "月" + now.getDate() +
+        "日（" + weekdays[now.getDay()] + "）";
+    </script>
+  </body>
+</html>
