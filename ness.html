@@ -305,9 +305,9 @@
         <h1>榊ネス<span class="pink">口説き</span>ゲーム</h1>
         <p class="lead">配信が終わった深夜、ふたりだけの時間。コメント欄では見せない素の「俺」が、君の前でだけ崩れる瞬間を狙って。決められたターン数のうちに好感度を稼いで、ネスに<strong>「ベッドに来ていいよ♡」</strong>と言わせたら勝ち。言葉で落とすか、大胆な行動で落とすかは君次第。</p>
         <ul class="how">
-          <li><span class="n">1</span><span><strong>ネスの質問に答える。</strong>5つの選択肢から選ぶと、答え次第で好感度がぐんと上がったり、少し下がったり。</span></li>
-          <li><span class="n">2</span><span><strong>合間に「ねえ、俺に何がしたい？」</strong>押し倒す・キス・抱きしめるなどの行動を選べる。その時ネスが密かに「されたい気分」と一致すれば大チャンス。ただし気分は毎回完全ランダムで、事前には分からない。たまに、ネスから思わぬおねだりが来ることも……？</span></li>
-          <li><span class="n">3</span><span><strong>好感度が目標に届けば即クリア。</strong>早いほど高ランク。逆に好感度が0になると、ネスは帰ってしまう。好感度が低いままだと、誰かに取られてしまうかも……？条件を満たすと、思わぬ結末が待っているかも？</span></li>
+          <li><span class="n">1</span><span><strong>ネスの質問に答える。</strong>選択肢から選ぶと、答え次第で好感度がぐんと上がったり、少し下がったり。</span></li>
+          <li><span class="n">2</span><span><strong>合間にドキドキタイム。</strong>「ねえ、俺に何がしたい？」では押し倒す・キス・抱きしめるなどの行動を、「ねえ、俺に何をしてほしい？正直に言って」ではネスにしてほしいことを選べる。その時ネスが密かに抱えている気分と一致すれば大チャンス。ただし気分は毎回完全ランダムで、事前には分からない。たまに、ネスから思わぬおねだりが来ることも……？</span></li>
+          <li><span class="n">3</span><span><strong>好感度が目標に届けば即クリア。</strong>早いほど高ランク。逆に好感度が0になると、ネスは帰ってしまう。好感度が低いままだと、誰かに取られてしまうかも……？</span></li>
         </ul>
         <p class="mode-label">今夜の長さを選んでね</p>
         <div class="modes" role="group" aria-label="モード選択">
@@ -318,10 +318,11 @@
             <b>通常の夜</b><span>12ターン</span><span class="goal">目標 好感度100</span>
           </button>
           <button type="button" class="mode" data-mode="long" aria-pressed="false">
-            <b>じっくり</b><span>15ターン</span><span class="goal">目標 好感度120</span>
+            <b>じっくり</b><span>15ターン・選択肢は最大6つ</span><span class="goal">目標 好感度120</span>
           </button>
         </div>
         <button type="button" class="btn-primary" id="startBtn">口説き始める</button>
+        <p class="note" id="streakNote" hidden></p>
         <p class="note">非公式のファンメイドゲームです。セリフや反応はすべてこのゲーム用に書いたもので、公式とは関係ありません。</p>
       </div>
 
@@ -539,7 +540,104 @@ var QUESTIONS = [
     ["赤。色気がある",9,"色気？君の前では、そう見える？"],
     ["黒。無難でかっこいい",4,"無難かぁ。もっと冒険しても、いいのに。"],
     ["ピンク。可愛い",-2,"可愛いは、照れるからやめて。"],
-    ["似合わない色の方が、目立つ",-7,"目立つためだけに？それは違うね。"] ]}
+    ["似合わない色の方が、目立つ",-7,"目立つためだけに？それは違うね。"] ]},
+  { q:"パチンコで大負けしちゃった……慰めてくれる？", o:[
+    ["隣で一緒に確定演出を眺める日まで、付き合うよ",14,"……それ、プロポーズみたいな慰め方だね。ちょっと元気出た。"],
+    ["美味しいもの食べに行こう。奢るよ",9,"奢ってくれるの？じゃあ遠慮なく甘えるね。"],
+    ["そういう日もあるよ",4,"あるけどさぁ。今日は特に痛かったんだよ。"],
+    ["もうパチンコやめなよ",-2,"やめろって言われると、余計に行きたくなるんだよね。"],
+    ["負ける方が悪いんじゃない？",-7,"……慰める気、ないでしょ君。"] ]},
+  { q:"コメント欄で、俺に名前呼ばれたら嬉しい？", o:[
+    ["嬉しい。アーカイブで何回も聞き返しちゃう",14,"聞き返すの？じゃあ今度、もっと甘く呼ぶね。"],
+    ["嬉しいけど、照れてコメント止まる",9,"止まっちゃうんだ。可愛いね、君。"],
+    ["普通に嬉しいよ",4,"普通か。特別に呼んであげたいのに。"],
+    ["みんな呼ばれてるから、特別感ない",-2,"みんなって……君の名前は、覚えてるよ？"],
+    ["呼ばれても気づかないかも",-7,"気づかないの？じゃあ大きな声で呼ぶからね。"] ]},
+  { q:"俺にマシュマロ送るなら、何聞く？", o:[
+    ["今何してる？　会えない時間も、君の日常が知りたい",14,"日常まで知りたいの？……じゃあ特別に教える。今、君のマシュマロ読んで笑ってる。"],
+    ["今日、何食べた？　ちゃんと食べてる？",9,"心配してくれるんだ。今日はおにぎり二つ。……君と食べたら、もっと美味しかったかも。"],
+    ["最近、よく聞いてる曲は？",6,"最近はね、夜に合う静かなやつ。君にもおすすめ送ろうか。"],
+    ["今日は何時まで起きてるつもり？",2,"心配してくれてるの？……大丈夫、君と話したらすぐ寝るよ。"],
+    ["今、誰といるの？",-3,"誰って……一人だよ。疑われてる？ちょっと寂しいな。"],
+    ["今何してる？　返信遅かったら怒るからね",-7,"怒るって……マシュマロは、のんびり返すものだよ？"] ]},
+  { q:"切り抜き動画、見てくれてる？", o:[
+    ["見てる。君が笑いすぎて声裏返ってたとこ、好き",14,"裏返ってたとこまで覚えてるの？恥ずかしいな。"],
+    ["おすすめに出てきたら見る",9,"おすすめに乗るくらい、頑張るね。"],
+    ["たまに見るよ",4,"たまにか。もっと切り抜かれるような配信しなきゃ。"],
+    ["切り抜きの方が面白いよね",-2,"本編より面白いって……複雑だな。"],
+    ["見てない。時間の無駄だし",-7,"無駄って。……切り抜き師さんにも失礼だよ。"] ]},
+  { q:"朝起きて、最初に何する？", o:[
+    ["君の配信通知が来てないか、スマホ見る",14,"朝一番に俺？……嬉しいけど、まず顔洗ってね。"],
+    ["コーヒーを淹れて、ゆっくりする",9,"いい朝だね。俺もその隣で飲みたいな。"],
+    ["仕事や学校の準備をする",4,"真面目だね。少しは俺のこと思い出して？"],
+    ["二度寝する",-2,"二度寝か。俺の配信、寝過ごさないでね。"],
+    ["他の推しの配信をチェックする",-7,"朝一番が他の人かぁ。嫉妬しちゃうな。"] ]},
+  { q:"俺の歌、どうだった？歌枠のやつ", o:[
+    ["高音の伸び、鳥肌立った。何回も聞いてる",14,"何回も？じゃあ次は君のリクエスト、優先するね。"],
+    ["上手だった。もっと聞きたい",9,"もっと歌うよ。君が聞いてくれるなら。"],
+    ["普通に良かった",4,"普通、ね。次は心臓掴むような歌い方する。"],
+    ["音程、少し外れてなかった？",-2,"外れてたかも。でも、気持ちは込めたんだよ？"],
+    ["他の人の方が上手い",-7,"比べないでよ。……ちょっと傷つく。"] ]},
+  { q:"他のライバーの配信も、見るの？", o:[
+    ["見るけど、帰ってくるのは君の配信",14,"帰ってくる場所が俺なんだ。……それ、嬉しいな。"],
+    ["たまに見る。でも君が一番",9,"一番って言ってくれるんだ。信じていい？"],
+    ["見るよ、普通に",4,"普通か。まあ、束縛はしないけど。"],
+    ["君より面白い人もいるよ",-2,"面白い人ね。……負けたくないな。"],
+    ["君の配信は、たまにしか見ない",-7,"たまにか。じゃあ今日来てくれたのは、奇跡だね。"] ]},
+  { q:"ゲームで負け続けてたら、どうする？", o:[
+    ["一回休んで、君の配信見て落ち着く",14,"俺の配信が休憩になるんだ。じゃあ癒しの声、出しとくね。"],
+    ["攻略を調べて、リベンジする",9,"負けず嫌いだね。そういうとこ、好きだよ。"],
+    ["諦めて寝る",4,"寝るのも大事。明日は勝てるかもね。"],
+    ["コントローラー投げたくなる",-2,"投げるのはダメ。壊れたら一緒に遊べないでしょ。"],
+    ["味方のせいにする",-7,"味方のせいかぁ。……俺とは、協力プレイ向いてないかも。"] ]},
+  { q:"俺のグッズ、買ってくれた？どこに置く？", o:[
+    ["ベッドの横。寝る前に目が合う位置",14,"寝る前に目が合うの？……ドキッとする置き方だね。"],
+    ["机の上。作業中も見えるように",9,"作業中も俺が見てるってこと？集中してね。"],
+    ["まだ買ってないけど、気になってる",4,"気になってるなら、次はぜひ。無理はしないでね。"],
+    ["買ったけど、箱から出してない",-2,"出してあげてよ。寂しがってるよ、俺が。"],
+    ["グッズは買わない主義",-7,"主義かぁ。……まあ、配信見てくれるだけでも嬉しいけど。"] ]},
+  { q:"眠れない夜は、どうしてる？", o:[
+    ["君のアーカイブを小さい音で流してる",14,"俺の声で眠れるんだ。じゃあ今夜も、子守唄代わりに話そっか。"],
+    ["温かい飲み物を飲んで、ゆっくりする",9,"いいね。今度、俺の分も淹れて？"],
+    ["スマホをずっと見てる",4,"それ、余計眠れなくなるやつだよ。"],
+    ["朝まで起きてる",-2,"朝までは体に悪いって。心配するよ。"],
+    ["誰かに電話かけて起こす",-7,"起こすのは可哀想だよ。……俺なら、起きてるかもだけど。"] ]},
+  { q:"俺が配信を休んだら、寂しい？", o:[
+    ["寂しい。でも、休む君も応援する",14,"……ありがと。そういう君だから、頑張れるんだ。"],
+    ["寂しいから、過去配信見返す",9,"見返してくれるの？じゃあ休んでも、俺はそこにいるね。"],
+    ["まあ、少しは",4,"少し、ね。もっと寂しがってほしいな。"],
+    ["休むなら、他の配信見る",-2,"他の配信か。……帰ってきてくれるよね？"],
+    ["別に。自由な時間が増える",-7,"自由かぁ。……ちょっと、傷ついた。"] ]},
+  { q:"記念配信、何やったらみんな喜ぶと思う？", o:[
+    ["君が一番楽しそうな企画。楽しんでる君が好き",14,"俺が楽しんでるのが一番か。……君、よく分かってるね。"],
+    ["歌枠と、思い出振り返り",9,"王道だね。思い出の中に、君もいるよ。"],
+    ["豪華なゲスト呼ぶ",4,"ゲストもいいけど、主役は俺だよ？"],
+    ["プレゼント企画",-2,"物で釣るのは、ちょっと違うかな。"],
+    ["何もしなくていい。適当で",-7,"適当って。記念日、大事にしたいんだけどな。"] ]},
+  { q:"推し活してること、周りの人に言ってる？", o:[
+    ["言ってる。君の配信、勧めまくってる",14,"勧めてくれてるの？布教ありがとう。榊、神だし？"],
+    ["仲のいい人にだけ言ってる",9,"秘密を共有してくれてるんだ。嬉しいな。"],
+    ["聞かれたら言う",4,"聞かれたら、ね。もっと堂々としてほしいな。"],
+    ["恥ずかしいから言ってない",-2,"恥ずかしいの？俺のこと、隠したい存在？"],
+    ["言ったら引かれるから、絶対言わない",-7,"引かれるかぁ。……ちょっと寂しいね。"] ]},
+  { q:"俺の私服、想像できる？", o:[
+    ["シンプルで綺麗め。夜の街に似合いそう",14,"よく分かってるね。……今度、見せてあげようか。"],
+    ["おしゃれそう。センス良さそう",9,"センス褒められるの、嬉しいな。"],
+    ["普通の服じゃない？",4,"普通か。まあ、配信の衣装よりは普通だよ。"],
+    ["パジャマ姿しか想像できない",-2,"パジャマって。……まあ、家ではそうかも。"],
+    ["興味ない。配信の姿が全て",-7,"全てって。私服の俺も、見てほしいな。"] ]},
+  { q:"夏祭り、一緒に行くなら何食べたい？", o:[
+    ["焼きそば半分こして、かき氷も分け合いたい",14,"分け合うの、いいね。口、拭いてあげるから。"],
+    ["りんご飴。君に似合いそう",9,"似合う？じゃあ買って。写真撮ってね。"],
+    ["屋台のものなら何でも",4,"何でもか。じゃあ俺が選ぶね、ついてきて。"],
+    ["祭りは人混みだから、行きたくない",-2,"人混み苦手かぁ。じゃあ、静かな場所にしよっか。"],
+    ["他の人と行きたい",-7,"他の人か。……誘った俺が、バカみたいだね。"] ]},
+  { q:"配信のサムネ、俺の顔が大きいのと文字が大きいの、どっちが好き？", o:[
+    ["君の顔。開く前からドキッとする",14,"ドキッとするんだ。じゃあ顔、もっと大きくしよっか。"],
+    ["文字が大きい方。内容が分かりやすい",9,"分かりやすさ大事だね。参考にする。"],
+    ["どっちでもいい",4,"どっちでも、か。こだわって作ってるんだけどな。"],
+    ["サムネは見てない。通知で来る",-2,"通知で来てくれるのは嬉しいけど、サムネも見て？"],
+    ["顔が大きいのは、ちょっと圧が強い",-7,"圧って。……傷つくからやめて。"] ]}
 ];
 
 /* actions: desire = the hidden mood that makes it a jackpot */
@@ -556,6 +654,34 @@ var ACTIONS = [
     match:"……何それ。優しい手だね。ずっと撫でててほしいくらい。" },
   { id:"whisper", label:"耳元で囁く",   sub:"名前を、低く甘く呼ぶ",           cat:"gaze",   desire:"からかわれたい",
     match:"……っ、耳は弱いんだって。君、分かっててやってるでしょ。……もっと、言って。" }
+];
+
+/* wishes: what you ask Ness to do to you — desire = the hidden mood he is in */
+var WISHES = [
+  { id:"w-push",    label:"押し倒してほしい",       sub:"「ねえ、押し倒して？」と甘えてみる",   cat:"bold",   desire:"押し倒したい",
+    match:"……いいの？じゃあ、遠慮しないよ。君が言ったんだからね♡" },
+  { id:"w-kiss",    label:"キスしてほしい",         sub:"目を閉じて、唇をそっと差し出す",       cat:"bold",   desire:"キスしたい",
+    match:"……ちょうど、したいと思ってたとこ。君から言ってくれるなんて、ずるいね。" },
+  { id:"w-hug",     label:"抱きしめてほしい",       sub:"両手を広げて、待ってみる",             cat:"gentle", desire:"抱きしめたい",
+    match:"……おいで。ぎゅってするから、離れないでね。" },
+  { id:"w-pat",     label:"頭を撫でてほしい",       sub:"頭を少し下げて、おねだりする",         cat:"gentle", desire:"撫でてあげたい",
+    match:"いい子、いい子。……こういうの、好きなんだね君。もっと撫でてあげる。" },
+  { id:"w-gaze",    label:"見つめてほしい",         sub:"「目、逸らさないで」とお願いする",     cat:"gaze",   desire:"見つめたい",
+    match:"……分かった。逸らさないから、君も逸らさないでね。" },
+  { id:"w-whisper", label:"耳元で名前を呼んでほしい", sub:"耳を近づけて、待ってみる",           cat:"gaze",   desire:"からかいたい",
+    match:"……君の名前、低く呼ぶね。耳、真っ赤だよ。もっと呼んであげようか。" }
+];
+var WISH_LEAD = "ねえ、俺に何をしてほしい？正直に言って";
+var WISH_SUBS = [
+  "今夜のネスの「したい気分」は秘密。合えば大チャンス、外れても好感度が高ければ挽回できる。",
+  "気分は毎回ランダムで、ヒントはない。正直に、直感で選んでみて。",
+  "大胆なお願いは、好感度が低いうちは引かれてしまうことも。"
+];
+var QUESTION_SUBS = [
+  "どう答える？コメント欄では見せない素のネスは、答え次第で揺れる。",
+  "どう答える？ライバーの余裕を、崩せる答えはどれだと思う？",
+  "どう答える？君の言葉ひとつで、ネスの頬が赤くなるかも。",
+  "どう答える？正解はひとつじゃないけど、大正解はあるみたい。"
 ];
 
 var MODES = {
@@ -633,9 +759,24 @@ var NTR_EPILOGUES = [
 ];
 
 
+/* special ending after three clears in a row without a failure (any mode) */
+var STREAK_LINE = "ねえ、もう君と離れたくない。もっと、俺のことめちゃくちゃにして♡";
+var STREAK_CHOICES = [
+  { label:"朝まで離さない", sub:"ぎゅっと抱き寄せて、離さないと約束する",
+    reaction:"……うん、離さないで。朝が来ても、俺はずっと君の隣にいるから♡",
+    epilogue:"その夜は、窓の外が白むまでふたりは離れなかった。朝、ネスは君の腕の中で安心したように眠っていた。" },
+  { label:"ひたすら優しく抱く", sub:"壊れ物を扱うように、優しく包み込む",
+    reaction:"……優しいの、好き。君に抱かれると、安心して溶けちゃいそう♡",
+    epilogue:"甘くて優しい夜を過ごした。ネスは何度も君の名前を呼んで、幸せそうに微笑んでいた。" },
+  { label:"ベッドが壊れるくらいに激しく", sub:"我慢しないで、激しく求め合う",
+    reaction:"……っ、そんなに激しくされたら、俺もう戻れなくなっちゃうよ♡",
+    epilogue:"ベッドが軋むほどの激しい夜を過ごした。翌朝、ネスは頬を染めて「……君、容赦ないね♡」と笑った。" }
+];
+
 /* ================= state ================= */
 var S = null;
 var selectedMode = "normal";
+var clearStreak = 0; /* consecutive clears, any mode; a failure (or quitting mid-game) resets it */
 
 function $(id){ return document.getElementById(id); }
 function shuffle(a){
@@ -702,11 +843,20 @@ function startGame(){
   while (pattern.length < m.turns){ pattern.push("q","q","a"); }
   pattern = pattern.slice(0, m.turns);
   var qCount = pattern.filter(function(p){ return p === "q"; }).length;
+  /* action slots alternate 「何がしたい？」/「何をしてほしい？」, starting kind is random,
+     so both always appear and the order changes every game */
+  var aCount = pattern.filter(function(p){ return p === "a"; }).length;
+  var firstKind = Math.random() < 0.5 ? "do" : "wish";
+  var actionKinds = [];
+  for (var ai = 0; ai < aCount; ai++)
+    actionKinds.push(ai % 2 === 0 ? firstKind : (firstKind === "do" ? "wish" : "do"));
   S = {
     mode:selectedMode, totalTurns:m.turns, goal:m.goal, pattern:pattern,
     turn:0, affection:10, dokidoki:0, combo:0,
     questions:shuffle(QUESTIONS).slice(0, qCount), qIndex:0,
-    bestCount:0, matchCount:0, actionCount:0, badCount:0, lastDesire:null,
+    actionKinds:actionKinds, actionIndex:0,
+    bestCount:0, matchCount:0, actionCount:0, badCount:0,
+    lastDesire:{ do:null, wish:null },
     specialUsed:{}, pendingSpecial:null,
     allOptimal:true, qAnswered:0, qTotal:qCount, continuePerfect:false,
     history:[], finished:false
@@ -715,6 +865,22 @@ function startGame(){
   $("historyBox").hidden = true;
   showScreen("game");
   renderTurn();
+}
+
+/* six choices only in long mode: elsewhere a question with six options
+   drops its most neutral one (best and worst answers stay), and the
+   action / wish lists show five, always including the hidden desire */
+function visibleQuestionOptions(item){
+  if (S.mode === "long" || item.o.length <= 5) return item.o;
+  var drop = 0;
+  for (var i = 1; i < item.o.length; i++)
+    if (Math.abs(item.o[i][1]) < Math.abs(item.o[drop][1])) drop = i;
+  return item.o.filter(function(_, i){ return i !== drop; });
+}
+function visibleActionChoices(dataset, desire){
+  if (S.mode === "long" || dataset.length <= 5) return dataset;
+  var others = shuffle(dataset.filter(function(a){ return a.id !== desire.id; })).slice(0, 4);
+  return others.concat([desire]);
 }
 
 function renderTurn(){
@@ -731,10 +897,10 @@ function renderTurn(){
     $("speakerTag").textContent = "配信終わりの雑談";
     bubble.className = "bubble";
     bubble.textContent = "「" + item.q + "」";
-    $("bubbleSub").textContent = "どう答える？コメント欄では見せない素のネスは、答え次第で揺れる。";
+    $("bubbleSub").textContent = QUESTION_SUBS[Math.floor(Math.random() * QUESTION_SUBS.length)];
     choices.className = "choices";
-    var keys = ["A","B","C","D","E"];
-    shuffle(item.o).forEach(function(opt, i){
+    var keys = ["A","B","C","D","E","F"];
+    shuffle(visibleQuestionOptions(item)).forEach(function(opt, i){
       var b = document.createElement("button");
       b.type = "button"; b.className = "choice";
       var k = document.createElement("span"); k.className = "key"; k.textContent = keys[i];
@@ -744,16 +910,20 @@ function renderTurn(){
       choices.appendChild(b);
     });
   } else {
-    var pool = ACTIONS.filter(function(a){ return a.id !== S.lastDesire; });
+    var kind = S.actionKinds[S.actionIndex++];
+    var dataset = kind === "wish" ? WISHES : ACTIONS;
+    var pool = dataset.filter(function(a){ return a.id !== S.lastDesire[kind]; });
     var desire = pool[Math.floor(Math.random() * pool.length)];
-    S.lastDesire = desire.id;
-    S.current = { type:"a", desire:desire };
-    $("speakerTag").textContent = "ドキドキタイム";
+    S.lastDesire[kind] = desire.id;
+    S.current = { type:"a", kind:kind, desire:desire };
+    $("speakerTag").textContent = kind === "wish" ? "お願いタイム" : "ドキドキタイム";
     bubble.className = "bubble action";
-    bubble.textContent = "「" + ACTION_LEADS[Math.floor(Math.random() * ACTION_LEADS.length)] + "」";
-    $("bubbleSub").textContent = ACTION_SUBS[Math.floor(Math.random() * ACTION_SUBS.length)];
+    bubble.textContent = "「" + (kind === "wish" ? WISH_LEAD :
+      ACTION_LEADS[Math.floor(Math.random() * ACTION_LEADS.length)]) + "」";
+    var subs = kind === "wish" ? WISH_SUBS : ACTION_SUBS;
+    $("bubbleSub").textContent = subs[Math.floor(Math.random() * subs.length)];
     choices.className = "choices actions";
-    ACTIONS.forEach(function(act){
+    shuffle(visibleActionChoices(dataset, desire)).forEach(function(act){
       var b = document.createElement("button");
       b.type = "button"; b.className = "choice act";
       var h = document.createElement("span"); h.className = "heart"; h.textContent = "♥";
@@ -788,6 +958,7 @@ function showReaction(yourText, reaction, delta, comboBonus, secretHtml){
   $("bubbleSub").textContent = "";
   $("yourLine").textContent = yourText;
   var badge = $("deltaBadge");
+  badge.hidden = false;
   badge.textContent = "好感度 " + (delta > 0 ? "+" + delta : delta);
   badge.className = "delta " + (delta > 0 ? "plus" : delta < 0 ? "minus" : "zero");
   $("comboText").textContent = comboBonus ? "連続好印象コンボ +" + comboBonus : "";
@@ -848,6 +1019,8 @@ function chooseQuestion(opt){
 
 function chooseAction(act){
   S.actionCount++;
+  var kind = S.current.kind;
+  var wish = kind === "wish";
   var desire = S.current.desire;
   var ratio = S.affection / S.goal;
   var delta, reaction, secret;
@@ -862,33 +1035,44 @@ function chooseAction(act){
              (S.dokidoki >= 55 ? "隠れたドキドキも限界に近い……" : "");
   } else if (act.cat === desire.cat){
     delta = 8; S.dokidoki += 6; S.combo = 0;
-    reaction = "悪くない。……でも今欲しかったのは、もう少し違うやつだったかも。";
+    reaction = wish
+      ? "いいよ。……でも今は、もう少し違うことがしたい気分だったかも。"
+      : "悪くない。……でも今欲しかったのは、もう少し違うやつだったかも。";
     secret = "惜しい。今の気分は <b>「" + desire.desire + "」</b> だったみたい。方向性は合ってた。";
   } else if (act.cat === "bold"){
     S.combo = 0;
     if (ratio >= 0.6){
       delta = 5; S.dokidoki += 4;
-      reaction = "……大胆だね。でも、君なら許しちゃうかも。";
+      reaction = wish
+        ? "……大胆なおねだりだね。でも、君に言われたら断れないかも。"
+        : "……大胆だね。でも、君なら許しちゃうかも。";
     } else if (ratio >= 0.35){
       delta = 0;
-      reaction = "……急だね。もう少し、段階を踏んで？";
+      reaction = wish
+        ? "……急だね。もう少し段階を踏んでから、ね？"
+        : "……急だね。もう少し、段階を踏んで？";
     } else {
       delta = -6; S.dokidoki = Math.max(0, S.dokidoki - 6);
-      reaction = "急すぎる。もう少し、俺のことを知ってからにして。";
+      reaction = wish
+        ? "いきなりそれは、早いよ。もう少し俺のこと、知ってからにして。"
+        : "急すぎる。もう少し、俺のことを知ってからにして。";
     }
     secret = "今の気分は <b>「" + desire.desire + "」</b> だったみたい。気分は毎回ランダムだから、次に期待。";
   } else {
     delta = 3; S.dokidoki += 3; S.combo = 0;
-    reaction = "ありがと。優しいね、君は。……でも今は、少し違う気分だったかも。";
-    secret = "今の気分は <b>「" + desire.desire + "」</b> だったみたい。優しさは伝わってる。";
+    reaction = wish
+      ? "いいよ、してあげる。……でも今は、少し違う気分だったかも。"
+      : "ありがと。優しいね、君は。……でも今は、少し違う気分だったかも。";
+    secret = "今の気分は <b>「" + desire.desire + "」</b> だったみたい。" +
+             (wish ? "正直に言ってくれたのは、嬉しい。" : "優しさは伝わってる。");
   }
 
   applyDelta(delta);
-  logHistory((S.turn + 1) + "ターン目・行動「" + act.label + "」→ 気分は「" + desire.desire + "」（" + (delta > 0 ? "+" : "") + delta + "）");
+  logHistory((S.turn + 1) + "ターン目・" + (wish ? "お願い" : "行動") + "「" + act.label + "」→ 気分は「" + desire.desire + "」（" + (delta > 0 ? "+" : "") + delta + "）");
   showReaction(act.label + "（" + act.sub + "）", reaction, delta, 0, secret);
 
   /* rare follow-up: Ness asks for more (once per action type per game) */
-  if ((act.id === "push" || act.id === "kiss") && !S.specialUsed[act.id] &&
+  if (!wish && (act.id === "push" || act.id === "kiss") && !S.specialUsed[act.id] &&
       S.affection > 0 && S.affection < S.goal && Math.random() < 0.2){
     S.specialUsed[act.id] = true;
     S.pendingSpecial = act.id;
@@ -936,6 +1120,11 @@ function chooseSpecial(kind, opt){
 }
 
 function nextTurn(){
+  if (S.pendingStreakResult){
+    var p = S.pendingStreakResult;
+    S.pendingStreakResult = null;
+    return finalizeResult(p.kind, p.forceNormal, p.choice);
+  }
   if (S.pendingSpecial){
     var kind = S.pendingSpecial;
     S.pendingSpecial = null;
@@ -954,7 +1143,79 @@ function nextTurn(){
 }
 
 /* ================= result ================= */
+function updateStreakNote(){
+  var el = $("streakNote");
+  if (clearStreak > 0){
+    el.textContent = "連続成功 " + clearStreak + " / 3 — あと" + (3 - clearStreak) +
+      "回、失敗なしで成功すると……？";
+    el.hidden = false;
+  } else el.hidden = true;
+}
+
 function showResult(kind, forceNormal){
+  if (kind === "clear"){
+    clearStreak++;
+    if (clearStreak >= 3){
+      clearStreak = 0; /* consumed by the special ending */
+      return renderStreakScene(kind, forceNormal);
+    }
+  } else {
+    clearStreak = 0;
+  }
+  finalizeResult(kind, forceNormal, null);
+}
+
+/* three clears in a row: Ness begs, the player picks how the night goes */
+function renderStreakScene(kind, forceNormal){
+  S.finished = true;
+  S.continuePerfect = false;
+  updateHUD();
+  showScreen("game");
+  $("reactionArea").hidden = true;
+  $("choiceArea").hidden = false;
+  $("speakerTag").textContent = "三連続成功 ♡♡♡";
+  var bubble = $("bubble");
+  bubble.className = "bubble action";
+  bubble.textContent = "「" + STREAK_LINE + "」";
+  $("bubbleSub").textContent =
+    "失敗なしで三回連続、ネスを口説き落とした君に、ネスはもう我慢できないみたい。どう応える？";
+  var choices = $("choices");
+  choices.innerHTML = "";
+  choices.className = "choices";
+  STREAK_CHOICES.forEach(function(choice){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "choice act";
+    var h = document.createElement("span"); h.className = "heart"; h.textContent = "♥";
+    var t = document.createElement("b"); t.textContent = choice.label;
+    var s = document.createElement("span"); s.textContent = choice.sub;
+    b.appendChild(h); b.appendChild(t); b.appendChild(s);
+    b.addEventListener("click", function(){ chooseStreak(kind, forceNormal, choice); });
+    choices.appendChild(b);
+  });
+  burstHearts(18);
+  var first = choices.querySelector("button");
+  if (first) first.focus({ preventScroll:true });
+}
+
+function chooseStreak(kind, forceNormal, choice){
+  logHistory("三連続成功エンディング「" + STREAK_LINE + "」→ " + choice.label);
+  $("choiceArea").hidden = true;
+  $("reactionArea").hidden = false;
+  $("bubble").className = "bubble";
+  $("bubble").textContent = "「" + choice.reaction + "」";
+  $("bubbleSub").textContent = "";
+  $("yourLine").textContent = choice.label;
+  $("deltaBadge").hidden = true;
+  $("comboText").textContent = "三連続成功エンディング ♡♡♡";
+  $("secretNote").hidden = true;
+  $("altBtn").hidden = true;
+  $("nextBtn").textContent = "その夜の結末を見る";
+  S.pendingStreakResult = { kind:kind, forceNormal:forceNormal, choice:choice };
+  burstHearts(12);
+  $("nextBtn").focus({ preventScroll:true });
+}
+
+function finalizeResult(kind, forceNormal, streakChoice){
   S.finished = true;
   var used = S.turn + 1;
   var ratio = S.affection / S.goal;
@@ -977,11 +1238,14 @@ function showResult(kind, forceNormal){
     burstHearts(22);
   } else if (kind === "clear"){
     var left = S.totalTurns - used;
+    var isLong = S.mode === "long";
     rank = left >= 3 ? "S" : left >= 1 ? "A" : "B";
-    kicker = "口説き成功 ♡";
-    line = "「……ベッドに来ていいよ♡」";
+    kicker = isLong ? "じっくり口説き成功 ♡" : "口説き成功 ♡";
+    line = isLong ? "「ねえもう我慢できないからっ……！早く来てよ♡」"
+                  : "「……ベッドに来ていいよ♡」";
     desc = used + "ターン目で、ネスの心を射止めた。" +
-      (rank === "S" ? "余裕の最速クリア。ネスはすっかり君の虜だ。" :
+      (isLong ? "じっくり口説かれて、ネスの我慢はもう限界だったみたい。袖を掴んで、真っ赤な顔で君を引っ張る。" :
+       rank === "S" ? "余裕の最速クリア。ネスはすっかり君の虜だ。" :
        rank === "A" ? "鮮やかな口説きだった。ネスの頬は真っ赤だ。" :
                       "ギリギリの攻防を制した。今夜は、ふたりの夜。");
     burstHearts(16);
@@ -1015,10 +1279,22 @@ function showResult(kind, forceNormal){
     rank = "D";
   }
 
+  if (streakChoice){
+    rank = "SSS";
+    kicker = "三連続成功エンディング ♡♡♡";
+    line = "「" + STREAK_LINE + "」";
+    desc = "もう我慢できないネスに、君は「" +
+      streakChoice.label + "」と応えた。「" + streakChoice.reaction + "」" +
+      (hiddenED ? "ついでに、一生一緒にパチンコの確定演出を眺める約束も取り付けた。" : "") +
+      "ネスはもう、君から離れられないみたい。";
+    burstHearts(24);
+  }
+
   $("resultKicker").textContent = kicker;
   $("resultLine").textContent = line;
   $("resultDesc").textContent = desc;
-  var epilogue = (kind === "clear")
+  var epilogue = streakChoice ? streakChoice.epilogue
+    : (kind === "clear")
     ? NIGHT_EPILOGUES[Math.floor(Math.random() * NIGHT_EPILOGUES.length)]
     : ntrED ? NTR_EPILOGUES[Math.floor(Math.random() * NTR_EPILOGUES.length)] : "";
   $("nightEpilogue").hidden = !epilogue;
@@ -1028,8 +1304,9 @@ function showResult(kind, forceNormal){
   rb.hidden = !rank; rb.textContent = rank || "";
   rb.style.fontSize = rank && rank.length >= 3 ? "19px" :
                       rank && rank.length > 1 ? "27px" : "34px";
-  $("moodText").textContent = hiddenED ? "一生一緒に確定演出♡" :
-    kind === "clear" ? "ベッドに来ていいよ♡" :
+  $("moodText").textContent = streakChoice ? "もう君と離れたくない♡" :
+    hiddenED ? "一生一緒に確定演出♡" :
+    kind === "clear" ? (S.mode === "long" ? "早く来てよ♡" : "ベッドに来ていいよ♡") :
     ntrED ? "他の人の隣で笑ってる……" : stageOf(ratio)[0];
   $("retryBtn").textContent = ntrED ? "ネスを取り返しに行く" : "もう一度、ネスを口説く♡";
 
@@ -1038,7 +1315,8 @@ function showResult(kind, forceNormal){
     [used + " / " + S.totalTurns, "使用ターン"],
     [S.bestCount + " 回", "質問の大正解"],
     [S.matchCount + " / " + S.actionCount, "気分の一致"],
-    [S.dokidoki, "隠れドキドキ度"]
+    [S.dokidoki, "隠れドキドキ度"],
+    [(streakChoice ? 3 : clearStreak) + " / 3", "連続成功"]
   ];
   $("resultStats").innerHTML = stats.map(function(s){
     return '<div class="stat"><b>' + s[0] + "</b><span>" + s[1] + "</span></div>";
@@ -1049,8 +1327,11 @@ function showResult(kind, forceNormal){
     kicker + " ランク" + (rank || "-") + "\n" +
     line + "\n" + (epilogue ? epilogue + "\n" : "") +
     "好感度 " + S.affection + "/" + S.goal + "・" + used + "ターン使用・大正解" + S.bestCount +
-    "回・気分一致" + S.matchCount + "/" + S.actionCount + "・隠れドキドキ度" + S.dokidoki;
+    "回・気分一致" + S.matchCount + "/" + S.actionCount + "・隠れドキドキ度" + S.dokidoki +
+    "・連続成功" + (streakChoice ? 3 : clearStreak) + "/3" +
+    (streakChoice ? "\n君の応え:「" + streakChoice.label + "」" : "");
   $("copiedMsg").textContent = "";
+  updateStreakNote();
   showScreen("result");
 }
 
@@ -1072,9 +1353,15 @@ function backToTitle(){
   $("moodDot").style.background = "#8fb6e8";
   var hearts = $("hearts").children;
   for (var i = 0; i < hearts.length; i++) hearts[i].className = "";
+  updateStreakNote();
   showScreen("title");
 }
-$("quitBtn").addEventListener("click", backToTitle);
+/* quitting mid-game breaks the streak; returning from the result to change
+   mode does not, so clears in any mode can chain together */
+$("quitBtn").addEventListener("click", function(){
+  clearStreak = 0;
+  backToTitle();
+});
 $("toTitleBtn").addEventListener("click", backToTitle);
 $("copyBtn").addEventListener("click", function(){
   var text = (S && S.resultText) || "";
