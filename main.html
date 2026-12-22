@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>クリスマスビュッフェ＆ドリンク</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #eef4ee;
+        --bg-deep: #dcead9;
+        --card: #fffdf6;
+        --ink: #22301f;
+        --ink-soft: #5a6b55;
+        --line: #c9d8c2;
+        --red: #b3372f;
+        --green: #2e6b45;
+        --gold: #b8862b;
+        --purple: #6b4fa1;
+        --blue: #2f6f8f;
+        --shadow: 0 10px 28px rgba(46, 80, 50, 0.14);
+        --snow: rgba(255, 255, 255, 0.9);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0e2018;
+          --bg-deep: #08150f;
+          --card: #17301f;
+          --ink: #f2ecdc;
+          --ink-soft: #b3c2ab;
+          --line: #2c4a34;
+          --red: #e0685e;
+          --green: #7fc79b;
+          --gold: #e3b45c;
+          --purple: #b79ce0;
+          --blue: #7fc4de;
+          --shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+          --snow: rgba(255, 255, 255, 0.75);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        min-height: 100svh;
+        font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN",
+          "Hiragino Sans", "Noto Sans JP", sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(120% 70% at 50% -10%, var(--bg) 0%, var(--bg-deep) 78%);
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        overflow-x: hidden;
+      }
+      #snow {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+      }
+      main {
+        position: relative;
+        z-index: 1;
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 44px 20px 40px;
+      }
+      .garland {
+        display: flex;
+        justify-content: center;
+        gap: 14px;
+        margin-bottom: 18px;
+      }
+      .garland span {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+      }
+      .garland span:nth-child(3n + 1) { background: var(--red); }
+      .garland span:nth-child(3n + 2) { background: var(--gold); }
+      .garland span:nth-child(3n) { background: var(--green); }
+      h1 {
+        margin: 0;
+        text-align: center;
+        font-size: clamp(1.7rem, 6.5vw, 2.4rem);
+        font-weight: 900;
+        letter-spacing: 0.04em;
+        line-height: 1.35;
+      }
+      .lede {
+        margin: 12px auto 0;
+        text-align: center;
+        color: var(--ink-soft);
+        font-size: 0.98rem;
+        line-height: 1.8;
+        max-width: 30em;
+      }
+      .games {
+        margin-top: 34px;
+        display: grid;
+        gap: 16px;
+      }
+      .game {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 22px 20px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+        color: inherit;
+        text-decoration: none;
+        min-height: 44px;
+        transition: transform 0.15s ease, border-color 0.15s ease;
+      }
+      .game:hover, .game:focus-visible {
+        transform: translateY(-2px);
+        border-color: var(--gold);
+        outline: none;
+      }
+      .game:active { transform: translateY(0); }
+      .icon {
+        flex: 0 0 auto;
+        width: 62px;
+        height: 62px;
+        border-radius: 18px;
+        display: grid;
+        place-items: center;
+      }
+      .icon svg { width: 38px; height: 38px; }
+      .icon.pot { background: rgba(179, 55, 47, 0.12); color: var(--red); }
+      .icon.heart { background: rgba(184, 134, 43, 0.14); color: var(--gold); }
+      .icon.gift { background: rgba(46, 107, 69, 0.14); color: var(--green); }
+      .icon.buffet { background: rgba(179, 55, 47, 0.12); color: var(--red); }
+      .icon.tarot { background: color-mix(in srgb, var(--purple) 14%, transparent); color: var(--purple); }
+      .icon.drink { background: color-mix(in srgb, var(--blue) 14%, transparent); color: var(--blue); }
+      .icon.spot { background: color-mix(in srgb, var(--green) 14%, transparent); color: var(--green); }
+      .icon.compat { background: color-mix(in srgb, var(--red) 12%, transparent); color: var(--red); }
+      .icon.wolf { background: color-mix(in srgb, var(--purple) 14%, transparent); color: var(--purple); }
+      .icon.puzzle { background: color-mix(in srgb, var(--blue) 14%, transparent); color: var(--blue); }
+      .icon.wordwolf { background: color-mix(in srgb, var(--purple) 14%, transparent); color: var(--purple); }
+      .meta-note {
+        margin: 14px 6px -6px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--ink-soft);
+      }
+      .game.spaced { margin-top: 26px; }
+      .game h2 {
+        margin: 0;
+        font-size: 1.28rem;
+        font-weight: 900;
+        letter-spacing: 0.03em;
+        line-height: 1.4;
+      }
+      .game p {
+        margin: 6px 0 0;
+        color: var(--ink-soft);
+        font-size: 0.92rem;
+        line-height: 1.75;
+      }
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 10px;
+      }
+      .meta span {
+        padding: 3px 10px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--ink-soft);
+        white-space: nowrap;
+      }
+      .arrow {
+        flex: 0 0 auto;
+        margin-left: auto;
+        font-size: 1.3rem;
+        color: var(--gold);
+        font-weight: 900;
+      }
+      footer {
+        margin-top: 34px;
+        text-align: center;
+        color: var(--ink-soft);
+        font-size: 0.88rem;
+        line-height: 1.9;
+      }
+      @media (max-width: 420px) {
+        .game { gap: 14px; padding: 18px 16px; }
+        .icon { width: 52px; height: 52px; border-radius: 15px; }
+        .icon svg { width: 32px; height: 32px; }
+        .game h2 { font-size: 1.14rem; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .game { transition: none; }
+        .game:hover, .game:focus-visible { transform: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="snow" aria-hidden="true"></canvas>
+    <main>
+      <div class="garland" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <h1>クリスマスビュッフェ<br />＆ドリンク</h1>
+      <p class="lede">
+        遊びたいゲームを選んで開いてください。<br />
+        コードのやり取りはチャットで進めます。
+      </p>
+
+      <nav class="games" aria-label="ゲーム一覧">
+        <a class="game" href="menu.html">
+          <span class="icon buffet" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M24 10v3" />
+              <circle cx="24" cy="8" r="2.4" />
+              <path d="M8 32a16 16 0 0 1 32 0" />
+              <path d="M4 38h40" />
+              <path d="M10 43h28" />
+            </svg>
+          </span>
+          <span>
+            <h2>クリスマスビュッフェ</h2>
+            <p>名前を入れて、メインディッシュやデザートなどのコーナーから好きなメニューを取っていく疑似ビュッフェ。最後にみんなのお皿一覧が見られる。</p>
+            <span class="meta">
+              <span>何人でも</span>
+              <span>約5〜10分</span>
+            </span>
+          </span>
+          <span class="arrow" aria-hidden="true">›</span>
+        </a>
+        <a class="game" href="drink.html">
+          <span class="icon drink" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M30 5l-4.5 11" />
+              <path d="M13 16h22l-2.2 24a3 3 0 0 1-3 2.7h-11.6a3 3 0 0 1-3-2.7z" />
+              <path d="M14.6 25h18.8" />
+              <circle cx="20" cy="33" r="1.6" fill="currentColor" stroke="none" />
+              <circle cx="27" cy="37" r="1.6" fill="currentColor" stroke="none" />
+              <circle cx="28" cy="30" r="1.3" fill="currentColor" stroke="none" />
+            </svg>
+          </span>
+          <span>
+            <h2>ドリンクバー調合ゲーム</h2>
+            <p>ドリンクを最大8回注いで混ぜると、オリジナルドリンクの名前・点数・味のバランスが判定される。秘密レシピやお題モードも。</p>
+            <span class="meta">
+              <span>何人でも</span>
+              <span>約3〜5分</span>
+            </span>
+          </span>
+          <span class="arrow" aria-hidden="true">›</span>
+        </a>
+        <a class="game spaced" href="tarot.html">
+          <span class="icon tarot" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="14" y="5" width="20" height="38" rx="3" />
+              <path d="M24 15l2.2 4.8 5.3.6-3.9 3.6 1 5.2-4.6-2.6-4.6 2.6 1-5.2-3.9-3.6 5.3-.6z" />
+              <path d="M19 36h10" />
+            </svg>
+          </span>
+          <span>
+            <h2>タロット占い</h2>
+            <p>全体運・仕事運・恋愛運から選んで、1枚引きか3枚引きで占う。全78枚対応。</p>
+            <span class="meta">
+              <span>1人から</span>
+              <span>約3〜5分</span>
+            </span>
+          </span>
+          <span class="arrow" aria-hidden="true">›</span>
+        </a>
+      </nav>
+
+      <footer>Merry Christmas！</footer>
+    </main>
+
+    <script>
+      (function () {
+        var canvas = document.getElementById("snow");
+        var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+        if (reduce.matches) return;
+        var ctx = canvas.getContext("2d");
+        var flakes = [];
+        var W = 0, H = 0;
+
+        function resize() {
+          W = canvas.width = window.innerWidth;
+          H = canvas.height = window.innerHeight;
+        }
+        function make() {
+          flakes = [];
+          var n = Math.min(90, Math.floor(W / 12));
+          for (var i = 0; i < n; i++) {
+            flakes.push({
+              x: Math.random() * W,
+              y: Math.random() * H,
+              r: 1 + Math.random() * 2.4,
+              vy: 0.35 + Math.random() * 0.8,
+              vx: -0.25 + Math.random() * 0.5,
+              ph: Math.random() * Math.PI * 2
+            });
+          }
+        }
+        function tick(t) {
+          ctx.clearRect(0, 0, W, H);
+          var color = getComputedStyle(document.documentElement)
+            .getPropertyValue("--snow").trim();
+          ctx.fillStyle = color;
+          for (var i = 0; i < flakes.length; i++) {
+            var f = flakes[i];
+            f.y += f.vy;
+            f.x += f.vx + Math.sin(t / 1400 + f.ph) * 0.25;
+            if (f.y > H + 6) { f.y = -6; f.x = Math.random() * W; }
+            if (f.x > W + 6) f.x = -6;
+            if (f.x < -6) f.x = W + 6;
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          requestAnimationFrame(tick);
+        }
+        resize();
+        make();
+        window.addEventListener("resize", function () { resize(); make(); });
+        requestAnimationFrame(tick);
+      })();
+    </script>
+  </body>
+</html>

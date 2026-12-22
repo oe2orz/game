@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <link rel="icon" href="data:," />
+  <title>クリスマス・ワードウルフ試作</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&family=Kaisei+Decol:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      color-scheme:light dark;
+      --bg:#dcecf5;
+      --bg2:#b9d6e8;
+      --panel:rgba(255,255,255,.86);
+      --panel-solid:#f7fbfd;
+      --ink:#17324a;
+      --muted:#557087;
+      --line:rgba(23,50,74,.16);
+      --pine:#17634f;
+      --pine2:#0d4a3b;
+      --red:#c83b45;
+      --gold:#d99a2b;
+      --gold-soft:#fff0cf;
+      --blue:#2b6ea6;
+      --shadow:0 24px 60px rgba(20,55,84,.18);
+      --field:#ffffff;
+      --disabled:#9fb3c2;
+    }
+    @media (prefers-color-scheme:dark){
+      :root{
+        --bg:#071625;
+        --bg2:#0d2b3d;
+        --panel:rgba(13,38,55,.88);
+        --panel-solid:#0d2637;
+        --ink:#eef7fb;
+        --muted:#a9c2d2;
+        --line:rgba(238,247,251,.16);
+        --pine:#2d9b78;
+        --pine2:#123f34;
+        --red:#ef6872;
+        --gold:#f0bc58;
+        --gold-soft:#3b2d16;
+        --blue:#72b7e8;
+        --shadow:0 24px 60px rgba(0,0,0,.38);
+        --field:#102f45;
+        --disabled:#5f7789;
+      }
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      min-height:100vh;
+      color:var(--ink);
+      font-family:"M PLUS Rounded 1c",system-ui,-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(255,255,255,.95) 0 2px, transparent 3px),
+        radial-gradient(circle at 82% 14%, rgba(255,255,255,.8) 0 2px, transparent 3px),
+        radial-gradient(circle at 68% 72%, rgba(255,255,255,.65) 0 2px, transparent 3px),
+        radial-gradient(circle at 24% 84%, rgba(255,255,255,.7) 0 2px, transparent 3px),
+        linear-gradient(160deg,var(--bg),var(--bg2));
+      padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    }
+    button,input{font:inherit}
+    button{min-height:44px;cursor:pointer}
+    button:disabled{cursor:not-allowed;opacity:.55}
+    .wrap{width:min(1120px,100%);margin:0 auto;padding:28px 18px 56px}
+    .hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(340px,.95fr);gap:28px;align-items:start}
+    .intro{padding:22px 4px 0}
+    .badge{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-weight:700;font-size:.9rem}
+    .badge svg{width:18px;height:18px;color:var(--gold)}
+    h1{font-family:"Kaisei Decol",serif;font-size:clamp(2.6rem,7vw,5.4rem);line-height:1.08;margin:22px 0 16px;letter-spacing:.02em}
+    h1 .accent{color:var(--red)}
+    .lead{font-size:clamp(1.02rem,2vw,1.22rem);line-height:1.85;color:var(--muted);max-width:38em;margin:0}
+    .tree{margin:26px 0 8px;display:flex;align-items:flex-end;gap:22px}
+    .tree svg{width:min(210px,46vw);height:auto;filter:drop-shadow(0 16px 20px rgba(0,0,0,.16))}
+    .tree-note{max-width:19em;line-height:1.75;color:var(--muted);font-size:.98rem;padding-bottom:14px}
+    .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:26px}
+    .step{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;backdrop-filter:blur(10px)}
+    .step b{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+    .num{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--pine);color:white;font-size:.9rem;flex:0 0 auto}
+    .step p{margin:0;color:var(--muted);line-height:1.65;font-size:.93rem}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);padding:22px;backdrop-filter:blur(14px)}
+    .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:color-mix(in srgb,var(--ink) 7%,transparent);padding:6px;border-radius:999px;margin-bottom:22px}
+    .tabs button{border:0;border-radius:999px;background:transparent;color:var(--muted);font-weight:800}
+    .tabs button[aria-selected="true"]{background:var(--panel-solid);color:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.12)}
+    h2{margin:0 0 8px;font-size:1.45rem}
+    .sub{margin:0 0 20px;color:var(--muted);line-height:1.7}
+    label{display:block;font-weight:800;margin:18px 0 8px}
+    .hint{font-weight:500;color:var(--muted);font-size:.88rem}
+    input{width:100%;min-height:52px;border:1.5px solid var(--line);border-radius:16px;background:var(--field);color:var(--ink);padding:12px 15px;outline:none}
+    input:focus{border-color:var(--blue);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 20%,transparent)}
+    .code-input{font-size:1.7rem;font-weight:800;letter-spacing:.28em;text-align:center}
+    .segmented,.number-grid,.vote-grid{display:flex;flex-wrap:wrap;gap:9px}
+    .segmented button,.number-grid button,.vote-grid button{
+      min-width:52px;padding:10px 14px;border-radius:16px;border:1.5px solid var(--line);
+      background:var(--field);color:var(--ink);font-weight:800;
+    }
+    .segmented button[aria-pressed="true"],.number-grid button[aria-pressed="true"],.vote-grid button[aria-pressed="true"]{
+      background:var(--pine);border-color:var(--pine);color:#fff;
+    }
+    .primary,.secondary,.danger{
+      width:100%;border-radius:18px;padding:14px 18px;font-weight:800;border:1.5px solid transparent;
+    }
+    .primary{background:var(--red);color:#fff;margin-top:24px;box-shadow:0 12px 24px color-mix(in srgb,var(--red) 28%,transparent)}
+    .secondary{background:transparent;color:var(--ink);border-color:var(--line);margin-top:12px}
+    .danger{background:var(--pine);color:#fff;margin-top:14px}
+    .host-code{
+      margin:18px 0;padding:22px;border-radius:22px;text-align:center;
+      background:linear-gradient(145deg,var(--pine2),var(--pine));color:#fff;
+    }
+    .host-code small{display:block;opacity:.82;font-weight:700;letter-spacing:.12em}
+    .host-code strong{display:block;font-size:3.2rem;line-height:1.15;letter-spacing:.18em;margin:4px 0}
+    .host-code span{opacity:.9}
+    .notice{margin-top:16px;padding:14px 16px;border-radius:16px;background:var(--gold-soft);line-height:1.65;font-size:.94rem}
+    [hidden]{display:none!important}
+    .game{margin-top:28px}
+    .game-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
+    .player-chip{display:inline-flex;gap:8px;align-items:center;background:color-mix(in srgb,var(--pine) 14%,transparent);color:var(--pine);font-weight:800;border-radius:999px;padding:8px 12px}
+    @media (prefers-color-scheme:dark){.player-chip{color:#8fe0c3}}
+    .phases{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:22px 0}
+    .phase{padding:10px 6px;text-align:center;border-radius:14px;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--muted);font-size:.86rem;font-weight:800}
+    .phase.active{background:var(--gold-soft);color:var(--ink);outline:1.5px solid var(--gold)}
+    .secret{
+      position:relative;overflow:hidden;border-radius:26px;padding:28px 20px;text-align:center;color:#fff;
+      background:
+        radial-gradient(circle at 15% 20%,rgba(255,255,255,.35) 0 3px,transparent 4px),
+        radial-gradient(circle at 85% 30%,rgba(255,255,255,.3) 0 2px,transparent 3px),
+        linear-gradient(145deg,#123f34,#17634f 58%,#0d4a3b);
+    }
+    .secret small{letter-spacing:.16em;font-weight:800;opacity:.85}
+    .word{font-family:"Kaisei Decol",serif;font-size:clamp(2rem,8vw,3.6rem);font-weight:700;line-height:1.25;margin:12px 0;min-height:1.25em}
+    .word.masked{filter:blur(14px);user-select:none}
+    .secret p{margin:0 auto;max-width:30em;line-height:1.7;opacity:.92}
+    .secret button{margin-top:18px;border:0;border-radius:999px;padding:12px 22px;background:#fff;color:#123f34;font-weight:800}
+    .game-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+    .mini{border:1px solid var(--line);border-radius:22px;padding:18px;background:color-mix(in srgb,var(--panel-solid) 72%,transparent)}
+    .mini h3{margin:0 0 8px;font-size:1.08rem}
+    .mini p{color:var(--muted);line-height:1.65;margin:0}
+    .timer{font-size:3rem;font-weight:800;line-height:1;margin:14px 0 10px;font-variant-numeric:tabular-nums}
+    .bar{height:10px;border-radius:999px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}
+    .bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:inherit;transition:width .25s linear}
+    .timer-options{margin-top:14px}
+    .timer-options button{min-width:58px}
+    .timer-actions{display:grid;grid-template-columns:1fr auto;gap:9px;margin-top:14px}
+    .timer-actions button,.prompt button{border-radius:14px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);font-weight:800;padding:10px 16px}
+    .timer-actions .start{background:var(--pine);border-color:var(--pine);color:#fff}
+    .prompt{margin-top:14px;padding:16px;border-radius:16px;background:var(--gold-soft);line-height:1.65}
+    .prompt strong{display:block;font-size:1.08rem;margin-bottom:12px}
+    .vote{margin-top:16px}
+    .result{margin-top:18px;border-radius:24px;padding:22px;background:linear-gradient(145deg,var(--gold-soft),color-mix(in srgb,var(--red) 12%,var(--panel-solid)));border:1px solid var(--gold)}
+    .result h3{margin:0 0 10px;font-size:1.5rem}
+    .result p{line-height:1.75;margin:6px 0}
+    .result .big{font-size:1.2rem;font-weight:800}
+    .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+    .actions button{margin-top:0}
+    .toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:999px;font-weight:800;box-shadow:var(--shadow);transition:.25s;z-index:10;max-width:calc(100vw - 32px);text-align:center}
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+    footer{margin-top:28px;color:var(--muted);line-height:1.7;font-size:.92rem;text-align:center}
+    @media (max-width:860px){
+      .wrap{padding:18px 14px 48px}
+      .hero{display:flex;flex-direction:column;gap:18px}
+      .intro{display:contents}
+      .badge{align-self:flex-start;order:1}
+      h1{order:2;margin:4px 0 2px}
+      .lead{order:3}
+      .tree{order:4;margin:4px 0 0;align-items:center;gap:16px}
+      .tree svg{width:118px;flex:0 0 118px}
+      .tree-note{padding:0;min-width:0}
+      .hero>.card{order:5;width:100%}
+      .steps{order:6;grid-template-columns:1fr;width:100%;margin-top:4px}
+      .step{display:block}
+      .step b{margin-bottom:7px}
+      .game-grid{grid-template-columns:1fr}
+      .card{padding:18px;border-radius:24px}
+      .phases{grid-template-columns:repeat(2,1fr)}
+      .actions{grid-template-columns:1fr}
+    }
+    @media (prefers-reduced-motion:reduce){
+      html{scroll-behavior:auto}
+      *,*::before,*::after{transition:none!important}
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <div class="intro">
+        <span class="badge">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 6.2L21 9l-5 4.4 1.5 6.6L12 16.7 6.5 20 8 13.4 3 9l6.6-.8L12 2z"/></svg>
+          3〜7人・画面共有なし・チャットだけでOK
+        </span>
+        <h1>クリスマス<br><span class="accent">ワードウルフ</span></h1>
+        <p class="lead">全員が同じリンクを開き、ルームコードと自分の番号を入れるだけ。ひとりだけ、少し違うお題を持っています。チャットで質問し合って、誰がウルフか当てましょう。</p>
+
+        <div class="tree" aria-hidden="true">
+          <svg viewBox="0 0 220 250" role="img">
+            <path d="M110 18 145 78H75Z" fill="#17634f"/>
+            <path d="M110 52 162 132H58Z" fill="#1d7a5f"/>
+            <path d="M110 94 182 190H38Z" fill="#145843"/>
+            <rect x="98" y="190" width="24" height="34" rx="4" fill="#7a4a2b"/>
+            <path d="M110 2l4.5 10.5L126 14l-8.5 7.5L120 33l-10-6-10 6 2.5-11.5L94 14l11.5-1.5L110 2z" fill="#f0bc58"/>
+            <circle cx="96" cy="78" r="8" fill="#c83b45"/><circle cx="128" cy="96" r="7" fill="#f0bc58"/>
+            <circle cx="82" cy="132" r="8" fill="#72b7e8"/><circle cx="142" cy="142" r="8" fill="#c83b45"/>
+            <circle cx="108" cy="164" r="8" fill="#f0bc58"/><circle cx="66" cy="172" r="7" fill="#fff"/>
+            <circle cx="158" cy="176" r="7" fill="#fff"/>
+            <path d="M58 122c34 18 70 18 104 0M44 170c42 22 90 22 132 0" fill="none" stroke="#f0bc58" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 10"/>
+          </svg>
+          <p class="tree-note">司会が画面を見せる必要はありません。お題は各自の画面にだけ表示され、話し合いと投票の宣言は普段のチャットで進められます。</p>
+        </div>
+
+        <div class="steps">
+          <div class="step"><b><span class="num">1</span>コードを共有</b><p>司会が4桁のルームコードと、各人の番号をチャットに貼ります。</p></div>
+          <div class="step"><b><span class="num">2</span>お題を確認</b><p>各自がコード・人数・番号を入力。自分のお題だけが見えます。</p></div>
+          <div class="step"><b><span class="num">3</span>話して投票</b><p>6分間チャットで質問し合い、全員が投票したら結果を開きます。時間は変更できます。</p></div>
+        </div>
+      </div>
+
+      <section class="card" aria-label="ゲーム参加">
+        <div class="tabs" role="tablist" aria-label="参加方法">
+          <button id="tabJoin" role="tab" aria-selected="true" type="button">参加する</button>
+          <button id="tabHost" role="tab" aria-selected="false" type="button">司会する</button>
+        </div>
+
+        <div id="joinPanel">
+          <h2>自分のお題を見る</h2>
+          <p class="sub">チャットで共有されたコードを入れてください。試しに遊ぶ場合は、このまま開始できます。</p>
+
+          <label for="roomCode">ルームコード <span class="hint">（4桁）</span></label>
+          <input id="roomCode" class="code-input" inputmode="numeric" autocomplete="off" maxlength="4" value="1225" aria-describedby="codeHint">
+          <div id="codeHint" class="hint" style="margin-top:7px">全員が同じコードを入力します。</div>
+
+          <label>参加人数</label>
+          <div id="countButtons" class="segmented" aria-label="参加人数"></div>
+
+          <label>自分の番号</label>
+          <div id="numberButtons" class="number-grid" aria-label="自分の番号"></div>
+
+          <label for="playerName">名前 <span class="hint">（任意・結果コピー用）</span></label>
+          <input id="playerName" autocomplete="off" maxlength="20" placeholder="例：渚トラウト">
+
+          <button id="startGame" class="primary" type="button">お題を確認する</button>
+          <div class="notice">お題をそのままチャットに書くのは禁止です。「何色のイメージ？」「家の中にある？」など、感想や質問で探りましょう。</div>
+        </div>
+
+        <div id="hostPanel" hidden>
+          <h2>ルームを作る</h2>
+          <p class="sub">人数を選んでコードを作り、招待文をチャットに貼ってください。リンクも一緒に貼れば準備完了です。</p>
+
+          <label>参加人数</label>
+          <div id="hostCountButtons" class="segmented" aria-label="司会用参加人数"></div>
+
+          <div class="host-code" aria-live="polite">
+            <small>ルームコード</small>
+            <strong id="hostCode">----</strong>
+            <span id="hostCodeNote">ボタンを押すとコードが決まります</span>
+          </div>
+
+          <button id="makeCode" class="primary" type="button">新しいコードを作る</button>
+          <button id="copyInvite" class="secondary" type="button" disabled>チャット用招待文をコピー</button>
+          <button id="hostJoin" class="danger" type="button" disabled>自分も1番で参加する</button>
+          <div class="notice">番号の割り振りは招待文の中で自由に書き換えられます。司会も参加者として、自分の番号のお題だけを見ます。</div>
+        </div>
+      </section>
+    </section>
+
+    <section id="game" class="card game" hidden aria-label="ゲーム画面">
+      <div class="game-head">
+        <div>
+          <h2 id="roundTitle">ラウンド1</h2>
+          <p class="sub" id="gameMeta" style="margin:0">コード 1225・5人</p>
+        </div>
+        <span class="player-chip" id="playerChip">あなたは1番</span>
+      </div>
+
+      <div class="phases" aria-label="進行状況">
+        <div class="phase active" data-phase="word">1 お題確認</div>
+        <div class="phase" data-phase="talk">2 話し合い</div>
+        <div class="phase" data-phase="vote">3 投票</div>
+        <div class="phase" data-phase="result">4 結果発表</div>
+      </div>
+
+      <div class="secret">
+        <small>あなたのお題</small>
+        <div id="secretWord" class="word masked" aria-live="polite">？？？？</div>
+        <p id="secretNote">周りに見られない場所で確認してください。ウルフかどうかは、結果発表まで分かりません。</p>
+        <button id="toggleWord" type="button">お題を表示する</button>
+      </div>
+
+      <div class="game-grid">
+        <div class="mini">
+          <h3>話し合いタイマー</h3>
+          <p>初期設定は6分です。変更する場合は全員同じ時間に合わせ、全員のお題確認が終わったら誰か1人が開始してチャットで合図してください。</p>
+          <div id="timerDurationButtons" class="segmented timer-options" aria-label="話し合い時間"></div>
+          <div id="timer" class="timer">6:00</div>
+          <div class="bar" aria-hidden="true"><i id="timerBar"></i></div>
+          <div class="timer-actions">
+            <button id="timerToggle" class="start" type="button">タイマー開始</button>
+            <button id="timerReset" type="button">リセット</button>
+          </div>
+        </div>
+
+        <div class="mini">
+          <h3>質問カード</h3>
+          <p>話が止まったら使ってください。お題そのものを言わずに答えるのがコツです。</p>
+          <div class="prompt">
+            <strong id="promptText">それは、家の中で見かけるものですか？</strong>
+            <button id="nextPrompt" type="button">別の質問にする</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mini vote" id="voteBox">
+        <h3>誰がウルフだと思いますか？</h3>
+        <p>まずチャットで全員が番号を宣言してください。全員の投票がそろったら、結果を開きます。</p>
+        <label>自分の投票</label>
+        <div id="voteButtons" class="vote-grid" aria-label="投票先"></div>
+        <button id="reveal" class="primary" type="button" disabled>全員投票したので結果を見る</button>
+      </div>
+
+      <div id="result" class="result" hidden aria-live="polite"></div>
+
+      <div class="actions">
+        <button id="copyResult" class="secondary" type="button" hidden>結果をチャット用にコピー</button>
+        <button id="nextRound" class="danger" type="button" hidden>次のラウンドへ</button>
+        <button id="backTop" class="secondary" type="button">参加画面に戻る</button>
+      </div>
+      <p class="hint" id="nextRoundHint" hidden style="margin-top:12px;line-height:1.65">次のラウンドは全員の画面で同じ新しいコードになります。司会が「次へ」と合図してから、全員で押してください。</p>
+    </section>
+
+    <footer>試作版です。まずは3〜7人で1ラウンド遊んで、話し合い時間やお題の近さが合うか試してみてください。</footer>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function(){
+      "use strict";
+      var pairs = [
+        ["クリスマスケーキ","ショートケーキ"],
+        ["サンタクロース","トナカイ"],
+        ["雪だるま","かまくら"],
+        ["クリスマスツリー","門松"],
+        ["プレゼント","お年玉"],
+        ["イルミネーション","花火"],
+        ["ホットココア","ホットミルク"],
+        ["ジンジャークッキー","ビスケット"],
+        ["リース","しめ縄"],
+        ["ソリ","スキー板"],
+        ["暖炉","こたつ"],
+        ["キャンドル","ランタン"],
+        ["オーナメント","鈴"],
+        ["雪合戦","スケート"],
+        ["ローストチキン","唐揚げ"],
+        ["シャンメリー","スパークリングワイン"],
+        ["ブーツ型のお菓子詰め合わせ","福袋"],
+        ["星型クッキー","ハート型クッキー"],
+        ["毛糸の靴下","手袋"],
+        ["冬の星座","オーロラ"],
+        ["クリスマスマーケット","夏祭りの屋台"],
+        ["雪の結晶","ダイヤモンド"],
+        ["トナカイの鼻","信号機"],
+        ["サンタの袋","ランドセル"]
+      ];
+      var prompts = [
+        "それは、家の中で見かけるものですか？",
+        "何色のイメージがありますか？",
+        "子どもの頃の思い出と関係ありますか？",
+        "触ったら、どんな感じがしそうですか？",
+        "誰と一緒に楽しむものですか？",
+        "値段は高そうですか？ それとも手頃ですか？",
+        "写真に撮りたくなるものですか？",
+        "匂いのイメージはありますか？",
+        "寒い日と関係がありますか？",
+        "いつ頃から準備するものですか？",
+        "大きさは、両手で持てるくらいですか？",
+        "もらったら嬉しいですか？ それとも自分で用意しますか？"
+      ];
+
+      var state = {
+        count:5,
+        number:1,
+        hostCode:"",
+        code:"1225",
+        name:"",
+        round:1,
+        pair:null,
+        majorityWord:"",
+        wolfWord:"",
+        wolf:0,
+        myWord:"",
+        isWolf:false,
+        wordShown:false,
+        vote:0,
+        revealed:false,
+        promptIndex:0,
+        duration:360,
+        seconds:360,
+        timerId:null,
+        timerRunning:false
+      };
+
+      function $(id){ return document.getElementById(id); }
+      function hashSeed(text){
+        var h = 2166136261;
+        for(var i=0;i<text.length;i++){
+          h ^= text.charCodeAt(i);
+          h = Math.imul(h,16777619);
+        }
+        return h >>> 0;
+      }
+      function rng(seed){
+        var a = seed >>> 0;
+        return function(){
+          a += 0x6D2B79F5;
+          var t = a;
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      function toast(message){
+        var el = $("toast");
+        el.textContent = message;
+        el.classList.add("show");
+        window.clearTimeout(toast._id);
+        toast._id = window.setTimeout(function(){ el.classList.remove("show"); },2400);
+      }
+      function copyText(text,successMessage){
+        function fallback(){
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly","");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try{ document.execCommand("copy"); toast(successMessage); }
+          catch(e){ toast("コピーできませんでした。長押しで選択してください"); }
+          document.body.removeChild(ta);
+        }
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(text).then(function(){ toast(successMessage); },fallback);
+        }else fallback();
+      }
+      function setPhase(name){
+        var phases = document.querySelectorAll(".phase");
+        for(var i=0;i<phases.length;i++){
+          phases[i].classList.toggle("active",phases[i].getAttribute("data-phase") === name);
+        }
+      }
+      function renderCountButtons(containerId){
+        var box = $(containerId);
+        box.innerHTML = "";
+        for(var n=3;n<=7;n++){
+          (function(value){
+            var b = document.createElement("button");
+            b.type = "button";
+            b.textContent = value + "人";
+            b.setAttribute("aria-pressed",String(state.count === value));
+            b.addEventListener("click",function(){
+              state.count = value;
+              if(state.number > value) state.number = value;
+              renderAllSelectors();
+              updateHostNote();
+            });
+            box.appendChild(b);
+          })(n);
+        }
+      }
+      function renderNumberButtons(){
+        var box = $("numberButtons");
+        box.innerHTML = "";
+        for(var n=1;n<=state.count;n++){
+          (function(value){
+            var b = document.createElement("button");
+            b.type = "button";
+            b.textContent = value + "番";
+            b.setAttribute("aria-pressed",String(state.number === value));
+            b.addEventListener("click",function(){
+              state.number = value;
+              renderNumberButtons();
+            });
+            box.appendChild(b);
+          })(n);
+        }
+      }
+      function renderVoteButtons(){
+        var box = $("voteButtons");
+        box.innerHTML = "";
+        for(var n=1;n<=state.count;n++){
+          if(n === state.number) continue;
+          (function(value){
+            var b = document.createElement("button");
+            b.type = "button";
+            b.textContent = value + "番";
+            b.setAttribute("aria-pressed",String(state.vote === value));
+            b.addEventListener("click",function(){
+              state.vote = value;
+              renderVoteButtons();
+              $("reveal").disabled = false;
+              setPhase("vote");
+            });
+            box.appendChild(b);
+          })(n);
+        }
+      }
+      function renderTimerDurationButtons(){
+        var box = $("timerDurationButtons");
+        var options = [3,5,6,8,10];
+        box.innerHTML = "";
+        options.forEach(function(minutes){
+          var b = document.createElement("button");
+          b.type = "button";
+          b.textContent = minutes + "分";
+          b.setAttribute("aria-pressed",String(state.duration === minutes * 60));
+          b.addEventListener("click",function(){
+            state.duration = minutes * 60;
+            resetTimer();
+            renderTimerDurationButtons();
+          });
+          box.appendChild(b);
+        });
+      }
+      function renderAllSelectors(){
+        renderCountButtons("countButtons");
+        renderCountButtons("hostCountButtons");
+        renderNumberButtons();
+        renderTimerDurationButtons();
+      }
+      function updateHostNote(){
+        if(state.hostCode){
+          $("hostCodeNote").textContent = state.count + "人用・このコードをチャットで共有してください";
+        }
+      }
+      function switchTab(host){
+        $("tabJoin").setAttribute("aria-selected",String(!host));
+        $("tabHost").setAttribute("aria-selected",String(host));
+        $("joinPanel").hidden = host;
+        $("hostPanel").hidden = !host;
+      }
+      function setupRound(code){
+        var random = rng(hashSeed(code + "|" + state.count + "|christmas-word-wolf"));
+        var pair = pairs[Math.floor(random() * pairs.length)];
+        var swap = random() < 0.5;
+        state.code = code;
+        state.pair = pair;
+        state.majorityWord = swap ? pair[1] : pair[0];
+        state.wolfWord = swap ? pair[0] : pair[1];
+        state.wolf = 1 + Math.floor(random() * state.count);
+        state.isWolf = state.number === state.wolf;
+        state.myWord = state.isWolf ? state.wolfWord : state.majorityWord;
+        state.wordShown = false;
+        state.vote = 0;
+        state.revealed = false;
+        state.promptIndex = Math.floor(random() * prompts.length);
+        resetTimer();
+        renderGame();
+      }
+      function renderGame(){
+        $("game").hidden = false;
+        $("roundTitle").textContent = "ラウンド" + state.round;
+        $("gameMeta").textContent = "コード " + state.code + "・" + state.count + "人";
+        $("playerChip").textContent = (state.name ? state.name + "さん・" : "あなたは") + state.number + "番";
+        $("secretWord").textContent = state.wordShown ? state.myWord : "？？？？";
+        $("secretWord").classList.toggle("masked",!state.wordShown);
+        $("toggleWord").textContent = state.wordShown ? "お題を隠す" : "お題を表示する";
+        $("secretNote").textContent = state.wordShown
+          ? "この言葉をそのまま書かずに、感想や質問で話しましょう。"
+          : "周りに見られない場所で確認してください。ウルフかどうかは、結果発表まで分かりません。";
+        $("promptText").textContent = prompts[state.promptIndex];
+        $("result").hidden = true;
+        $("result").innerHTML = "";
+        $("copyResult").hidden = true;
+        $("nextRound").hidden = true;
+        $("nextRoundHint").hidden = true;
+        $("reveal").disabled = true;
+        renderVoteButtons();
+        setPhase("word");
+      }
+      function formatTime(seconds){
+        var m = Math.floor(seconds / 60);
+        var s = seconds % 60;
+        return m + ":" + (s < 10 ? "0" : "") + s;
+      }
+      function renderTimer(){
+        $("timer").textContent = formatTime(state.seconds);
+        $("timerBar").style.width = (state.seconds / state.duration * 100) + "%";
+        $("timerToggle").textContent = state.timerRunning ? "一時停止" : (state.seconds < state.duration && state.seconds > 0 ? "再開する" : "タイマー開始");
+      }
+      function stopTimer(){
+        if(state.timerId) window.clearInterval(state.timerId);
+        state.timerId = null;
+        state.timerRunning = false;
+        renderTimer();
+      }
+      function resetTimer(){
+        stopTimer();
+        state.seconds = state.duration;
+        renderTimer();
+      }
+      function revealResult(){
+        if(!state.vote || state.revealed) return;
+        state.revealed = true;
+        setPhase("result");
+        var correct = state.vote === state.wolf;
+        var title;
+        if(state.isWolf){
+          title = correct ? "ウルフは、あなたでした" : "ウルフは、あなたでした";
+        }else{
+          title = correct ? "正解！ ウルフを見つけました" : "残念、ウルフは別の人でした";
+        }
+        var voteText = state.isWolf
+          ? "あなたの投票は" + state.vote + "番でした。自分に疑いが向かないよう、うまく話せましたか？"
+          : "あなたの投票は" + state.vote + "番、ウルフは" + state.wolf + "番でした。";
+        $("result").innerHTML =
+          "<h3>" + title + "</h3>" +
+          "<p class='big'>ウルフは " + state.wolf + "番</p>" +
+          "<p>みんなのお題：「" + state.majorityWord + "」<br>ウルフのお題：「" + state.wolfWord + "」</p>" +
+          "<p>" + voteText + "</p>";
+        $("result").hidden = false;
+        $("copyResult").hidden = false;
+        $("nextRound").hidden = false;
+        $("nextRoundHint").hidden = false;
+        stopTimer();
+        $("result").scrollIntoView({behavior:"smooth",block:"center"});
+      }
+      function resultText(){
+        var who = state.name ? state.name : state.number + "番";
+        var line = state.isWolf
+          ? "私はウルフでした！"
+          : (state.vote === state.wolf ? "ウルフを当てました！" : "ウルフを当てられませんでした…");
+        return "クリスマス・ワードウルフ ラウンド" + state.round + "結果\n" +
+          who + "：" + line + "\n" +
+          "ウルフは" + state.wolf + "番（みんな「" + state.majorityWord + "」／ウルフ「" + state.wolfWord + "」）";
+      }
+      function inviteText(){
+        var lines = [];
+        for(var i=1;i<=state.count;i++) lines.push(i + "番：");
+        return "クリスマス・ワードウルフを始めます\n" +
+          "リンクを開いて、ルームコードと自分の番号を入力してください。\n\n" +
+          "ルームコード：" + state.hostCode + "\n" +
+          "参加人数：" + state.count + "人\n" +
+          "番号の割り振り\n" + lines.join("\n") + "\n\n" +
+          "お題をそのまま書くのは禁止です。6分間チャットで質問し合って、最後にウルフだと思う番号を宣言してください。話し合い時間を変更する場合は、全員同じ時間に合わせてください。";
+      }
+
+      $("tabJoin").addEventListener("click",function(){ switchTab(false); });
+      $("tabHost").addEventListener("click",function(){ switchTab(true); });
+      $("roomCode").addEventListener("input",function(e){
+        e.target.value = e.target.value.replace(/\D/g,"").slice(0,4);
+      });
+      $("startGame").addEventListener("click",function(){
+        var code = $("roomCode").value.trim();
+        if(!/^\d{4}$/.test(code)){
+          toast("4桁のルームコードを入力してください");
+          $("roomCode").focus();
+          return;
+        }
+        state.name = $("playerName").value.trim();
+        state.round = 1;
+        setupRound(code);
+        $("game").scrollIntoView({behavior:"smooth",block:"start"});
+      });
+      $("makeCode").addEventListener("click",function(){
+        state.hostCode = String(1000 + Math.floor(Math.random() * 9000));
+        $("hostCode").textContent = state.hostCode;
+        $("copyInvite").disabled = false;
+        $("hostJoin").disabled = false;
+        updateHostNote();
+        toast("ルームコードを作りました");
+      });
+      $("copyInvite").addEventListener("click",function(){
+        if(state.hostCode) copyText(inviteText(),"招待文をコピーしました");
+      });
+      $("hostJoin").addEventListener("click",function(){
+        if(!state.hostCode) return;
+        $("roomCode").value = state.hostCode;
+        state.number = 1;
+        renderAllSelectors();
+        switchTab(false);
+        toast("1番として参加できます");
+        $("startGame").focus();
+      });
+      $("toggleWord").addEventListener("click",function(){
+        state.wordShown = !state.wordShown;
+        $("secretWord").textContent = state.wordShown ? state.myWord : "？？？？";
+        $("secretWord").classList.toggle("masked",!state.wordShown);
+        $("toggleWord").textContent = state.wordShown ? "お題を隠す" : "お題を表示する";
+        $("secretNote").textContent = state.wordShown
+          ? "この言葉をそのまま書かずに、感想や質問で話しましょう。"
+          : "お題を隠しました。もう一度確認するときは表示してください。";
+        if(state.wordShown) setPhase("talk");
+      });
+      $("timerToggle").addEventListener("click",function(){
+        if(state.timerRunning){
+          stopTimer();
+          return;
+        }
+        if(state.seconds <= 0) state.seconds = state.duration;
+        state.timerRunning = true;
+        setPhase("talk");
+        renderTimer();
+        state.timerId = window.setInterval(function(){
+          state.seconds -= 1;
+          if(state.seconds <= 0){
+            state.seconds = 0;
+            stopTimer();
+            setPhase("vote");
+            toast("時間です。チャットで投票しましょう");
+            if(navigator.vibrate) navigator.vibrate([120,60,120]);
+            $("voteBox").scrollIntoView({behavior:"smooth",block:"center"});
+          }else{
+            renderTimer();
+          }
+        },1000);
+      });
+      $("timerReset").addEventListener("click",function(){
+        resetTimer();
+        setPhase(state.wordShown ? "talk" : "word");
+      });
+      $("nextPrompt").addEventListener("click",function(){
+        var next = state.promptIndex;
+        while(next === state.promptIndex) next = Math.floor(Math.random() * prompts.length);
+        state.promptIndex = next;
+        $("promptText").textContent = prompts[next];
+      });
+      $("reveal").addEventListener("click",revealResult);
+      $("copyResult").addEventListener("click",function(){
+        copyText(resultText(),"結果をコピーしました");
+      });
+      $("nextRound").addEventListener("click",function(){
+        var current = parseInt(state.code,10);
+        var next = 1000 + ((current * 37 + 1013) % 9000);
+        if(next === current) next = next === 9999 ? 1000 : next + 1;
+        state.round += 1;
+        $("roomCode").value = String(next);
+        setupRound(String(next));
+        toast("ラウンド" + state.round + "のコードは" + next + "です");
+        $("game").scrollIntoView({behavior:"smooth",block:"start"});
+      });
+      $("backTop").addEventListener("click",function(){
+        stopTimer();
+        $("game").hidden = true;
+        window.scrollTo({top:0,behavior:"smooth"});
+      });
+
+      renderAllSelectors();
+      renderTimer();
+    })();
+  </script>
+</body>
+</html>
