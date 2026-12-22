@@ -75,7 +75,8 @@
   }
 
   /* ---------- content panel ---------- */
-  .panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:28px 28px 30px;min-height:560px}
+  .panel{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:28px 28px 30px;min-height:560px}
+  .ver{position:absolute;top:14px;right:18px;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--sub);opacity:.75}
   h1{font-family:"Shippori Mincho B1",serif;font-size:clamp(28px,4.6vw,40px);line-height:1.25;margin:0 0 10px;font-weight:800}
   h1 .pink{color:var(--accent)}
   .lead{color:var(--sub);line-height:1.85;margin:0 0 20px;font-size:15.5px}
@@ -302,6 +303,7 @@
 
       <!-- title -->
       <div id="screen-title">
+        <span class="ver">ver.1.3</span>
         <h1>榊ネス<span class="pink">口説き</span>ゲーム</h1>
         <p class="lead">配信が終わった深夜、ふたりだけの時間。コメント欄では見せない素の「俺」が、君の前でだけ崩れる瞬間を狙って。決められたターン数のうちに好感度を稼いで、ネスに<strong>「ベッドに来ていいよ♡」</strong>と言わせたら勝ち。言葉で落とすか、大胆な行動で落とすかは君次第。</p>
         <ul class="how">
