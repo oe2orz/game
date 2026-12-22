@@ -45,6 +45,13 @@
     min-height:100vh;
   }
   .wrap{max-width:880px;margin:0 auto;padding:20px 16px 64px}
+  .back-link{
+    display:inline-flex;align-items:center;gap:6px;min-height:2.75rem;
+    color:var(--pine2);font-weight:900;text-decoration:none;font-size:.95rem;
+    padding:6px 14px 6px 10px;margin:0 0 10px -10px;border-radius:999px;
+  }
+  .back-link:hover{background:color-mix(in srgb,var(--pine) 10%,transparent);text-decoration:underline}
+  .back-link:focus-visible{outline:3px solid color-mix(in srgb,var(--gold2) 55%,transparent);outline-offset:2px}
   h1,h2,h3{font-family:"Kaisei Decol",serif;margin:0}
   .lead{font-size:1.06rem;line-height:1.75;margin:6px 0 4px}
   .lead strong{color:var(--red)}
@@ -256,6 +263,7 @@
 </head>
 <body>
 <main class="wrap">
+  <a class="back-link" href="index.html">&larr; Back</a>
   <p class="lead">みんなのプレゼントをシャッフルして配ります。<strong>自分のプレゼントが自分に当たることはありません</strong>。ただし包みは1つ余分。誰からのものでもない<strong>ハズレ</strong>が誰かに当たれば、その代わりに誰かのプレゼントが1つ余ります。</p>
   <ol class="flow">
     <li><span class="n">1</span>各自が包んでコードを司会へ</li>

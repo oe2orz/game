@@ -77,6 +77,20 @@ min-height:100vh;
 }
 main{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:20px 16px 64px}
 
+/* ---------- back link ---------- */
+.back-nav{display:flex;justify-content:flex-start;margin-bottom:6px}
+.back-link{
+display:inline-flex;align-items:center;gap:6px;min-height:44px;
+padding:8px 18px;border-radius:999px;border:1.5px solid var(--line);
+background:var(--panel);color:var(--ink);font-weight:900;font-size:.95rem;
+letter-spacing:.04em;text-decoration:none;box-shadow:var(--shadow);
+transition:transform .08s ease, border-color .15s ease, color .15s ease;
+}
+.back-link:hover{border-color:var(--red);color:var(--red)}
+.back-link:active{transform:translateY(1px) scale(.99)}
+.back-link:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+footer .back-link{margin-top:14px}
+
 /* ---------- hero ---------- */
 .hero{text-align:center;padding:10px 0 4px}
 .hero h1{
@@ -293,6 +307,7 @@ footer{text-align:center;color:var(--ink-soft);font-size:.82rem;font-weight:700;
 <body>
 <div class="snow" id="snow" aria-hidden="true"></div>
 <main>
+<nav class="back-nav" aria-label="一覧へ戻る"><a class="back-link" href="index.html">&#8592; Back</a></nav>
 <header class="hero">
 <div class="pot-wrap" id="heroPot" aria-hidden="true"></div>
 <h1>闇<span class="aka">鍋</span>ゲーム</h1>
@@ -450,7 +465,7 @@ footer{text-align:center;color:var(--ink-soft);font-size:.82rem;font-weight:700;
 </div>
 </section>
 
-<footer>ページを閉じると、途中の鍋や引いた具材は消えます。<br>コードはチャットに残しておくと安心です。</footer>
+<footer>ページを閉じると、途中の鍋や引いた具材は消えます。<br>コードはチャットに残しておくと安心です。<br><a class="back-link" href="index.html">&#8592; Back</a></footer>
 </main>
 
 <script>

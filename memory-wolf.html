@@ -163,7 +163,12 @@
   .seg button{ flex:1; min-height:50px; border-radius:12px; border:1px solid var(--line2); background:rgba(13,18,38,.55);
     color:var(--sub); font-family:inherit; font-weight:900; font-size:15px; cursor:pointer; }
   .seg button[aria-pressed="true"]{ background:var(--gold); color:#2a2008; border-color:var(--gold); }
+  .backlink{ display:inline-flex; align-items:center; min-height:44px; color:var(--gold2);
+    font-weight:900; font-size:14px; letter-spacing:.08em; text-decoration:none; padding:6px 2px; }
+  .backlink:hover{ text-decoration:underline; text-underline-offset:4px; }
+  .backlink:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; border-radius:6px; }
   footer{ color:var(--faint); font-size:12.5px; line-height:1.8; text-align:center; margin-top:26px; }
+  footer .backlink{ margin-top:6px; }
   @media (prefers-reduced-motion: reduce){ *{ transition:none !important; scroll-behavior:auto !important; } }
 </style>
 </head>
@@ -171,6 +176,7 @@
 <div class="stars" aria-hidden="true"></div>
 <div class="wrap">
   <div class="moon" aria-hidden="true"></div>
+  <a class="backlink" href="index.html">← Back</a>
   <h1>思い出<span class="wolf">人狼</span></h1>
   <p class="lead">全員が同じお題で思い出を書いて、そのうち1つだけが発表される。その思い出の持ち主――人狼は誰か。嘘をついていいのは、人狼だけ。</p>
 
@@ -361,7 +367,9 @@
     </div>
   </section>
 
-  <footer>思い出人狼 ― 嘘をついていいのは、思い出の持ち主だけ。</footer>
+  <footer>思い出人狼 ― 嘘をついていいのは、思い出の持ち主だけ。<br>
+    <a class="backlink" href="index.html">← Back</a>
+  </footer>
 </div>
 
 <script>

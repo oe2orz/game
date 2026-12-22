@@ -43,6 +43,13 @@
     min-height:100vh;
   }
   .wrap{max-width:920px;margin:0 auto;padding:20px 16px 64px}
+  .back-link{
+    display:inline-flex;align-items:center;gap:6px;margin:0 0 14px;padding:8px 18px;
+    border-radius:999px;background:var(--card);border:2px solid var(--line);
+    color:var(--purple);text-decoration:none;
+    font-family:"Zen Maru Gothic","Noto Sans JP",sans-serif;font-weight:900;font-size:.95rem;
+  }
+  .back-link:hover{border-color:var(--purple);background:var(--purple-soft)}
   h1,h2,h3,.maru{font-family:"Zen Maru Gothic","Noto Sans JP",sans-serif}
   .lead{font-size:1.02rem;line-height:1.75;margin:6px 2px 18px}
   .lead strong{color:var(--coral)}
@@ -190,6 +197,7 @@
 </head>
 <body>
 <main class="wrap">
+  <a class="back-link" href="index.html">← Back</a>
   <p class="lead">みんなの「好きなこと」「苦手なこと」を、共通ピースから<strong>本人以外で相談しながら</strong>当てはめる協力パズルです。正解のピースを空欄に入れると ◯ が出て、全員の自己紹介カードを完成させます。</p>
 
   <ol class="steps" id="steps">
@@ -322,6 +330,7 @@
   </div>
 
   <p class="foot">参加コードは中身をそのまま読めない形にしていますが、暗号ではありません。解読しようとせず、パズルとして楽しんでくださいね。</p>
+  <p style="margin:18px 2px 0"><a class="back-link" href="index.html" style="margin:0">← Back</a></p>
 </main>
 <script>
 (function(){

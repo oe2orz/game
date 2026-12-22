@@ -76,6 +76,17 @@
         line-height: 1.65;
       }
       .wrap { max-width: 1120px; margin: 0 auto; padding: 20px 16px 56px; }
+      .back-link {
+        display: inline-flex; align-items: center; gap: 6px;
+        min-height: 44px; padding: 8px 14px 8px 10px; margin-bottom: 10px;
+        font-size: 15px; font-weight: 700; letter-spacing: 0.04em;
+        color: var(--ink); background: var(--panel);
+        border: 1px solid var(--line); border-radius: 999px;
+        text-decoration: none; box-shadow: var(--shadow);
+      }
+      .back-link:hover, .back-link:focus-visible { color: var(--accent); border-color: var(--accent); }
+      .back-link .arrow { color: var(--accent); font-size: 17px; line-height: 1; }
+      .back-link.bottom { margin: 28px 0 0; }
       .lead { margin: 4px 2px 18px; color: var(--sub); font-size: 14.5px; }
       .lead strong { color: var(--ink); font-family: "Zen Old Mincho", serif; font-size: 17px; letter-spacing: 0.04em; }
       .layout { display: grid; grid-template-columns: 348px 1fr; gap: 20px; align-items: start; }
@@ -189,6 +200,7 @@
   </head>
   <body>
     <div class="wrap">
+      <a class="back-link" href="index.html"><span class="arrow" aria-hidden="true">←</span>Back</a>
       <p class="lead"><strong>出生ホロスコープ</strong>　生年月日・生まれた時間・出生地から、天体の位置とプラシーダス方式のハウスを計算します。</p>
       <div class="layout">
         <form class="card form-card" id="form" novalidate>
@@ -244,6 +256,7 @@
         </form>
         <div class="card result-card" id="result" aria-live="polite"></div>
       </div>
+      <a class="back-link bottom" href="index.html"><span class="arrow" aria-hidden="true">←</span>Back</a>
     </div>
     <script>
       "use strict";

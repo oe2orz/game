@@ -214,6 +214,13 @@ border:1px solid var(--pink);color:var(--pink);display:flex;align-items:center;j
 font-family:"Shippori Mincho B1",serif;font-weight:800;
 }
 footer{margin-top:34px;text-align:center;color:var(--sub);font-size:13px;line-height:1.9}
+.back-link{
+display:inline-flex;align-items:center;min-height:44px;padding:6px 2px;
+color:var(--sub);font-family:"Shippori Mincho B1",serif;font-weight:700;
+font-size:15px;letter-spacing:.14em;text-decoration:none;
+}
+.back-link:hover,.back-link:focus-visible{color:var(--pink);text-decoration:underline;text-underline-offset:4px}
+footer .back-link{margin-top:6px}
 @media (prefers-reduced-motion: no-preference){
 .fade{animation:fade.45s ease both}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -224,6 +231,7 @@ footer{margin-top:34px;text-align:center;color:var(--sub);font-size:13px;line-he
 <body>
 <div class="ripples" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <main>
+<a class="back-link" href="index.html">&larr; Back</a>
 <p class="vertical" aria-hidden="true">三ターンだけ、君が好き</p>
 <h1>好きなのは、<span class="accent">3ターンだけ</span>。</h1>
 <p class="lead">ランダムに決まった「好きな人」を思いながら、<b>3つの心理質問</b>に答えます。答えで相手に気づいてもらうアピールをしながら、自分を好きそうな人を探して。最後は<b>そのまま告白するか、心変わりするか</b>を選んで、一斉告白。矢印が向き合えば、両想い成立です。</p>
@@ -495,7 +503,7 @@ footer{margin-top:34px;text-align:center;color:var(--sub);font-size:13px;line-he
 </div>
 </section>
 
-<footer>言えなかったことは、3ターンの中に置いていく。<br>原作ボードゲーム『3ターンだけ君が好き』の遊び方に沿った、オンライン試作です。</footer>
+<footer>言えなかったことは、3ターンの中に置いていく。<br>原作ボードゲーム『3ターンだけ君が好き』の遊び方に沿った、オンライン試作です。<br><a class="back-link" href="index.html">&larr; Back</a></footer>
 </main>
 
 <script>

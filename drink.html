@@ -61,6 +61,17 @@
       button { font-family: inherit; min-height: 2.75rem; cursor: pointer; }
       button:disabled { cursor: default; }
       .wrap { max-width: 1020px; margin: 0 auto; padding: 18px 16px 48px; }
+      .back-row { margin: 0 0 10px; }
+      .back-link {
+        display: inline-flex; align-items: center; gap: 6px;
+        min-height: 2.75rem; padding: 8px 18px;
+        border: 2px solid var(--line); border-radius: 999px;
+        background: var(--panel); color: var(--ink);
+        font-weight: 900; font-size: 15px; text-decoration: none;
+        box-shadow: 0 3px 0 var(--line);
+      }
+      .back-link:hover { border-color: var(--gold); }
+      .back-link:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); }
 
       /* ---------- signage ---------- */
       .sign {
@@ -539,6 +550,7 @@
   </head>
   <body>
     <main class="wrap">
+      <div class="back-row"><a class="back-link" href="index.html">← Back</a></div>
       <div class="sign">
         <div class="board">
           <h1><span class="en">DRINK BAR</span>ドリンクバー調合ゲーム</h1>

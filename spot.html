@@ -106,6 +106,39 @@
   .rules span{background:var(--chip);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;color:var(--muted)}
   .rules b{color:var(--ink)}
 
+  /* ---------- participants ---------- */
+  .participants-field{margin-top:22px}
+  .participants-field .field-label{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+  .participants-count{color:var(--muted);font-size:13px;font-weight:700}
+  .participants-input{
+    width:100%;min-height:76px;border:2px solid var(--line);border-radius:16px;background:var(--surface2);
+    color:var(--ink);font-size:16px;font-weight:700;line-height:1.65;padding:11px 15px;resize:vertical;
+  }
+  .participants-input::placeholder{color:var(--muted);opacity:.6;font-weight:500}
+  .participants-input:focus{outline:none;border-color:var(--gold)}
+  .participants-note{margin:8px 2px 0;color:var(--muted);font-size:13px;line-height:1.6}
+  .participant-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+  .participant-chip{
+    display:inline-flex;align-items:center;gap:7px;background:var(--chip);border:1.5px solid var(--line);
+    border-radius:999px;padding:6px 14px;font-size:15px;font-weight:900;line-height:1.3;overflow-wrap:anywhere;
+  }
+  .participant-chip.self{
+    border-color:var(--gold);background:color-mix(in srgb,var(--gold) 16%,var(--surface));
+  }
+  .participant-chip .you{
+    font-size:11px;font-weight:900;color:#fff;background:var(--gold);
+    border-radius:999px;padding:2px 8px;white-space:nowrap;
+  }
+  .participants-empty{margin:11px 2px 0;color:var(--muted);font-size:14px;font-weight:700}
+  .status-participants{
+    display:flex;flex-wrap:wrap;align-items:center;gap:7px 10px;
+    margin-top:11px;padding-top:11px;border-top:1.5px dashed var(--line);
+  }
+  .status-participants .sp-label{font-size:12px;font-weight:900;letter-spacing:.1em;color:var(--muted);white-space:nowrap}
+  .status-participants .participant-chips{margin-top:0}
+  .status-participants .participant-chip{padding:4px 11px;font-size:13.5px}
+  .status-participants .participants-empty{margin:0;font-size:13px}
+
   /* ---------- status ---------- */
   .status{
     position:sticky;top:10px;z-index:20;display:none;
@@ -124,6 +157,62 @@
   .dots i.on{background:var(--gold)}
   .message{margin:10px 0 0;font-weight:700;font-size:15px;min-height:1.4em}
   .message .penalty{color:var(--accent);font-weight:900}
+  .pause-btn{
+    flex:none;min-height:44px;border-radius:999px;border:2px solid var(--accent);
+    background:var(--surface);color:var(--accent);font-weight:900;font-size:15px;padding:8px 20px;
+  }
+  .pause-btn:active{transform:translateY(2px)}
+  .pause-btn:disabled{opacity:.4;cursor:default;transform:none}
+  .pause-btn.resume{background:var(--pine);border-color:var(--pine);color:#fff}
+  .stat .s-value.paused{color:var(--accent)}
+
+  /* ---------- ready / paused panel ---------- */
+  .ready-panel{
+    display:none;background:var(--surface);border:2px solid var(--gold);border-radius:24px;
+    box-shadow:var(--shadow);padding:24px 26px 22px;margin-bottom:16px;text-align:center;
+    scroll-margin-top:170px;
+  }
+  .ready-panel.show{display:block}
+  .ready-panel h2{margin:0 0 6px;font-size:clamp(22px,3.6vw,29px);font-weight:900;line-height:1.35}
+  .ready-sub{margin:0 auto 14px;color:var(--muted);font-size:15px;font-weight:700;line-height:1.7;max-width:38em}
+  .ready-code-label{margin:0;font-size:12px;font-weight:900;letter-spacing:.16em;color:var(--muted)}
+  .ready-code{
+    margin:2px 0 4px;font-size:clamp(44px,9vw,64px);font-weight:900;line-height:1.15;
+    letter-spacing:.22em;padding-left:.22em;color:var(--accent);font-variant-numeric:tabular-nums;
+  }
+  .ready-summary{margin:0 0 16px;font-weight:900;font-size:16px;line-height:1.6}
+  .ready-participants{
+    border-top:1.5px dashed var(--line);border-bottom:1.5px dashed var(--line);
+    padding:13px 2px 15px;margin-bottom:16px;text-align:left;
+  }
+  .ready-participants .rp-label{margin:0;font-size:12px;font-weight:900;letter-spacing:.12em;color:var(--muted)}
+  .ready-participants .participant-chips{justify-content:center}
+  .ready-participants .participants-empty{text-align:center}
+  .share-text{
+    width:100%;border:1.5px solid var(--line);border-radius:14px;background:var(--surface2);color:var(--ink);
+    font-size:14px;font-weight:700;line-height:1.65;padding:11px 14px;resize:none;text-align:left;
+  }
+  .ready-btns{display:grid;gap:10px;margin-top:12px}
+  .ready-start-btn{
+    width:100%;min-height:60px;border:none;border-radius:18px;
+    background:linear-gradient(180deg,color-mix(in srgb,var(--pine) 86%,#fff),var(--pine));
+    color:#fff;font-size:clamp(17px,4.8vw,20px);font-weight:900;letter-spacing:.04em;padding:10px 16px;
+    box-shadow:0 10px 22px rgba(30,107,74,.32);
+  }
+  .ready-start-btn:active{transform:translateY(2px)}
+  .ready-note{margin:10px 2px 0;color:var(--muted);font-size:13px;font-weight:700;line-height:1.6}
+
+  /* ---------- back link ---------- */
+  .back-row{display:flex;margin:2px 0 14px}
+  .back-row.bottom{justify-content:center;margin:26px 0 0}
+  .back-link{
+    display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 18px;
+    border:1.5px solid var(--line);border-radius:999px;background:var(--surface);
+    color:var(--muted);font-weight:900;font-size:15px;letter-spacing:.08em;text-decoration:none;
+    box-shadow:0 4px 12px rgba(28,55,80,.08);
+  }
+  .back-link:active{transform:translateY(2px)}
+  .back-link .arrow{color:var(--accent);font-size:17px;line-height:1}
 
   /* ---------- panels ---------- */
   .panels{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -135,7 +224,8 @@
   }
   .panel svg{display:block;width:100%;height:auto}
   .panel.locked{cursor:default}
-  .panel.locked svg{filter:blur(7px) saturate(.85);transform:scale(1.03)}
+  .panel.locked svg{filter:blur(16px) saturate(.7);transform:scale(1.06)}
+  .panel.locked .mark,.panel.locked .miss-x,.panel.locked .hint-zone{display:none}
   .badge{
     position:absolute;top:12px;left:12px;z-index:5;width:38px;height:38px;border-radius:50%;
     display:grid;place-items:center;background:var(--accent);color:#fff;font-weight:900;font-size:18px;
@@ -301,6 +391,7 @@
     .diff-card .d-count{font-size:12px}
     .scene-row{grid-template-columns:repeat(3,1fr)}
     .scene-name{font-size:13px}
+    .ready-panel{padding:20px 16px 18px;scroll-margin-top:250px}
     .ranking{padding:20px 16px 18px}
     .rank-row{gap:11px;padding:11px 12px}
     .rank-badge{width:38px;height:38px;font-size:16px}
@@ -313,11 +404,14 @@
 <div class="snowfield" id="snowfield" aria-hidden="true"></div>
 <main>
 
+  <nav class="back-row"><a class="back-link" href="index.html"><span class="arrow" aria-hidden="true">←</span>Back</a></nav>
+
   <section class="setup" id="setup">
     <h1>2枚の絵、<span class="red">どこが違う？</span></h1>
     <p class="lead">
       絵は5種類。選んだ絵のAとBを見比べて、違うところを見つけたらその場所をタップしてください（どちらの絵でもOK）。
       みんなで遊ぶときは、<strong>同じ絵・同じ難易度・同じコード</strong>を選べば、全員まったく同じ問題になります。
+      スタートを押しても<strong>タイマーはまだ動きません</strong>。準備画面でコードを共有して、全員そろってから同時にタイマースタートできます。
       終わったら<strong>結果コード</strong>が出るので、司会に送るとランキングに集計できます。
     </p>
     <div class="scene-block">
@@ -352,15 +446,26 @@
           <p class="field-label"><label for="code">コード（4桁）</label></p>
           <input class="code-input" id="code" inputmode="numeric" autocomplete="off"
                  maxlength="4" placeholder="例：4821" aria-describedby="code-note">
-          <p class="code-note" id="code-note">空欄のままスタートすると、ランダムなコードが作られます。画面に出るコードをチャットで伝えれば、みんな同じ問題で競えます。</p>
+          <p class="code-note" id="code-note">空欄のままスタートすると、ランダムなコードが作られます。次の準備画面でコードを共有できるので、タイマーを気にせず伝えられます。</p>
           <p class="error" id="code-error">コードは数字4桁で入れてください。</p>
         </div>
       </div>
+    </div>
+    <div class="participants-field">
+      <p class="field-label">
+        <label for="participants-input">参加者（任意）</label>
+        <span class="participants-count" id="participants-count"></span>
+      </p>
+      <textarea class="participants-input" id="participants-input" rows="3" autocomplete="off"
+        maxlength="300" placeholder="1行に1人ずつ入れてください&#10;例：トラウト&#10;ミオ"></textarea>
+      <p class="participants-note">「、」や「,」で区切ってもOKです。入れた名前は準備画面とゲーム画面に表示されるので、誰が参加しているか確認できます。ランキング集計では、結果コードがまだ届いていない人も分かります。</p>
+      <div id="participants-preview" aria-live="polite"></div>
     </div>
     <button class="start-btn" id="start-btn" type="button">スタート</button>
     <button class="jump-btn" id="jump-ranking" type="button">司会の人はこちら：ランキング集計へ</button>
     <div class="rules">
       <span>絵は <b>5種類</b></span>
+      <span>コード共有中は <b>タイマー停止</b></span>
       <span>間違った場所をタップすると <b>+5秒</b></span>
       <span>ヒントは3回まで・1回 <b>+15秒</b></span>
       <span>終わったら <b>結果コード</b> を司会へ</span>
@@ -377,20 +482,44 @@
       <div class="stat"><span class="s-label">見つけた</span><span class="s-value" id="st-found">0 / 7</span></div>
       <div class="stat"><span class="s-label">ミス</span><span class="s-value" id="st-miss">0</span></div>
       <div class="dots" id="dots" aria-hidden="true"></div>
+      <button class="pause-btn" id="pause-btn" type="button">一時停止</button>
     </div>
     <p class="message" id="message" aria-live="polite"></p>
+    <div class="status-participants">
+      <span class="sp-label" id="st-participants-label">参加者</span>
+      <div id="st-participants"></div>
+    </div>
+  </section>
+
+  <section class="ready-panel" id="ready-panel" aria-label="準備・一時停止画面">
+    <h2 id="ready-title">コードを共有してください</h2>
+    <p class="ready-sub" id="ready-sub">タイマーは止まっています。絵もまだ見えません。</p>
+    <p class="ready-code-label">コード</p>
+    <p class="ready-code" id="ready-code">----</p>
+    <p class="ready-summary" id="ready-summary"></p>
+    <div class="ready-participants">
+      <p class="rp-label" id="ready-participants-label">参加者</p>
+      <div id="ready-participants"></div>
+    </div>
+    <textarea class="share-text" id="share-text" rows="6" readonly
+      aria-label="チャットで共有する文章"></textarea>
+    <div class="ready-btns">
+      <button class="btn" id="copy-share" type="button">共有文をコピー</button>
+      <button class="ready-start-btn" id="ready-start-btn" type="button">みんなそろったらスタート</button>
+    </div>
+    <p class="ready-note" id="ready-note">全員が準備画面にそろったら、司会の合図で同時に押してください。</p>
   </section>
 
   <div class="panels" id="panels">
     <div class="panel-wrap locked" id="wrap-a">
       <div class="panel locked" id="panel-a" role="button" aria-label="絵A。違うと思う場所をタップしてください" tabindex="0"></div>
       <div class="badge" aria-hidden="true">A</div>
-      <div class="lock-chip"><span>スタートすると見えます</span></div>
+      <div class="lock-chip"><span id="lock-text-a">スタートすると見えます</span></div>
     </div>
     <div class="panel-wrap locked" id="wrap-b">
       <div class="panel locked" id="panel-b" role="button" aria-label="絵B。違うと思う場所をタップしてください" tabindex="0"></div>
       <div class="badge" aria-hidden="true">B</div>
-      <div class="lock-chip"><span>スタートすると見えます</span></div>
+      <div class="lock-chip"><span id="lock-text-b">スタートすると見えます</span></div>
     </div>
   </div>
 
@@ -418,8 +547,11 @@
       <button class="btn" id="ranking-clear" type="button">貼り付け欄をクリア</button>
     </div>
     <p class="ranking-note" id="ranking-note" aria-live="polite"></p>
+    <div id="ranking-missing"></div>
     <div id="ranking-results"></div>
   </section>
+
+  <nav class="back-row bottom"><a class="back-link" href="index.html"><span class="arrow" aria-hidden="true">←</span>Back</a></nav>
 
 </main>
 
@@ -559,8 +691,9 @@ var state = {
   code:"", count:7, active:{}, found:{},
   misses:0, hintsLeft:3, hintsUsed:0,
   startAt:0, timerId:null, elapsed:0,
+  paused:false, timerStarted:false,
   sound:true, giveUpArmed:false,
-  playerName:"", resultCode:""
+  playerName:"", participants:[], resultCode:""
 };
 
 /* ================= 乱数（コードから同じ問題を作る） ================= */
@@ -2055,6 +2188,85 @@ function compareEntries(a, b){
 function diffNameOf(count){
   return count === 5 ? "やさしい" : count === 7 ? "ふつう" : "むずかしい";
 }
+
+/* ================= 参加者 ================= */
+function parseParticipants(text){
+  var seen = {}, list = [];
+  String(text || "").split(/[\n\r、,，;；\t]+/).forEach(function(raw){
+    var name = raw.trim().replace(/\s+/g, " ").slice(0, 16);
+    if (!name || seen[name]) return;
+    seen[name] = true;
+    if (list.length < 12) list.push(name);
+  });
+  return list;
+}
+function ownName(){
+  var typed = $("player-name") ? $("player-name").value.trim().replace(/\s+/g, " ") : "";
+  return state.playing || state.finished ? state.playerName : (typed || state.playerName);
+}
+function fillParticipantChips(container, emptyText){
+  container.innerHTML = "";
+  if (!state.participants.length){
+    var empty = document.createElement("p");
+    empty.className = "participants-empty";
+    empty.textContent = emptyText;
+    container.appendChild(empty);
+    return;
+  }
+  var chips = document.createElement("div");
+  chips.className = "participant-chips";
+  var me = ownName();
+  state.participants.forEach(function(name){
+    var chip = document.createElement("span");
+    chip.className = "participant-chip" + (me && name === me ? " self" : "");
+    chip.textContent = name;
+    if (me && name === me){
+      var you = document.createElement("span");
+      you.className = "you";
+      you.textContent = "あなた";
+      chip.appendChild(you);
+    }
+    chips.appendChild(chip);
+  });
+  container.appendChild(chips);
+}
+function renderParticipants(){
+  var n = state.participants.length;
+  $("participants-count").textContent = n ? n + "人" : "";
+  fillParticipantChips($("participants-preview"), "まだ入力されていません（任意です）");
+  $("st-participants-label").textContent = n ? "参加者 " + n + "人" : "参加者";
+  fillParticipantChips($("st-participants"), "未登録（設定画面で入力できます）");
+  $("ready-participants-label").textContent = n ? "参加者 " + n + "人" : "参加者";
+  fillParticipantChips($("ready-participants"), "未登録です。設定に戻ると入力できます。");
+}
+function renderRankingMissing(entries){
+  var box = $("ranking-missing");
+  box.innerHTML = "";
+  if (!state.participants.length) return;
+  var arrived = {};
+  (entries || []).forEach(function(e){ arrived[e.name] = true; });
+  var missing = state.participants.filter(function(name){ return !arrived[name]; });
+  var wrap = document.createElement("div");
+  wrap.className = "status-participants";
+  var label = document.createElement("span");
+  label.className = "sp-label";
+  label.textContent = missing.length
+    ? "結果コードがまだの人 " + missing.length + "人"
+    : "参加者全員の結果コードがそろっています";
+  wrap.appendChild(label);
+  if (missing.length){
+    var chips = document.createElement("div");
+    chips.className = "participant-chips";
+    missing.forEach(function(name){
+      var chip = document.createElement("span");
+      chip.className = "participant-chip";
+      chip.textContent = name;
+      chips.appendChild(chip);
+    });
+    wrap.appendChild(chips);
+  }
+  box.appendChild(wrap);
+}
 function renderRanking(){
   var text = $("ranking-input").value;
   var parsed = parseResultCodes(text);
@@ -2076,6 +2288,7 @@ function renderRanking(){
     empty.className = "ranking-empty";
     empty.textContent = "結果コードを貼ると、ここに順位が出ます。";
     box.appendChild(empty);
+    renderRankingMissing([]);
     return;
   }
   note.textContent = parsed.entries.length + "人分を集計しました。" +
@@ -2083,6 +2296,7 @@ function renderRanking(){
       ? "読み取れなかったコードが" + parsed.invalid + "件あります（コピー漏れや書き換えの可能性があります）。"
       : "");
   note.className = "ranking-note" + (parsed.invalid > 0 ? " warn" : "");
+  renderRankingMissing(parsed.entries);
 
   /* 絵＋難易度＋問題コードごとにグループ化（出てきた順） */
   var groups = [], groupByKey = {};
@@ -2150,15 +2364,101 @@ function updateStatus(){
   for (var i=0;i<dots.length;i++) dots[i].className = i < foundCount ? "on" : "";
   $("hint-sub").textContent = state.hintsLeft > 0
     ? "残り" + state.hintsLeft + "回・+15秒" : "使い切りました";
-  $("hint-btn").disabled = state.hintsLeft <= 0 || !state.playing;
+  $("hint-btn").disabled = state.hintsLeft <= 0 || !state.playing || state.paused;
+  $("giveup-btn").disabled = !state.playing || state.paused;
+  var pauseBtn = $("pause-btn");
+  pauseBtn.disabled = !state.playing;
+  pauseBtn.textContent = !state.timerStarted ? "スタート"
+    : state.paused ? "再開" : "一時停止";
+  pauseBtn.classList.toggle("resume", state.paused);
+  $("st-time").classList.toggle("paused", state.paused && state.playing);
 }
 function tick(){
-  state.elapsed = Date.now() - state.startAt;
+  if (!state.paused) state.elapsed = Date.now() - state.startAt;
   $("st-time").textContent = fmtTime(state.elapsed);
 }
 function addPenalty(sec){
-  state.startAt -= sec*1000;
+  if (state.paused) state.elapsed += sec*1000;
+  else state.startAt -= sec*1000;
   tick();
+}
+
+/* ================= 準備・一時停止 ================= */
+function shareText(){
+  var lines = [
+    "クリスマス間違い探し",
+    "絵：" + SCENES[state.scene].name + "／難易度：" + diffNameOf(state.count) +
+      "（違い" + state.count + "個）／コード：" + state.code
+  ];
+  if (state.participants.length){
+    lines.push("参加者：" + state.participants.join("、"));
+  }
+  lines.push("同じ設定でスタートして、準備画面で待ってね。みんなそろったら同時にタイマースタート！");
+  return lines.join("\n");
+}
+function setPanelsLocked(locked, chipText){
+  ["wrap-a","wrap-b"].forEach(function(id){ $(id).classList.toggle("locked", locked); });
+  panels.forEach(function(p){ p.classList.toggle("locked", locked); });
+  if (chipText){
+    $("lock-text-a").textContent = chipText;
+    $("lock-text-b").textContent = chipText;
+  }
+}
+function showReadyPanel(){
+  var first = !state.timerStarted;
+  $("ready-title").textContent = first ? "コードを共有してください" : "一時停止中";
+  $("ready-sub").textContent = first
+    ? "タイマーは止まっています。絵もまだ見えません。コードをチャットで伝えて、全員が準備画面にそろうのを待ってください。"
+    : "タイマーは止まっています。再開するまで絵は見えません。";
+  $("ready-code").textContent = state.code;
+  $("ready-summary").textContent =
+    SCENES[state.scene].name + "・" + diffNameOf(state.count) + "（違い" + state.count + "個）" +
+    (first ? "" : "・タイム " + fmtTime(state.elapsed) + " で停止中");
+  $("share-text").value = shareText();
+  $("copy-share").textContent = "共有文をコピー";
+  $("ready-start-btn").textContent = first
+    ? "みんなそろったらスタート" : "再開する";
+  $("ready-note").textContent = first
+    ? "全員が準備画面にそろったら、司会の合図で同時に押してください。ひとりで遊ぶときは、そのまま押してOKです。"
+    : "準備ができたら再開してください。止まっていた時間はタイムに入りません。";
+  renderParticipants();
+  $("ready-panel").classList.add("show");
+}
+function pauseGame(){
+  if (!state.playing || state.paused || !state.timerStarted) return;
+  state.elapsed = Date.now() - state.startAt;
+  state.paused = true;
+  clearInterval(state.timerId);
+  state.giveUpArmed = false;
+  var giveBtn = $("giveup-btn");
+  giveBtn.textContent = "答えを見る";
+  giveBtn.classList.remove("armed");
+  setPanelsLocked(true, "一時停止中");
+  tick();
+  showReadyPanel();
+  updateStatus();
+  setMessage("一時停止中です。タイマーは止まっています。");
+  $("ready-panel").scrollIntoView({behavior:"smooth", block:"start"});
+}
+function resumeGame(){
+  if (!state.playing || !state.paused) return;
+  var first = !state.timerStarted;
+  state.paused = false;
+  state.timerStarted = true;
+  state.startAt = Date.now() - state.elapsed;
+  clearInterval(state.timerId);
+  state.timerId = setInterval(tick, 100);
+  setPanelsLocked(false);
+  $("ready-panel").classList.remove("show");
+  tick();
+  updateStatus();
+  var left = state.count - Object.keys(state.found).length;
+  setMessage(first
+    ? "スタート！「" + SCENES[state.scene].name + "・" + diffNameOf(state.count) +
+      "・コード " + state.code + "」の違いが " + state.count + " 個あります。"
+    : "再開しました。あと " + left + " 個です。");
+  beep(first ? 880 : 660, .12, "sine", 0, .07);
+  $("status").scrollIntoView({behavior:"smooth", block:"start"});
 }
 
 function startGame(code, count, name, scene){
@@ -2174,44 +2474,49 @@ function startGame(code, count, name, scene){
   state.hintsUsed = 0;
   state.playing = true;
   state.finished = false;
+  /* コード共有のため、タイマーを止めた準備画面から始める */
+  state.paused = true;
+  state.timerStarted = false;
+  state.elapsed = 0;
+  state.startAt = Date.now();
+  clearInterval(state.timerId);
   state.giveUpArmed = false;
   var giveBtn = $("giveup-btn");
   giveBtn.textContent = "答えを見る";
   giveBtn.classList.remove("armed");
-  giveBtn.disabled = false;
   $("result-btn").style.display = "none";
   $("status").style.position = "";
+  state.participants = parseParticipants($("participants-input").value);
 
   renderPanels();
-  ["wrap-a","wrap-b"].forEach(function(id){ $(id).classList.remove("locked"); });
-  panels.forEach(function(p){ p.classList.remove("locked"); });
+  setPanelsLocked(true, "タイマースタートで見えます");
   $("setup").style.display = "none";
   $("status").classList.add("show");
   $("actions").classList.add("show");
   $("modal-back").classList.remove("show");
 
-  var diffName = count === 5 ? "やさしい" : count === 7 ? "ふつう" : "むずかしい";
   $("st-scene").textContent = SCENES[state.scene].name;
   $("st-code").textContent = code;
   var dotsHtml = "";
   for (var i=0;i<count;i++) dotsHtml += "<i></i>";
   $("dots").innerHTML = dotsHtml;
-  setMessage("スタート！「" + SCENES[state.scene].name + "・" + diffName + "・コード " + code + "」の違いが " + count + " 個あります。");
-  updateStatus();
-
-  state.startAt = Date.now();
-  state.elapsed = 0;
   $("st-time").textContent = "0:00";
-  clearInterval(state.timerId);
-  state.timerId = setInterval(tick, 100);
+  setMessage("準備画面です。コードを共有して、全員そろったらタイマースタートしてください。");
+  showReadyPanel();
+  updateStatus();
+  renderRanking();
 
-  $("status").scrollIntoView({behavior:"smooth", block:"start"});
+  $("ready-panel").scrollIntoView({behavior:"smooth", block:"start"});
 }
 
 function finish(cleared){
+  if (!state.paused) state.elapsed = Date.now() - state.startAt;
   state.playing = false;
   state.finished = true;
+  state.paused = false;
   clearInterval(state.timerId);
+  $("ready-panel").classList.remove("show");
+  setPanelsLocked(false);
   tick();
   updateStatus();
   /* 見つけられなかった場所を青い破線で表示 */
@@ -2282,7 +2587,7 @@ function confetti(){
 
 /* ================= タップ判定 ================= */
 function onPanelTap(panel, clientX, clientY){
-  if (!state.playing) return;
+  if (!state.playing || state.paused) return;
   var rect = panel.getBoundingClientRect();
   var x = (clientX - rect.left) / rect.width * 800;
   var y = (clientY - rect.top) / rect.height * 600;
@@ -2349,9 +2654,41 @@ $("code").addEventListener("input", function(){
 $("code").addEventListener("keydown", function(e){
   if (e.key === "Enter") $("start-btn").click();
 });
+$("participants-input").addEventListener("input", function(){
+  state.participants = parseParticipants(this.value);
+  renderParticipants();
+  renderRanking();
+});
+$("player-name").addEventListener("input", renderParticipants);
+$("pause-btn").addEventListener("click", function(){
+  if (!state.playing) return;
+  if (state.paused) resumeGame();
+  else pauseGame();
+});
+$("ready-start-btn").addEventListener("click", resumeGame);
+$("copy-share").addEventListener("click", function(){
+  var btn = this;
+  var field = $("share-text");
+  function done(ok){
+    btn.textContent = ok ? "コピーしました！" : "選択したので長押しでコピーしてください";
+    setTimeout(function(){ btn.textContent = "共有文をコピー"; }, 2400);
+  }
+  function fallback(){
+    field.focus();
+    field.select();
+    var ok = false;
+    try{ ok = document.execCommand("copy"); }catch(e){}
+    done(ok);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(field.value).then(function(){ done(true); }, fallback);
+  } else {
+    fallback();
+  }
+});
 
 $("hint-btn").addEventListener("click", function(){
-  if (!state.playing || state.hintsLeft <= 0) return;
+  if (!state.playing || state.paused || state.hintsLeft <= 0) return;
   var remaining = Object.keys(state.active).filter(function(id){ return !state.found[id]; });
   if (!remaining.length) return;
   var id = remaining[Math.floor(Math.random()*remaining.length)];
@@ -2379,7 +2716,7 @@ $("sound-btn").addEventListener("click", function(){
 });
 
 $("giveup-btn").addEventListener("click", function(){
-  if (!state.playing) return;
+  if (!state.playing || state.paused) return;
   if (!state.giveUpArmed){
     state.giveUpArmed = true;
     this.textContent = "本当に答えを見る？";
@@ -2403,12 +2740,16 @@ $("giveup-btn").addEventListener("click", function(){
 function backToSetup(){
   clearInterval(state.timerId);
   state.playing = false;
+  state.finished = false;
+  state.paused = false;
+  state.timerStarted = false;
   $("modal-back").classList.remove("show");
+  $("ready-panel").classList.remove("show");
   $("status").classList.remove("show");
   $("actions").classList.remove("show");
   $("setup").style.display = "";
-  ["wrap-a","wrap-b"].forEach(function(id){ $(id).classList.add("locked"); });
-  panels.forEach(function(p){ p.classList.add("locked"); });
+  setPanelsLocked(true, "スタートすると見えます");
+  renderParticipants();
   window.scrollTo({top:0, behavior:"smooth"});
 }
 $("back-btn").addEventListener("click", backToSetup);
@@ -2509,6 +2850,7 @@ $("ranking-clear").addEventListener("click", function(){
 /* ================= 初期表示（プレビュー） ================= */
 state.active = makePuzzle("1225", 7, 0);
 renderPanels();
+renderParticipants();
 renderRanking();
 
 /* 雪 */

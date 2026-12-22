@@ -68,6 +68,9 @@
     button{min-height:44px;cursor:pointer}
     button:disabled{cursor:not-allowed;opacity:.55}
     .wrap{width:min(1120px,100%);margin:0 auto;padding:28px 18px 56px}
+    .back-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 16px;margin-bottom:18px;border:1.5px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);font-weight:800;text-decoration:none}
+    .back-link:hover{border-color:var(--pine);color:var(--pine)}
+    .back-link:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 45%,transparent);outline-offset:2px}
     .hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(340px,.95fr);gap:28px;align-items:start}
     .intro{padding:22px 4px 0}
     .badge{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-weight:700;font-size:.9rem}
@@ -116,6 +119,9 @@
     .host-code strong{display:block;font-size:3.2rem;line-height:1.15;letter-spacing:.18em;margin:4px 0}
     .host-code span{opacity:.9}
     .notice{margin-top:16px;padding:14px 16px;border-radius:16px;background:var(--gold-soft);line-height:1.65;font-size:.94rem}
+    .selection-summary{margin-top:18px;padding:14px 16px;border-radius:16px;border:1.5px solid var(--line);background:color-mix(in srgb,var(--ink) 5%,transparent);line-height:1.65;font-size:.94rem}
+    .selection-summary.ready{border-color:var(--pine);background:color-mix(in srgb,var(--pine) 12%,transparent);font-weight:700}
+    .go-vote{width:100%;margin-top:10px;border-radius:14px;border:1.5px solid var(--gold);background:var(--gold-soft);color:var(--ink);font-weight:800;padding:12px 16px}
     [hidden]{display:none!important}
     .game{margin-top:28px}
     .game-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
@@ -187,6 +193,7 @@
 </head>
 <body>
   <main class="wrap">
+    <a class="back-link" href="index.html" aria-label="ゲーム一覧に戻る">← Back</a>
     <section class="hero">
       <div class="intro">
         <span class="badge">
@@ -215,7 +222,7 @@
         <div class="steps">
           <div class="step"><b><span class="num">1</span>コードを共有</b><p>司会が4桁のルームコードと、各人の番号をチャットに貼ります。</p></div>
           <div class="step"><b><span class="num">2</span>お題を確認</b><p>各自がコード・人数・番号を入力。自分のお題だけが見えます。</p></div>
-          <div class="step"><b><span class="num">3</span>話して投票</b><p>6分間チャットで質問し合い、全員が投票したら結果を開きます。時間は変更できます。</p></div>
+          <div class="step"><b><span class="num">3</span>話して投票</b><p>チャットで質問し合い、話がまとまったらタイマーの途中でも投票へ進めます。全員が投票したら結果を開きます。</p></div>
         </div>
       </div>
 
@@ -227,11 +234,11 @@
 
         <div id="joinPanel">
           <h2>自分のお題を見る</h2>
-          <p class="sub">チャットで共有されたコードを入れてください。試しに遊ぶ場合は、このまま開始できます。</p>
+          <p class="sub">チャットで共有されたコードを入れてください。人数と番号に初期値はないので、実際の参加者と自分の番号を必ず選んでください。</p>
 
           <label for="roomCode">ルームコード <span class="hint">（4桁）</span></label>
-          <input id="roomCode" class="code-input" inputmode="numeric" autocomplete="off" maxlength="4" value="1225" aria-describedby="codeHint">
-          <div id="codeHint" class="hint" style="margin-top:7px">全員が同じコードを入力します。</div>
+          <input id="roomCode" class="code-input" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="0000" aria-describedby="codeHint">
+          <div id="codeHint" class="hint" style="margin-top:7px">全員が同じコード・同じ参加人数を選び、番号は重ならないようにしてください。</div>
 
           <label>参加人数</label>
           <div id="countButtons" class="segmented" aria-label="参加人数"></div>
@@ -242,7 +249,8 @@
           <label for="playerName">名前 <span class="hint">（任意・結果コピー用）</span></label>
           <input id="playerName" autocomplete="off" maxlength="20" placeholder="例：渚トラウト">
 
-          <button id="startGame" class="primary" type="button">お題を確認する</button>
+          <div id="joinSummary" class="selection-summary" aria-live="polite">参加人数を選んでください。</div>
+          <button id="startGame" class="primary" type="button" disabled>人数と番号を選んでください</button>
           <div class="notice">お題をそのままチャットに書くのは禁止です。「何色のイメージ？」「家の中にある？」など、感想や質問で探りましょう。</div>
         </div>
 
@@ -256,10 +264,10 @@
           <div class="host-code" aria-live="polite">
             <small>ルームコード</small>
             <strong id="hostCode">----</strong>
-            <span id="hostCodeNote">ボタンを押すとコードが決まります</span>
+            <span id="hostCodeNote">先に参加人数を選んでください</span>
           </div>
 
-          <button id="makeCode" class="primary" type="button">新しいコードを作る</button>
+          <button id="makeCode" class="primary" type="button" disabled>新しいコードを作る</button>
           <button id="copyInvite" class="secondary" type="button" disabled>チャット用招待文をコピー</button>
           <button id="hostJoin" class="danger" type="button" disabled>自分も1番で参加する</button>
           <div class="notice">番号の割り振りは招待文の中で自由に書き換えられます。司会も参加者として、自分の番号のお題だけを見ます。</div>
@@ -271,7 +279,7 @@
       <div class="game-head">
         <div>
           <h2 id="roundTitle">ラウンド1</h2>
-          <p class="sub" id="gameMeta" style="margin:0">コード 1225・5人</p>
+          <p class="sub" id="gameMeta" style="margin:0">コード ----</p>
         </div>
         <span class="player-chip" id="playerChip">あなたは1番</span>
       </div>
@@ -293,7 +301,7 @@
       <div class="game-grid">
         <div class="mini">
           <h3>話し合いタイマー</h3>
-          <p>初期設定は6分です。変更する場合は全員同じ時間に合わせ、全員のお題確認が終わったら誰か1人が開始してチャットで合図してください。</p>
+          <p>初期設定は6分です。変更する場合は全員同じ時間に合わせ、全員のお題確認が終わったら誰か1人が開始してチャットで合図してください。話がまとまったら、タイマーが残っていても投票へ進めます。</p>
           <div id="timerDurationButtons" class="segmented timer-options" aria-label="話し合い時間"></div>
           <div id="timer" class="timer">6:00</div>
           <div class="bar" aria-hidden="true"><i id="timerBar"></i></div>
@@ -301,6 +309,7 @@
             <button id="timerToggle" class="start" type="button">タイマー開始</button>
             <button id="timerReset" type="button">リセット</button>
           </div>
+          <button id="goVote" class="go-vote" type="button">話し合いを終えて投票へ進む</button>
         </div>
 
         <div class="mini">
@@ -315,7 +324,7 @@
 
       <div class="mini vote" id="voteBox">
         <h3>誰がウルフだと思いますか？</h3>
-        <p>まずチャットで全員が番号を宣言してください。全員の投票がそろったら、結果を開きます。</p>
+        <p>タイマーが0になっていなくても投票できます。まずチャットで全員が番号を宣言してください。全員の投票がそろったら、結果を開きます。</p>
         <label>自分の投票</label>
         <div id="voteButtons" class="vote-grid" aria-label="投票先"></div>
         <button id="reveal" class="primary" type="button" disabled>全員投票したので結果を見る</button>
@@ -380,10 +389,11 @@
       ];
 
       var state = {
-        count:5,
-        number:1,
+        count:0,
+        number:0,
+        hostCount:0,
         hostCode:"",
-        code:"1225",
+        code:"",
         name:"",
         round:1,
         pair:null,
@@ -451,20 +461,30 @@
           phases[i].classList.toggle("active",phases[i].getAttribute("data-phase") === name);
         }
       }
-      function renderCountButtons(containerId){
+      function renderCountButtons(containerId,isHost){
         var box = $(containerId);
+        var selected = isHost ? state.hostCount : state.count;
         box.innerHTML = "";
         for(var n=3;n<=7;n++){
           (function(value){
             var b = document.createElement("button");
             b.type = "button";
             b.textContent = value + "人";
-            b.setAttribute("aria-pressed",String(state.count === value));
+            b.setAttribute("aria-pressed",String(selected === value));
             b.addEventListener("click",function(){
-              state.count = value;
-              if(state.number > value) state.number = value;
+              if(isHost){
+                if(state.hostCount !== value && state.hostCode){
+                  state.hostCode = "";
+                  $("hostCode").textContent = "----";
+                  $("copyInvite").disabled = true;
+                  $("hostJoin").disabled = true;
+                }
+                state.hostCount = value;
+              }else if(state.count !== value){
+                state.count = value;
+                state.number = 0;
+              }
               renderAllSelectors();
-              updateHostNote();
             });
             box.appendChild(b);
           })(n);
@@ -473,6 +493,13 @@
       function renderNumberButtons(){
         var box = $("numberButtons");
         box.innerHTML = "";
+        if(!state.count){
+          var note = document.createElement("span");
+          note.className = "hint";
+          note.textContent = "先に参加人数を選んでください";
+          box.appendChild(note);
+          return;
+        }
         for(var n=1;n<=state.count;n++){
           (function(value){
             var b = document.createElement("button");
@@ -482,9 +509,40 @@
             b.addEventListener("click",function(){
               state.number = value;
               renderNumberButtons();
+              updateJoinState();
             });
             box.appendChild(b);
           })(n);
+        }
+      }
+      function updateJoinState(){
+        var code = $("roomCode").value.trim();
+        var codeReady = /^\d{4}$/.test(code);
+        var ready = Boolean(state.count && state.number && codeReady);
+        var summary = $("joinSummary");
+        if(!state.count){
+          summary.textContent = "参加人数を選んでください。実際の参加者全員が、同じ人数を選ぶ必要があります。";
+        }else if(!state.number){
+          summary.textContent = state.count + "人を選びました。次に、チャットで割り振られた自分の番号を選んでください。";
+        }else if(!codeReady){
+          summary.textContent = "確認：" + state.count + "人中" + state.number + "番です。4桁のルームコードを入力してください。";
+        }else{
+          summary.textContent = "確認：コード" + code + "・" + state.count + "人中" + state.number + "番です。全員で人数が同じこと、番号が重なっていないことを確認してください。";
+        }
+        summary.classList.toggle("ready",ready);
+        $("startGame").disabled = !ready;
+        $("startGame").textContent = ready
+          ? state.count + "人中" + state.number + "番でお題を確認する"
+          : "コード・人数・番号を選んでください";
+      }
+      function updateHostState(){
+        $("makeCode").disabled = !state.hostCount;
+        if(state.hostCode){
+          $("hostCodeNote").textContent = state.hostCount + "人用・このコードをチャットで共有してください";
+        }else if(state.hostCount){
+          $("hostCodeNote").textContent = state.hostCount + "人用のコードを作れます";
+        }else{
+          $("hostCodeNote").textContent = "先に参加人数を選んでください";
         }
       }
       function renderVoteButtons(){
@@ -525,15 +583,12 @@
         });
       }
       function renderAllSelectors(){
-        renderCountButtons("countButtons");
-        renderCountButtons("hostCountButtons");
+        renderCountButtons("countButtons",false);
+        renderCountButtons("hostCountButtons",true);
         renderNumberButtons();
         renderTimerDurationButtons();
-      }
-      function updateHostNote(){
-        if(state.hostCode){
-          $("hostCodeNote").textContent = state.count + "人用・このコードをチャットで共有してください";
-        }
+        updateJoinState();
+        updateHostState();
       }
       function switchTab(host){
         $("tabJoin").setAttribute("aria-selected",String(!host));
@@ -638,25 +693,25 @@
       }
       function inviteText(){
         var lines = [];
-        for(var i=1;i<=state.count;i++) lines.push(i + "番：");
+        for(var i=1;i<=state.hostCount;i++) lines.push(i + "番：");
         return "クリスマス・ワードウルフを始めます\n" +
           "リンクを開いて、ルームコードと自分の番号を入力してください。\n\n" +
           "ルームコード：" + state.hostCode + "\n" +
-          "参加人数：" + state.count + "人\n" +
-          "番号の割り振り\n" + lines.join("\n") + "\n\n" +
-          "お題をそのまま書くのは禁止です。6分間チャットで質問し合って、最後にウルフだと思う番号を宣言してください。話し合い時間を変更する場合は、全員同じ時間に合わせてください。";
+          "参加人数：" + state.hostCount + "人（全員同じ人数を選んでください）\n" +
+          "番号の割り振り（番号が重ならないようにしてください）\n" + lines.join("\n") + "\n\n" +
+          "お題をそのまま書くのは禁止です。チャットで質問し合い、話がまとまったらタイマーの途中でも投票へ進んで、ウルフだと思う番号を宣言してください。話し合い時間を変更する場合は、全員同じ時間に合わせてください。";
       }
 
       $("tabJoin").addEventListener("click",function(){ switchTab(false); });
       $("tabHost").addEventListener("click",function(){ switchTab(true); });
       $("roomCode").addEventListener("input",function(e){
         e.target.value = e.target.value.replace(/\D/g,"").slice(0,4);
+        updateJoinState();
       });
       $("startGame").addEventListener("click",function(){
         var code = $("roomCode").value.trim();
-        if(!/^\d{4}$/.test(code)){
-          toast("4桁のルームコードを入力してください");
-          $("roomCode").focus();
+        if(!/^\d{4}$/.test(code) || !state.count || !state.number){
+          toast("コード・参加人数・自分の番号を選んでください");
           return;
         }
         state.name = $("playerName").value.trim();
@@ -665,23 +720,28 @@
         $("game").scrollIntoView({behavior:"smooth",block:"start"});
       });
       $("makeCode").addEventListener("click",function(){
+        if(!state.hostCount){
+          toast("先に参加人数を選んでください");
+          return;
+        }
         state.hostCode = String(1000 + Math.floor(Math.random() * 9000));
         $("hostCode").textContent = state.hostCode;
         $("copyInvite").disabled = false;
         $("hostJoin").disabled = false;
-        updateHostNote();
+        updateHostState();
         toast("ルームコードを作りました");
       });
       $("copyInvite").addEventListener("click",function(){
         if(state.hostCode) copyText(inviteText(),"招待文をコピーしました");
       });
       $("hostJoin").addEventListener("click",function(){
-        if(!state.hostCode) return;
+        if(!state.hostCode || !state.hostCount) return;
         $("roomCode").value = state.hostCode;
+        state.count = state.hostCount;
         state.number = 1;
         renderAllSelectors();
         switchTab(false);
-        toast("1番として参加できます");
+        toast(state.count + "人中1番として参加できます");
         $("startGame").focus();
       });
       $("toggleWord").addEventListener("click",function(){
@@ -720,6 +780,12 @@
       $("timerReset").addEventListener("click",function(){
         resetTimer();
         setPhase(state.wordShown ? "talk" : "word");
+      });
+      $("goVote").addEventListener("click",function(){
+        stopTimer();
+        setPhase("vote");
+        toast("投票に進みました。チャットで番号を宣言してください");
+        $("voteBox").scrollIntoView({behavior:"smooth",block:"center"});
       });
       $("nextPrompt").addEventListener("click",function(){
         var next = state.promptIndex;

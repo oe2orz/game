@@ -242,11 +242,23 @@
   }
   .toast.on{ opacity:1; transform:translate(-50%,0); }
   footer{ text-align:center; color:var(--faint); font-size:12px; margin-top:30px; line-height:1.8; }
+  .back-row{ position:relative; z-index:1; }
+  .back-row.top{ text-align:left; margin-bottom:6px; }
+  .back-row.bottom{ text-align:center; margin-top:34px; }
+  .back-link{
+    display:inline-flex; align-items:center; gap:6px; min-height:40px;
+    padding:8px 16px; border-radius:999px; border:1px solid var(--line);
+    background:rgba(23,32,68,.82); color:var(--gold2);
+    font-size:14px; font-weight:700; letter-spacing:.08em; text-decoration:none;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .back-link:hover, .back-link:focus-visible{ border-color:var(--gold); background:rgba(232,196,118,.14); outline:none; }
 </style>
 </head>
 <body>
 <div class="stars" id="stars" aria-hidden="true"></div>
 <div class="wrap">
+  <div class="back-row top"><a class="back-link" href="index.html">&larr; Back</a></div>
   <header>
     <svg class="wheel" viewBox="0 0 200 200" aria-hidden="true">
       <circle cx="100" cy="100" r="96" fill="none" stroke="rgba(232,196,118,.5)" stroke-width="1"/>
@@ -258,12 +270,12 @@
     </svg>
     <p class="kicker">星 と タ ロ ッ ト の 占 い ゲ ー ム</p>
     <h1>相性ランキング</h1>
-    <p class="lead">参加者みんなの星座と血液型から、全ペアの相性を占ってランキングにします。<br>結果を見る前に、1位のペアを当ててみてください。星座と血液型はコードに隠して集め、結果発表の瞬間まで伏せたまま予想します。</p>
+    <p class="lead">参加者みんなの星座と血液型から、全ペアの相性を占ってランキングにします。<br>結果を見る前に、1位のペアを当ててみてください。星座と血液型はコードに隠して集め、結果発表でも伏せたままにします。</p>
     <p class="today"><span id="fortunePrefix">今日の運命で占います：</span><b id="todayLabel"></b><span id="roundLabel"></span></p>
   </header>
 
   <div class="steps">
-    <div class="step"><span class="n">1</span><div><h2>メンバーを入れる</h2><p>各自がエントリーコードを作り、司会が3〜8人分を集めます。予想中は星座も血液型も表示されません。</p></div></div>
+    <div class="step"><span class="n">1</span><div><h2>メンバーを入れる</h2><p>各自がエントリーコードを作り、司会が3〜8人分を集めます。結果発表でも星座も血液型も表示されません。</p></div></div>
     <div class="step"><span class="n">2</span><div><h2>1位を予想する</h2><p>相性が一番よさそうなペアを選んでください。最下位の予想もできます。</p></div></div>
     <div class="step"><span class="n">3</span><div><h2>星に聞く</h2><p>エレメント・血液型・タロットが導くランキングを発表。結果はコピーしてチャットに貼れます。</p></div></div>
   </div>
@@ -271,7 +283,7 @@
   <!-- STEP 1 -->
   <section class="card" id="setupCard">
     <h2>秘匿エントリー</h2>
-    <p class="sub">各自の星座と血液型をコードに隠して集めます。予想中は名前だけが表示され、星座と血液型は結果発表で初めて明かされます。</p>
+    <p class="sub">各自の星座と血液型をコードに隠して集めます。予想中も結果発表でも名前だけが表示され、星座と血液型は明かされません。</p>
     <div id="secretPanel">
       <p class="sub">各自が自分のエントリーコードを作って司会へ送り、司会が集めてランキングコードを配ります。コードは見ただけでは読めませんが、解析すれば中身が分かる簡易秘匿です。</p>
 
@@ -354,7 +366,7 @@
     <div class="pair-grid" id="bottomGrid"></div>
     <div class="secret-code-panel" id="secretCodePanel">
       <label class="code-label" for="predictRankingCode">ランキングコード</label>
-      <p class="sub">このコードを参加者全員へ送ると、同じ秘匿メンバー・同じ運命で予想できます。星座も血液型も結果発表まで表示されません。</p>
+      <p class="sub">このコードを参加者全員へ送ると、同じ秘匿メンバー・同じ運命で予想できます。星座も血液型も結果発表でも表示されません。</p>
       <textarea class="code" id="predictRankingCode" rows="4" readonly></textarea>
       <div class="row-actions">
         <button class="btn grow" id="copyPredictRankingBtn" type="button">ランキングコードをコピー</button>
@@ -385,6 +397,7 @@
     <p class="points">「運命シャッフル」は占いの回数が進み、結果が変わります。新しいランキングコードを全員へ送ると、同じランキングで予想できます。</p>
   </section>
 
+  <div class="back-row bottom"><a class="back-link" href="index.html">&larr; Back</a></div>
   <footer>相性はエレメント（火・地・風・水）と星座の角度、血液型の組み合わせ、その日の運命から占っています。血液型の相性はエンタメとしての見立てです。<br>当たるも八卦、当たらぬも八卦。仲の良さは星だけでは決まりません。</footer>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -977,12 +990,9 @@ $("revealBtn").addEventListener("click", function(){
     row.innerHTML =
       '<div class="no"><span class="num">'+(i+1)+'</span><span class="unit">位</span></div>'+
       '<div><div class="names"><span class="nm">'+esc(r.a.name)+'</span><span class="heart">♥</span><span class="nm">'+esc(r.b.name)+'</span></div>'+
-      '<div class="meta">'+r.sa.glyph+" "+r.sa.name+'（<span class="el '+EL[r.sa.el].cls+'">'+EL[r.sa.el].label+'</span>）<span class="blood">・'+bloodLabel(r.a.blood)+'</span> × '+
-        r.sb.glyph+" "+r.sb.name+'（<span class="el '+EL[r.sb.el].cls+'">'+EL[r.sb.el].label+'</span>）<span class="blood">・'+bloodLabel(r.b.blood)+'</span>　'+esc(r.aspect.label)+'</div>'+
-      '<div class="breakdown">星の相性 <b>'+r.starScore+'%</b>　／　血液型 <b>'+(r.blood.known ? r.blood.score+"%" : "不明（中立）")+'</b></div>'+
       '<div class="bar"><i data-w="'+r.score+'"></i></div></div>'+
       '<div class="pct"><span class="v">'+r.score+'</span><span class="u"> %</span></div>'+
-      '<div class="comment">'+esc(r.aspect.note)+'。'+esc(r.blood.note)+'。'+esc(r.comment)+
+      '<div class="comment">'+esc(r.aspect.note)+'。'+esc(r.comment)+
       '<br><span class="tarot"><span class="rn">'+r.tarot[0]+'</span> '+esc(r.tarot[1])+
       ' <span class="kw">— '+esc(r.tarot[2])+'</span></span></div>';
     box.appendChild(row);
@@ -1000,8 +1010,8 @@ $("copyBtn").addEventListener("click", function(){
   var lines = ["✦ 相性ランキング ✦",
     formatDateStr(activeDateStr())+"の運命・第"+round+"回", ""];
   lastResult.forEach(function(r,i){
-    lines.push((i+1)+"位　"+r.a.name+"（"+r.sa.name+"・"+bloodLabel(r.a.blood)+"）× "+r.b.name+"（"+r.sb.name+"・"+bloodLabel(r.b.blood)+"）　"+r.score+"%");
-    lines.push("　　　星 "+r.starScore+"% ／ 血液型 "+(r.blood.known ? r.blood.score+"%" : "不明（中立）")+"　タロット："+r.tarot[1]+" — "+r.tarot[2]);
+    lines.push((i+1)+"位　"+r.a.name+" × "+r.b.name+"　"+r.score+"%");
+    lines.push("　　　タロット："+r.tarot[1]+" — "+r.tarot[2]);
   });
   lines.push("", "予想の得点："+lastPoints+"点");
   copyText(lines.join("\n"), "結果をコピーしました。チャットに貼ってください");

@@ -44,6 +44,20 @@
     min-height:100vh;
   }
   main{ max-width:880px; margin:0 auto; padding:24px 18px 52px; }
+  .back-nav{ margin:0 0 14px; }
+  .back-nav.bottom{ margin:26px 0 0; text-align:center; }
+  .back-link{
+    display:inline-flex; align-items:center; gap:6px;
+    min-height:40px; padding:8px 18px;
+    background:var(--card); color:var(--green);
+    border:1px solid var(--line); border-radius:999px;
+    box-shadow:var(--shadow);
+    font-size:14px; font-weight:900; letter-spacing:.04em;
+    text-decoration:none;
+  }
+  .back-link:hover{ border-color:var(--gold); }
+  .back-link:active{ transform:scale(.98); }
+  .back-link:focus-visible{ outline:3px solid var(--gold); outline-offset:2px; }
   header{ text-align:center; margin:2px 0 18px; }
   .ornament{ color:var(--gold); font-size:18px; letter-spacing:.6em; margin-left:.6em; }
   h1{
@@ -169,7 +183,8 @@
     margin-top:22px; background:var(--card); border:1px solid var(--line);
     border-radius:18px; box-shadow:var(--shadow); padding:16px 18px;
   }
-  .tray-head{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
+  .tray-head{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+  .tray-actions{ display:flex; justify-content:center; margin-top:24px; }
   .tray h2{ font-family:"Shippori Mincho",serif; font-size:18px; margin:0; }
   .tray-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:12px; }
   .tray-item{ background:var(--card2); border:1px dashed var(--line); border-radius:12px; padding:9px 11px; min-width:0; }
@@ -201,7 +216,8 @@
   .name-msg.error{ color:var(--red); font-weight:700; }
   .record-btn{
     border:none; background:var(--red); color:#fff; font:inherit; font-weight:900;
-    border-radius:999px; padding:10px 20px; cursor:pointer; font-size:14px;
+    border-radius:999px; padding:13px 34px; cursor:pointer; font-size:15.5px;
+    min-width:min(320px, 100%);
   }
   .record-btn:disabled{ opacity:.45; cursor:not-allowed; }
 
@@ -255,13 +271,13 @@
     .tray-grid{ grid-template-columns:1fr 1fr; }
     .records-grid{ grid-template-columns:1fr; }
     .name-row .primary-btn{ flex:1 1 100%; }
-    .record-btn{ flex:1 1 100%; }
     .stage{ padding:10px 10px 16px; }
   }
 </style>
 </head>
 <body>
 <main>
+  <nav class="back-nav"><a class="back-link" href="index.html" aria-label="一覧に戻る">← Back</a></nav>
   <header>
     <div class="ornament" aria-hidden="true">✦ ✦ ✦</div>
     <h1>クリスマスビュッフェ</h1>
@@ -304,9 +320,11 @@
   <section class="tray" aria-label="あなたのお皿">
     <div class="tray-head">
       <h2 id="trayTitle">🍽 あなたのお皿</h2>
-      <button type="button" class="record-btn" id="recordBtn" disabled>ごちそうさま（一覧に記録）</button>
     </div>
     <div class="tray-grid" id="trayGrid"></div>
+    <div class="tray-actions">
+      <button type="button" class="record-btn" id="recordBtn" disabled>ごちそうさま（一覧に記録）</button>
+    </div>
   </section>
 
   <section class="records" id="records" aria-label="みんなのお皿一覧">
@@ -320,6 +338,8 @@
     <textarea class="copy-fallback" id="copyFallback" readonly rows="7" aria-label="コピー用テキスト"></textarea>
     <p class="name-msg" id="copyMsg" role="status"></p>
   </section>
+
+  <nav class="back-nav bottom"><a class="back-link" href="index.html" aria-label="一覧に戻る">← Back</a></nav>
 
   <footer>メリークリスマス！　おかわりは計画的に。</footer>
 </main>
