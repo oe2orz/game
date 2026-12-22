@@ -1,0 +1,963 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>相性ランキング</title>
+<style>
+  * { box-sizing: border-box; }
+  :root{
+    --bg:#0a1026; --bg2:#101a3d; --panel:rgba(23,32,68,.82); --panel2:rgba(31,42,84,.9);
+    --line:rgba(190,200,255,.22); --ink:#f2f0e4; --muted:#b9c0e4; --faint:#8b94c4;
+    --gold:#e8c476; --gold2:#f6dfa8; --rose:#f0a6b8; --aqua:#8fd8d2; --violet:#b9a7f2;
+    --fire:#f29a6b; --earth:#b5cf8a; --air:#a8d8f0; --water:#8fb7f2;
+    --radius:18px;
+  }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+    background:
+      radial-gradient(1100px 600px at 85% -10%, rgba(90,80,180,.45), transparent 60%),
+      radial-gradient(900px 700px at -10% 30%, rgba(30,90,140,.5), transparent 60%),
+      linear-gradient(180deg,#0a1026 0%,#0d1738 55%,#081022 100%);
+    min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .stars{ position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:0; }
+  .stars i{ position:absolute; border-radius:50%; background:#fff; opacity:.7; animation:twinkle 3.4s ease-in-out infinite; }
+  @keyframes twinkle{ 0%,100%{opacity:.25} 50%{opacity:.95} }
+  @media (prefers-reduced-motion: reduce){ .stars i,.wheel{ animation:none !important; } *{ transition:none !important; } }
+  .wrap{ position:relative; z-index:1; max-width:880px; margin:0 auto; padding:28px 18px 64px; }
+
+  header{ text-align:center; padding:18px 0 6px; position:relative; }
+  .wheel{
+    width:150px; height:150px; margin:0 auto 6px; display:block; opacity:.9;
+    animation:spin 90s linear infinite;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg);} }
+  .kicker{ letter-spacing:.35em; font-size:12px; color:var(--gold); margin:0 0 8px; }
+  h1{
+    margin:0; font-size:clamp(34px,8vw,54px); line-height:1.15; font-weight:700;
+    font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;
+    background:linear-gradient(180deg,#fff8e2,var(--gold2) 55%,var(--gold));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .lead{ color:var(--muted); margin:12px auto 0; max-width:560px; line-height:1.8; font-size:15px; }
+  .today{ margin-top:12px; font-size:13px; color:var(--faint); }
+  .today b{ color:var(--gold2); font-weight:600; }
+
+  .steps{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:26px 0 8px; }
+  .step{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:14px 14px 12px; text-align:center;
+  }
+  .step .n{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:28px; height:28px; border-radius:50%; border:1px solid var(--gold);
+    color:var(--gold2); font-family:Georgia,serif; font-size:15px; margin-bottom:8px;
+  }
+  .step h2{ margin:0 0 5px; font-size:15px; }
+  .step p{ margin:0; font-size:12.5px; color:var(--muted); line-height:1.65; }
+  @media (max-width:560px){ .steps{ grid-template-columns:1fr; } .step{ text-align:left; display:flex; gap:12px; align-items:flex-start;} .step .n{ flex:none; margin:2px 0 0;} }
+
+  section.card{
+    background:var(--panel); border:1px solid var(--line); border-radius:22px;
+    padding:22px 20px; margin-top:20px; backdrop-filter:blur(6px);
+    box-shadow:0 18px 50px rgba(0,0,0,.35);
+  }
+  section.card > h2{
+    margin:0 0 4px; font-size:20px;
+    font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;
+  }
+  .sub{ margin:0 0 16px; color:var(--muted); font-size:13.5px; line-height:1.7; }
+
+  input[type="text"], select{
+    width:100%; min-height:44px; border-radius:12px; border:1px solid var(--line);
+    background:rgba(8,13,34,.75); color:var(--ink); padding:10px 12px; font-size:16px;
+    font-family:inherit; outline:none;
+  }
+  input[type="text"]:focus, select:focus{ border-color:var(--gold); box-shadow:0 0 0 3px rgba(232,196,118,.18); }
+  select{ appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23e8c476' stroke-width='2'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center; padding-right:36px; }
+  .remove{
+    width:40px; height:44px; border-radius:12px; border:1px solid var(--line);
+    background:transparent; color:var(--faint); font-size:18px; cursor:pointer;
+  }
+  .remove:hover{ color:var(--rose); border-color:var(--rose); }
+  .remove:disabled{ opacity:.3; cursor:default; }
+  .row-actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+  button{ font-family:inherit; cursor:pointer; }
+  .btn{
+    min-height:48px; padding:12px 22px; border-radius:999px; font-size:15px; font-weight:700;
+    border:1px solid var(--line); background:rgba(255,255,255,.05); color:var(--ink);
+    transition:transform .15s ease, background .15s ease, border-color .15s ease;
+  }
+  .btn:hover{ border-color:var(--gold); }
+  .btn:active{ transform:scale(.98); }
+  .btn.primary{
+    background:linear-gradient(180deg,#f2d491,#dfb45e); color:#2a1e05; border-color:#f2d491;
+    box-shadow:0 8px 26px rgba(232,196,118,.28);
+  }
+  .btn.primary:disabled{ opacity:.45; box-shadow:none; cursor:default; }
+  .btn.grow{ flex:1 1 150px; }
+  .error{ color:var(--rose); font-size:13.5px; margin:12px 0 0; min-height:1em; }
+
+  .pair-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:10px; }
+  .pair{
+    text-align:left; border-radius:16px; border:1px solid var(--line); padding:14px 16px;
+    background:rgba(8,13,34,.55); color:var(--ink); min-height:64px; position:relative;
+    transition:border-color .15s ease, background .15s ease, transform .15s ease;
+  }
+  .pair:hover{ border-color:var(--gold); }
+  .pair .names{ font-size:16px; font-weight:700; line-height:1.5; }
+  .pair .signs{ font-size:12.5px; color:var(--muted); margin-top:2px; }
+  .pair .tag{
+    position:absolute; top:10px; right:12px; font-size:11px; font-weight:700;
+    padding:3px 9px; border-radius:999px; display:none;
+  }
+  .pair.pick-top{ border-color:var(--gold); background:rgba(232,196,118,.14); box-shadow:0 0 0 1px var(--gold) inset; }
+  .pair.pick-top .tag{ display:block; background:var(--gold); color:#2a1e05; }
+  .pair.pick-bottom{ border-color:var(--violet); background:rgba(185,167,242,.14); box-shadow:0 0 0 1px var(--violet) inset; }
+  .pair.pick-bottom .tag{ display:block; background:var(--violet); color:#1c1440; }
+  .pick-label{ font-size:13px; color:var(--muted); margin:18px 0 8px; }
+  .pick-label:first-of-type{ margin-top:0; }
+  .pick-label b{ color:var(--gold2); }
+  .pick-label .violet{ color:var(--violet); }
+  .points{ font-size:12.5px; color:var(--faint); margin-top:14px; line-height:1.7; }
+
+  .verdict{
+    border-radius:18px; padding:18px 20px; text-align:center; margin-bottom:18px;
+    border:1px solid var(--gold); background:linear-gradient(180deg,rgba(232,196,118,.18),rgba(232,196,118,.06));
+  }
+  .verdict.miss{ border-color:var(--line); background:rgba(255,255,255,.04); }
+  .verdict .big{ font-size:clamp(20px,5vw,27px); font-weight:700; font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif; }
+  .verdict .detail{ color:var(--muted); font-size:14px; margin-top:8px; line-height:1.8; }
+  .verdict .score{ color:var(--gold2); font-weight:700; }
+
+  .rank{
+    display:grid; grid-template-columns:56px 1fr auto; gap:14px; align-items:center;
+    padding:16px 6px; border-bottom:1px dashed rgba(190,200,255,.16);
+    opacity:0; transform:translateY(10px); transition:opacity .5s ease, transform .5s ease;
+  }
+  .rank.show{ opacity:1; transform:none; }
+  .rank:last-of-type{ border-bottom:none; }
+  .rank .no{
+    width:52px; height:52px; border-radius:50%; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; border:1px solid var(--line);
+    font-family:Georgia,serif; background:rgba(255,255,255,.04);
+  }
+  .rank .no .num{ font-size:20px; line-height:1; }
+  .rank .no .unit{ font-size:10px; color:var(--faint); letter-spacing:.1em; }
+  .rank.first .no{ border-color:var(--gold); background:radial-gradient(circle at 50% 35%,rgba(246,223,168,.35),rgba(232,196,118,.08)); color:var(--gold2); box-shadow:0 0 24px rgba(232,196,118,.35); }
+  .rank .names{ font-size:17px; font-weight:700; line-height:1.5; }
+  .rank .names .nm{ white-space:nowrap; }
+  .rank .names .heart{ color:var(--rose); margin:0 6px; font-size:14px; }
+  .rank .meta{ font-size:12.5px; color:var(--muted); margin-top:3px; line-height:1.6; }
+  .bar{ height:8px; border-radius:99px; background:rgba(255,255,255,.09); margin-top:9px; overflow:hidden; }
+  .bar i{ display:block; height:100%; width:0; border-radius:99px; background:linear-gradient(90deg,var(--violet),var(--rose),var(--gold)); transition:width 1s cubic-bezier(.2,.8,.2,1); }
+  .rank .pct{ text-align:right; }
+  .rank .pct .v{ font-size:30px; font-weight:700; font-family:Georgia,serif; color:var(--gold2); line-height:1; }
+  .rank .pct .u{ font-size:12px; color:var(--faint); }
+  .comment{ grid-column:2 / 4; font-size:13.5px; color:var(--muted); line-height:1.75; margin-top:-4px; }
+  @media (max-width:560px){
+    .rank{ grid-template-columns:46px 1fr auto; gap:10px; }
+    .rank .no{ width:44px; height:44px; }
+    .rank .pct .v{ font-size:24px; }
+    .comment{ grid-column:1 / 4; }
+  }
+  .tarot{
+    display:inline-flex; align-items:center; gap:7px; margin-top:8px;
+    border:1px solid rgba(232,196,118,.45); border-radius:10px; padding:5px 11px;
+    background:linear-gradient(180deg,rgba(40,30,80,.85),rgba(20,16,48,.85));
+    font-size:12.5px; color:var(--gold2);
+  }
+  .tarot .rn{ font-family:Georgia,serif; color:var(--gold); }
+  .tarot .kw{ color:var(--muted); }
+  .el{ font-weight:700; }
+  .el-fire{ color:var(--fire);} .el-earth{ color:var(--earth);} .el-air{ color:var(--air);} .el-water{ color:var(--water);}
+
+  .secret-block{ padding:20px 0 4px; border-top:1px dashed rgba(190,200,255,.22); }
+  .secret-block:first-of-type{ padding-top:2px; border-top:none; }
+  .secret-block h3{
+    margin:0 0 6px; font-size:17px;
+    font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;
+  }
+  .secret-block .sub{ margin-bottom:14px; }
+  .field-grid{ display:grid; grid-template-columns:1fr 1.15fr; gap:12px; }
+  .field label, .code-label{
+    display:block; margin:0 0 7px; color:var(--muted); font-size:13px; font-weight:700;
+  }
+  textarea{
+    width:100%; border-radius:12px; border:1px solid var(--line);
+    background:rgba(8,13,34,.75); color:var(--ink); padding:11px 12px; font-size:15px;
+    font-family:inherit; line-height:1.6; outline:none; resize:vertical;
+  }
+  textarea:focus{ border-color:var(--gold); box-shadow:0 0 0 3px rgba(232,196,118,.18); }
+  textarea.code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:13px;
+    overflow-wrap:anywhere; word-break:break-all;
+  }
+  .code-label{ margin-top:16px; }
+  .btn:disabled{ opacity:.45; cursor:default; }
+  .secret-roster{ margin-top:14px; }
+  .secret-roster .empty{ margin:0; color:var(--faint); font-size:13.5px; }
+  .secret-member{
+    display:grid; grid-template-columns:40px 1fr auto 40px; gap:10px; align-items:center;
+    padding:10px 0; border-bottom:1px dashed rgba(190,200,255,.16);
+  }
+  .secret-member .moon{
+    width:40px; height:40px; border-radius:50%; border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; color:var(--violet);
+    background:rgba(185,167,242,.1); font-size:19px;
+  }
+  .secret-member .name{ font-weight:700; overflow-wrap:anywhere; }
+  .secret-member .masked{ color:var(--faint); font-size:12.5px; white-space:nowrap; }
+  .secret-count{ color:var(--muted); font-size:13px; margin:12px 0 0; }
+  .secret-code-panel{
+    margin-top:18px; padding-top:16px; border-top:1px dashed rgba(190,200,255,.22);
+  }
+  .secret-code-panel .code-label{ margin-top:0; }
+  @media (max-width:560px){
+    .field-grid{ grid-template-columns:1fr; }
+    .secret-member{ grid-template-columns:38px 1fr 40px; }
+    .secret-member .moon{ width:38px; height:38px; grid-row:span 2; }
+    .secret-member .masked{ grid-column:2; }
+    .secret-member .remove{ grid-row:span 2; }
+  }
+
+  .hidden{ display:none !important; }
+  .toast{
+    position:fixed; left:50%; bottom:calc(24px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    transform:translate(-50%,16px); background:#1d2a5e; color:var(--ink);
+    border:1px solid var(--gold); border-radius:999px; padding:12px 22px; font-size:14px;
+    opacity:0; pointer-events:none; transition:opacity .25s ease, transform .25s ease; z-index:10;
+    box-shadow:0 12px 34px rgba(0,0,0,.45); max-width:calc(100vw - 32px); text-align:center;
+  }
+  .toast.on{ opacity:1; transform:translate(-50%,0); }
+  footer{ text-align:center; color:var(--faint); font-size:12px; margin-top:30px; line-height:1.8; }
+</style>
+</head>
+<body>
+<div class="stars" id="stars" aria-hidden="true"></div>
+<div class="wrap">
+  <header>
+    <svg class="wheel" viewBox="0 0 200 200" aria-hidden="true">
+      <circle cx="100" cy="100" r="96" fill="none" stroke="rgba(232,196,118,.5)" stroke-width="1"/>
+      <circle cx="100" cy="100" r="72" fill="none" stroke="rgba(190,200,255,.35)" stroke-width="1"/>
+      <circle cx="100" cy="100" r="40" fill="none" stroke="rgba(232,196,118,.35)" stroke-width="1"/>
+      <g id="wheelGlyphs" font-size="17" fill="#e8c476" text-anchor="middle"></g>
+      <g id="wheelLines" stroke="rgba(190,200,255,.25)" stroke-width="1"></g>
+      <text x="100" y="108" font-size="24" fill="#f6dfa8" text-anchor="middle">☉</text>
+    </svg>
+    <p class="kicker">星 と タ ロ ッ ト の 占 い ゲ ー ム</p>
+    <h1>相性ランキング</h1>
+    <p class="lead">参加者みんなの星座から、全ペアの相性を占ってランキングにします。<br>結果を見る前に、1位のペアを当ててみてください。星座はコードに隠して集め、結果発表の瞬間まで伏せたまま予想します。</p>
+    <p class="today"><span id="fortunePrefix">今日の運命で占います：</span><b id="todayLabel"></b><span id="roundLabel"></span></p>
+  </header>
+
+  <div class="steps">
+    <div class="step"><span class="n">1</span><div><h2>メンバーを入れる</h2><p>各自がエントリーコードを作り、司会が3〜8人分を集めます。予想中は星座が表示されません。</p></div></div>
+    <div class="step"><span class="n">2</span><div><h2>1位を予想する</h2><p>相性が一番よさそうなペアを選んでください。最下位の予想もできます。</p></div></div>
+    <div class="step"><span class="n">3</span><div><h2>星に聞く</h2><p>エレメントとタロットが導くランキングを発表。結果はコピーしてチャットに貼れます。</p></div></div>
+  </div>
+
+  <!-- STEP 1 -->
+  <section class="card" id="setupCard">
+    <h2>秘匿エントリー</h2>
+    <p class="sub">各自の星座をコードに隠して集めます。予想中は名前だけが表示され、星座は結果発表で初めて明かされます。</p>
+    <div id="secretPanel">
+      <p class="sub">各自が自分のエントリーコードを作って司会へ送り、司会が集めてランキングコードを配ります。コードは見ただけでは読めませんが、解析すれば中身が分かる簡易秘匿です。</p>
+
+      <div class="secret-block">
+        <h3>1. 自分のエントリーコードを作る</h3>
+        <p class="sub">参加する人が、それぞれ自分の名前と星座を入れてください。</p>
+        <div class="field-grid">
+          <div class="field">
+            <label for="secretName">名前</label>
+            <input type="text" id="secretName" maxlength="16" placeholder="名前" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="secretSign">星座</label>
+            <select id="secretSign"></select>
+          </div>
+        </div>
+        <p class="error" id="secretEntryError" role="alert"></p>
+        <div class="row-actions">
+          <button class="btn primary grow" id="makeEntryBtn" type="button">エントリーコードを作る</button>
+          <button class="btn" id="hideEntryBtn" type="button">入力を消して隠す</button>
+        </div>
+        <label class="code-label" for="entryCodeOutput">あなたのエントリーコード（司会へ送ってください）</label>
+        <textarea class="code" id="entryCodeOutput" rows="3" readonly placeholder="ここにコードが表示されます"></textarea>
+        <div class="row-actions">
+          <button class="btn grow" id="copyEntryBtn" type="button" disabled>エントリーコードをコピー</button>
+        </div>
+      </div>
+
+      <div class="secret-block">
+        <h3>2. 司会がエントリーコードを集める</h3>
+        <p class="sub">3〜8人分を取り込んでください。複数人分をまとめて貼っても、一人ずつ追加しても大丈夫です。</p>
+        <label class="code-label" for="entryCodesInput">エントリーコード</label>
+        <textarea class="code" id="entryCodesInput" rows="4" placeholder="AISHOU-ENTRY-v1.…" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+        <p class="error" id="hostError" role="alert"></p>
+        <div class="row-actions">
+          <button class="btn primary grow" id="importEntryBtn" type="button">コードを取り込む</button>
+          <button class="btn" id="clearSecretBtn" type="button">集めた分を消す</button>
+        </div>
+        <div class="secret-roster" id="secretRoster"></div>
+        <p class="secret-count" id="secretCount"></p>
+        <label class="code-label" for="rankingCodeOutput">ランキングコード（参加者全員へ送ってください）</label>
+        <textarea class="code" id="rankingCodeOutput" rows="4" readonly placeholder="3人以上集まると、ここにコードが表示されます"></textarea>
+        <div class="row-actions">
+          <button class="btn grow" id="copyRankingBtn" type="button" disabled>ランキングコードをコピー</button>
+          <button class="btn primary grow" id="secretToPredictBtn" type="button" disabled>予想へ進む →</button>
+        </div>
+      </div>
+
+      <div class="secret-block">
+        <h3>ランキングコードを受け取った人</h3>
+        <p class="sub">司会から届いたコードを貼ると、星座を伏せたまま予想に進めます。</p>
+        <label class="code-label" for="rankingCodeInput">ランキングコード</label>
+        <textarea class="code" id="rankingCodeInput" rows="4" placeholder="AISHOU-RANK-v1.…" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+        <p class="error" id="loadError" role="alert"></p>
+        <div class="row-actions">
+          <button class="btn primary grow" id="loadRankingBtn" type="button">コードを読み込んで予想する →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="card hidden" id="predictCard">
+    <h2>予想タイム</h2>
+    <p class="sub">星が答えを出す前に、あなたの直感を聞かせてください。</p>
+    <p class="pick-label"><b>★ 1位予想</b>　相性が一番よさそうなペアは？</p>
+    <div class="pair-grid" id="topGrid"></div>
+    <p class="pick-label"><span class="violet">☽ 最下位予想</span>（任意）　一番ドキドキしそうなペアは？</p>
+    <div class="pair-grid" id="bottomGrid"></div>
+    <div class="secret-code-panel" id="secretCodePanel">
+      <label class="code-label" for="predictRankingCode">ランキングコード</label>
+      <p class="sub">このコードを参加者全員へ送ると、同じ秘匿メンバー・同じ運命で予想できます。星座は結果発表まで表示されません。</p>
+      <textarea class="code" id="predictRankingCode" rows="4" readonly></textarea>
+      <div class="row-actions">
+        <button class="btn grow" id="copyPredictRankingBtn" type="button">ランキングコードをコピー</button>
+      </div>
+    </div>
+    <p class="points">得点：1位を的中で100点、予想ペアが2位なら50点、3位なら30点。最下位を的中すると＋50点です。</p>
+    <p class="error" id="predictError" role="alert"></p>
+    <div class="row-actions">
+      <button class="btn" id="backBtn" type="button">← 秘匿入力に戻る</button>
+      <button class="btn primary grow" id="revealBtn" type="button">✦ 星に聞く（結果発表）</button>
+    </div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section class="card hidden" id="resultCard">
+    <h2>相性ランキング発表</h2>
+    <p class="sub" id="resultSub"></p>
+    <div class="verdict" id="verdict"></div>
+    <div id="ranking"></div>
+    <div class="row-actions">
+      <button class="btn primary grow" id="copyBtn" type="button">結果をコピーする</button>
+    </div>
+    <div class="row-actions">
+      <button class="btn grow" id="againBtn" type="button">予想を変えてもう一度</button>
+      <button class="btn grow" id="shuffleBtn" type="button">運命シャッフルで再占い</button>
+      <button class="btn grow" id="editBtn" type="button">秘匿入力に戻る</button>
+    </div>
+    <p class="points">「運命シャッフル」は占いの回数が進み、結果が変わります。新しいランキングコードを全員へ送ると、同じランキングで予想できます。</p>
+  </section>
+
+  <footer>相性はエレメント（火・地・風・水）と星座の角度、その日の運命から占っています。<br>当たるも八卦、当たらぬも八卦。仲の良さは星だけでは決まりません。</footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+var SIGNS = [
+  { name:"牡羊座", glyph:"♈", dates:"3/21–4/19",  el:"fire"  },
+  { name:"牡牛座", glyph:"♉", dates:"4/20–5/20",  el:"earth" },
+  { name:"双子座", glyph:"♊", dates:"5/21–6/21",  el:"air"   },
+  { name:"蟹座",   glyph:"♋", dates:"6/22–7/22",  el:"water" },
+  { name:"獅子座", glyph:"♌", dates:"7/23–8/22",  el:"fire"  },
+  { name:"乙女座", glyph:"♍", dates:"8/23–9/22",  el:"earth" },
+  { name:"天秤座", glyph:"♎", dates:"9/23–10/23", el:"air"   },
+  { name:"蠍座",   glyph:"♏", dates:"10/24–11/22",el:"water" },
+  { name:"射手座", glyph:"♐", dates:"11/23–12/21",el:"fire"  },
+  { name:"山羊座", glyph:"♑", dates:"12/22–1/19", el:"earth" },
+  { name:"水瓶座", glyph:"♒", dates:"1/20–2/18",  el:"air"   },
+  { name:"魚座",   glyph:"♓", dates:"2/19–3/20",  el:"water" }
+];
+var EL = { fire:{label:"火",cls:"el-fire"}, earth:{label:"地",cls:"el-earth"}, air:{label:"風",cls:"el-air"}, water:{label:"水",cls:"el-water"} };
+var TAROT = [
+  ["0","愚者","自由な冒険"],["I","魔術師","ときめきの始まり"],["II","女教皇","静かな理解"],
+  ["III","女帝","あたたかな包容"],["IV","皇帝","頼れる安定"],["V","教皇","信頼と約束"],
+  ["VI","恋人","心が通う選択"],["VII","戦車","勢いのある前進"],["VIII","力","やさしい強さ"],
+  ["IX","隠者","深まる対話"],["X","運命の輪","運命的な巡り合わせ"],["XI","正義","バランスの良さ"],
+  ["XII","吊るされた男","新しい視点"],["XIII","死神","関係の生まれ変わり"],["XIV","節制","穏やかな調和"],
+  ["XV","悪魔","惹かれ合う磁力"],["XVI","塔","衝撃的な発見"],["XVII","星","希望の光"],
+  ["XVIII","月","不思議な引力"],["XIX","太陽","明るい笑顔"],["XX","審判","再会と目覚め"],
+  ["XXI","世界","完成された絆"]
+];
+
+/* ---------- deterministic hash ---------- */
+function hashInt(str){
+  var h = 2166136261;
+  for (var i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  h ^= h>>>13; h = Math.imul(h, 0x5bd1e995); h ^= h>>>15;
+  return h>>>0;
+}
+function hash(str){
+  return hashInt(str) / 4294967295;
+}
+function todayStr(){
+  var d = new Date();
+  return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+}
+function parseDateStr(str){
+  var p = String(str).split("-");
+  return new Date(parseInt(p[0],10), parseInt(p[1],10)-1, parseInt(p[2],10));
+}
+function formatDateStr(str){
+  var d = parseDateStr(str);
+  return d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日";
+}
+var WEEK = ["日","月","火","水","木","金","土"];
+
+/* ---------- state ---------- */
+var members = [];
+var round = 1;
+var pickTop = null, pickBottom = null;
+var lastResult = null, lastPoints = 0;
+var secretMembers = [];
+var secretDate = todayStr();
+var rankingCodeCache = { signature:"", code:"" };
+
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return s.replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove("on"); }, 2600);
+}
+function activeDateStr(){
+  return secretDate;
+}
+function updateToday(){
+  var d = parseDateStr(activeDateStr());
+  $("fortunePrefix").textContent = "運命日：";
+  $("todayLabel").textContent = d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日（"+WEEK[d.getDay()]+"）";
+  $("roundLabel").textContent = round > 1 ? "　・　第"+round+"回" : "";
+}
+function copyText(text, message){
+  function done(){ toast(message); }
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); done(); }
+    catch(e){ toast("コピーできませんでした"); }
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, fallback);
+  } else fallback();
+}
+
+/* ---------- zodiac wheel decoration ---------- */
+(function(){
+  var g = $("wheelGlyphs"), lines = $("wheelLines"), NS = "http://www.w3.org/2000/svg";
+  SIGNS.forEach(function(s,i){
+    var a = (i*30 - 90) * Math.PI/180;
+    var t = document.createElementNS(NS,"text");
+    t.setAttribute("x", 100 + 84*Math.cos(a)); t.setAttribute("y", 100 + 84*Math.sin(a) + 6);
+    t.textContent = s.glyph; g.appendChild(t);
+    var a2 = (i*30 - 75) * Math.PI/180;
+    var l = document.createElementNS(NS,"line");
+    l.setAttribute("x1", 100 + 40*Math.cos(a2)); l.setAttribute("y1", 100 + 40*Math.sin(a2));
+    l.setAttribute("x2", 100 + 96*Math.cos(a2)); l.setAttribute("y2", 100 + 96*Math.sin(a2));
+    lines.appendChild(l);
+  });
+  var stars = $("stars");
+  for (var i=0;i<110;i++){
+    var s = document.createElement("i"), sz = Math.random()*2+1;
+    s.style.left = Math.random()*100+"%"; s.style.top = Math.random()*100+"%";
+    s.style.width = sz+"px"; s.style.height = sz+"px";
+    s.style.animationDelay = (Math.random()*3.4)+"s";
+    stars.appendChild(s);
+  }
+})();
+
+/* ---------- secret entry / ranking codes ---------- */
+var ENTRY_PREFIX = "AISHOU-ENTRY-v1.";
+var RANK_PREFIX = "AISHOU-RANK-v1.";
+function utf8Bytes(str){
+  if (window.TextEncoder) return new TextEncoder().encode(str);
+  var encoded = unescape(encodeURIComponent(str)), bytes = new Uint8Array(encoded.length);
+  for (var i=0;i<encoded.length;i++) bytes[i] = encoded.charCodeAt(i);
+  return bytes;
+}
+function utf8String(bytes){
+  if (window.TextDecoder) return new TextDecoder().decode(bytes);
+  var encoded = "";
+  for (var i=0;i<bytes.length;i++) encoded += String.fromCharCode(bytes[i]);
+  return decodeURIComponent(escape(encoded));
+}
+function bytesToB64url(bytes){
+  var binary = "";
+  for (var i=0;i<bytes.length;i+=0x8000){
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i+0x8000));
+  }
+  return btoa(binary).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function b64urlToBytes(text){
+  var b64 = text.replace(/-/g,"+").replace(/_/g,"/");
+  while (b64.length % 4) b64 += "=";
+  var binary = atob(b64), bytes = new Uint8Array(binary.length);
+  for (var i=0;i<binary.length;i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+function randomBytes(length){
+  var bytes = new Uint8Array(length);
+  if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(bytes);
+  else for (var i=0;i<length;i++) bytes[i] = Math.floor(Math.random()*256);
+  return bytes;
+}
+function secretKeystream(salt, length){
+  var saltHex = Array.prototype.map.call(salt, function(b){
+    return ("0"+b.toString(16)).slice(-2);
+  }).join("");
+  var out = new Uint8Array(length), pos = 0, counter = 0;
+  while (pos < length){
+    var h = hashInt("aishou-secret-v1|"+saltHex+"|"+counter);
+    for (var i=0;i<4 && pos<length;i++){
+      out[pos++] = (h >>> (i*8)) & 255;
+    }
+    counter++;
+  }
+  return out;
+}
+function encodeSecretPayload(type, core){
+  var payload = {};
+  Object.keys(core).forEach(function(k){ payload[k] = core[k]; });
+  payload.c = hashInt(JSON.stringify(core)+"|aishou-check").toString(36);
+  var plain = utf8Bytes(JSON.stringify(payload));
+  var salt = randomBytes(8);
+  var stream = secretKeystream(salt, plain.length);
+  var envelope = new Uint8Array(salt.length + plain.length);
+  envelope.set(salt, 0);
+  for (var i=0;i<plain.length;i++) envelope[salt.length+i] = plain[i] ^ stream[i];
+  return (type === "entry" ? ENTRY_PREFIX : RANK_PREFIX) + bytesToB64url(envelope);
+}
+function decodeSecretCode(code, expectedType){
+  var prefix = expectedType === "entry" ? ENTRY_PREFIX : RANK_PREFIX;
+  code = String(code || "").trim();
+  if (code.indexOf(prefix) !== 0) throw new Error("prefix");
+  var envelope = b64urlToBytes(code.slice(prefix.length));
+  if (envelope.length < 10) throw new Error("short");
+  var salt = envelope.subarray(0,8), cipher = envelope.subarray(8);
+  var stream = secretKeystream(salt, cipher.length);
+  var plain = new Uint8Array(cipher.length);
+  for (var i=0;i<cipher.length;i++) plain[i] = cipher[i] ^ stream[i];
+  var payload = JSON.parse(utf8String(plain));
+  if (!payload || payload.v !== 1 || payload.t !== expectedType) throw new Error("type");
+  var check = payload.c;
+  delete payload.c;
+  if (check !== hashInt(JSON.stringify(payload)+"|aishou-check").toString(36)){
+    throw new Error("check");
+  }
+  return payload;
+}
+function normalizeSecretMember(name, sign){
+  name = String(name || "").trim();
+  sign = parseInt(sign, 10);
+  if (!name || name.length > 16 || !(sign >= 0 && sign < 12)) return null;
+  return { name:name, sign:sign };
+}
+function extractCodes(text, type){
+  var pattern = type === "entry"
+    ? /AISHOU-ENTRY-v1\.[A-Za-z0-9_-]+/g
+    : /AISHOU-RANK-v1\.[A-Za-z0-9_-]+/g;
+  return String(text || "").match(pattern) || [];
+}
+function rankingCodeFor(list, dateStr, roundValue){
+  var signature = JSON.stringify({
+    date:dateStr, round:roundValue,
+    members:list.map(function(m){ return [m.name,m.sign]; })
+  });
+  if (rankingCodeCache.signature === signature) return rankingCodeCache.code;
+  var code = encodeSecretPayload("rank", {
+    v:1, t:"rank", date:dateStr, round:roundValue,
+    members:list.map(function(m){ return [m.name,m.sign]; })
+  });
+  rankingCodeCache = { signature:signature, code:code };
+  return code;
+}
+function cloneMembers(list){
+  return list.map(function(m){ return { name:m.name, sign:m.sign }; });
+}
+function renderSecretRoster(){
+  var box = $("secretRoster");
+  box.innerHTML = "";
+  if (!secretMembers.length){
+    var empty = document.createElement("p");
+    empty.className = "empty";
+    empty.textContent = "まだ取り込まれていません。";
+    box.appendChild(empty);
+  } else {
+    secretMembers.forEach(function(m, idx){
+      var row = document.createElement("div"); row.className = "secret-member";
+      var moon = document.createElement("div"); moon.className = "moon"; moon.textContent = "☽";
+      var name = document.createElement("div"); name.className = "name"; name.textContent = m.name;
+      var masked = document.createElement("div"); masked.className = "masked"; masked.textContent = "星座は秘匿中";
+      var rm = document.createElement("button");
+      rm.type = "button"; rm.className = "remove"; rm.textContent = "×";
+      rm.setAttribute("aria-label", m.name+"を削除");
+      rm.addEventListener("click", function(){
+        secretMembers.splice(idx,1);
+        if (!secretMembers.length){ secretDate = todayStr(); round = 1; updateToday(); }
+        renderSecretRoster();
+      });
+      row.appendChild(moon); row.appendChild(name); row.appendChild(masked); row.appendChild(rm);
+      box.appendChild(row);
+    });
+  }
+  var n = secretMembers.length;
+  $("secretCount").textContent = n < 3
+    ? "現在"+n+"人です。あと"+(3-n)+"人集まると予想へ進めます（最大8人）。"
+    : "現在"+n+"人です。ランキングコードを配って、予想へ進めます。";
+  var ready = n >= 3 && n <= 8;
+  $("rankingCodeOutput").value = ready ? rankingCodeFor(secretMembers, secretDate, round) : "";
+  $("copyRankingBtn").disabled = !ready;
+  $("secretToPredictBtn").disabled = !ready;
+}
+(function(){
+  var placeholder = document.createElement("option");
+  placeholder.value = "-1"; placeholder.textContent = "星座を選んでください";
+  $("secretSign").appendChild(placeholder);
+  SIGNS.forEach(function(s, si){
+    var o = document.createElement("option");
+    o.value = si; o.textContent = s.glyph+" "+s.name+"（"+s.dates+"）";
+    $("secretSign").appendChild(o);
+  });
+})();
+$("makeEntryBtn").addEventListener("click", function(){
+  var member = normalizeSecretMember($("secretName").value, $("secretSign").value);
+  if (!member){
+    $("secretEntryError").textContent = "名前と星座を入れてください。";
+    return;
+  }
+  $("secretEntryError").textContent = "";
+  $("entryCodeOutput").value = encodeSecretPayload("entry", {
+    v:1, t:"entry", name:member.name, sign:member.sign
+  });
+  $("copyEntryBtn").disabled = false;
+  toast("エントリーコードを作りました。司会へ送ってください");
+});
+$("hideEntryBtn").addEventListener("click", function(){
+  $("secretName").value = "";
+  $("secretSign").value = "-1";
+  $("entryCodeOutput").value = "";
+  $("copyEntryBtn").disabled = true;
+  $("secretEntryError").textContent = "";
+  toast("入力を消しました");
+});
+$("copyEntryBtn").addEventListener("click", function(){
+  if ($("entryCodeOutput").value){
+    copyText($("entryCodeOutput").value, "エントリーコードをコピーしました");
+  }
+});
+$("importEntryBtn").addEventListener("click", function(){
+  var codes = extractCodes($("entryCodesInput").value, "entry");
+  if (!codes.length){
+    $("hostError").textContent = "エントリーコードが見つかりません。AISHOU-ENTRY-v1. から始まるコードを貼ってください。";
+    return;
+  }
+  var incoming = [];
+  try {
+    codes.forEach(function(code){
+      var payload = decodeSecretCode(code, "entry");
+      var member = normalizeSecretMember(payload.name, payload.sign);
+      if (!member) throw new Error("member");
+      incoming.push(member);
+    });
+  } catch(e){
+    $("hostError").textContent = "読み取れないコードがあります。途中で切れていないか確認してください。";
+    return;
+  }
+  var names = secretMembers.concat(incoming).map(function(m){ return m.name; });
+  if (new Set(names).size !== names.length){
+    $("hostError").textContent = "同じ名前の人がいます。重複したコード、または区別できない名前を確認してください。";
+    return;
+  }
+  if (names.length > 8){
+    $("hostError").textContent = "参加者は8人までです。現在"+secretMembers.length+"人取り込み済みです。";
+    return;
+  }
+  if (!secretMembers.length){
+    secretDate = todayStr();
+    round = 1;
+    updateToday();
+  }
+  secretMembers = secretMembers.concat(incoming);
+  $("entryCodesInput").value = "";
+  $("hostError").textContent = "";
+  renderSecretRoster();
+  toast(incoming.length+"人分を取り込みました。星座は秘匿中です");
+});
+$("clearSecretBtn").addEventListener("click", function(){
+  secretMembers = [];
+  secretDate = todayStr();
+  round = 1;
+  $("entryCodesInput").value = "";
+  $("hostError").textContent = "";
+  updateToday();
+  renderSecretRoster();
+  toast("集めたエントリーを消しました");
+});
+$("copyRankingBtn").addEventListener("click", function(){
+  if ($("rankingCodeOutput").value){
+    copyText($("rankingCodeOutput").value, "ランキングコードをコピーしました");
+  }
+});
+$("copyPredictRankingBtn").addEventListener("click", function(){
+  if ($("predictRankingCode").value){
+    copyText($("predictRankingCode").value, "ランキングコードをコピーしました");
+  }
+});
+$("secretToPredictBtn").addEventListener("click", function(){
+  if (secretMembers.length < 3 || secretMembers.length > 8) return;
+  members = cloneMembers(secretMembers);
+  pickTop = null; pickBottom = null;
+  $("predictError").textContent = "";
+  renderPredict(); show("predictCard");
+});
+$("loadRankingBtn").addEventListener("click", function(){
+  var codes = extractCodes($("rankingCodeInput").value, "rank");
+  if (!codes.length){
+    $("loadError").textContent = "ランキングコードが見つかりません。AISHOU-RANK-v1. から始まるコードを貼ってください。";
+    return;
+  }
+  try {
+    var payload = decodeSecretCode(codes[0], "rank");
+    if (!/^\d{4}-\d{1,2}-\d{1,2}$/.test(payload.date)) throw new Error("date");
+    var parsedDate = parseDateStr(payload.date);
+    var dateParts = payload.date.split("-").map(function(x){ return parseInt(x,10); });
+    if (parsedDate.getFullYear() !== dateParts[0] ||
+        parsedDate.getMonth()+1 !== dateParts[1] ||
+        parsedDate.getDate() !== dateParts[2]) throw new Error("date");
+    if (!Array.isArray(payload.members) || payload.members.length < 3 || payload.members.length > 8){
+      throw new Error("members");
+    }
+    var loaded = payload.members.map(function(pair){
+      if (!Array.isArray(pair)) return null;
+      return normalizeSecretMember(pair[0], pair[1]);
+    });
+    if (loaded.some(function(m){ return !m; })) throw new Error("member");
+    if (new Set(loaded.map(function(m){ return m.name; })).size !== loaded.length){
+      throw new Error("duplicate");
+    }
+    var loadedRound = parseInt(payload.round,10);
+    if (!(loadedRound >= 1 && loadedRound <= 999)) throw new Error("round");
+    secretMembers = cloneMembers(loaded);
+    members = cloneMembers(loaded);
+    secretDate = payload.date;
+    round = loadedRound;
+    $("loadError").textContent = "";
+    pickTop = null; pickBottom = null;
+    $("predictError").textContent = "";
+    updateToday();
+    renderSecretRoster();
+    renderPredict(); show("predictCard");
+    toast("ランキングコードを読み込みました。星座は秘匿中です");
+  } catch(e){
+    $("loadError").textContent = "読み取れないコードです。途中で切れていないか確認してください。";
+  }
+});
+
+/* ---------- compatibility ---------- */
+var EL_MATRIX = {
+  "fire-fire":86,"fire-air":90,"fire-earth":62,"fire-water":58,
+  "earth-earth":84,"earth-water":88,"earth-air":60,
+  "air-air":85,"air-water":64,"water-water":87
+};
+function elBase(a,b){
+  var k1 = a+"-"+b, k2 = b+"-"+a;
+  return EL_MATRIX[k1] !== undefined ? EL_MATRIX[k1] : EL_MATRIX[k2];
+}
+var ASPECTS = [
+  { label:"コンジャンクション（同じ星座）", bonus:8,  note:"価値観がそっくりで、言わなくても伝わる二人" },
+  { label:"セミセクスタイル（30°）",        bonus:0,  note:"少しずつ理解が深まっていく関係" },
+  { label:"セクスタイル（60°）",            bonus:6,  note:"自然に助け合える、風通しのよい関係" },
+  { label:"スクエア（90°）",                bonus:-7, note:"ぶつかるけれど、刺激し合って成長できる二人" },
+  { label:"トライン（120°）",               bonus:10, note:"呼吸が合う、運命的な好相性" },
+  { label:"クインカンクス（150°）",         bonus:-4, note:"分かり合えない部分が、かえって気になる関係" },
+  { label:"オポジション（180°）",           bonus:5,  note:"正反対だからこそ強く惹かれ合う二人" }
+];
+var TIER_COMMENTS = [
+  [92, "星もタロットも太鼓判。今日の二人は無敵です。"],
+  [85, "息ぴったり。一緒にいると運気が上がる組み合わせ。"],
+  [75, "なかなかの好相性。笑いのツボが合う二人です。"],
+  [65, "悪くない相性。少しの気遣いでぐっと近づけます。"],
+  [55, "個性のぶつかり合いが面白い二人。話題は尽きません。"],
+  [0,  "今日はすれ違い気味。でも、意外な化学反応が起きるかも。"]
+];
+function pairKey(a,b){
+  var x = a.name+"|"+a.sign, y = b.name+"|"+b.sign;
+  return x < y ? x+"×"+y : y+"×"+x;
+}
+function judge(a,b){
+  var sa = SIGNS[a.sign], sb = SIGNS[b.sign];
+  var dist = Math.abs(a.sign - b.sign); if (dist > 6) dist = 12 - dist;
+  var aspect = ASPECTS[dist];
+  var seed = activeDateStr()+"#"+round+"#"+pairKey(a,b);
+  var fate = hash(seed);                       /* その日の運命 0..1 */
+  var tarotIdx = Math.floor(hash(seed+"#tarot") * 22);
+  var raw = elBase(sa.el, sb.el) * 0.72 + 18 + aspect.bonus + (fate - 0.5) * 16;
+  var score = Math.max(38, Math.min(99, Math.round(raw)));
+  var comment = TIER_COMMENTS.filter(function(t){ return score >= t[0]; })[0][1];
+  return {
+    a:a, b:b, sa:sa, sb:sb, score:score, tie:fate,
+    aspect:aspect, tarot:TAROT[tarotIdx], tarotIdx:tarotIdx, comment:comment,
+    key:pairKey(a,b)
+  };
+}
+function allPairs(){
+  var out = [];
+  for (var i=0;i<members.length;i++)
+    for (var j=i+1;j<members.length;j++)
+      out.push({ a:members[i], b:members[j], key:pairKey(members[i],members[j]) });
+  return out;
+}
+
+/* ---------- step 2: prediction ---------- */
+function pairLabel(p){
+  return esc(p.a.name)+" × "+esc(p.b.name);
+}
+function pairSigns(p){
+  return "☽ 星座は秘匿中";
+}
+function renderPredict(){
+  $("predictRankingCode").value = rankingCodeFor(members, secretDate, round);
+  var pairs = allPairs();
+  [["topGrid","top"],["bottomGrid","bottom"]].forEach(function(cfg){
+    var grid = $(cfg[0]); grid.innerHTML = "";
+    pairs.forEach(function(p){
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.className = "pair";
+      if (cfg[1]==="top" && pickTop===p.key) btn.classList.add("pick-top");
+      if (cfg[1]==="bottom" && pickBottom===p.key) btn.classList.add("pick-bottom");
+      btn.innerHTML = '<span class="tag">'+(cfg[1]==="top"?"1位予想":"最下位予想")+'</span>'+
+        '<span class="names">'+pairLabel(p)+'</span><div class="signs">'+pairSigns(p)+'</div>';
+      btn.addEventListener("click", function(){
+        if (cfg[1]==="top"){ pickTop = (pickTop===p.key ? null : p.key); if (pickBottom===p.key) pickBottom=null; }
+        else { pickBottom = (pickBottom===p.key ? null : p.key); if (pickTop===p.key) pickTop=null; }
+        $("predictError").textContent = "";
+        renderPredict();
+      });
+      grid.appendChild(btn);
+    });
+  });
+}
+function show(id){
+  ["setupCard","predictCard","resultCard"].forEach(function(x){
+    $(x).classList.toggle("hidden", x!==id);
+  });
+  $(id).scrollIntoView({ behavior:"smooth", block:"start" });
+}
+$("backBtn").addEventListener("click", function(){
+  renderSecretRoster();
+  show("setupCard");
+});
+$("editBtn").addEventListener("click", function(){
+  renderSecretRoster();
+  show("setupCard");
+});
+$("againBtn").addEventListener("click", function(){
+  pickTop = null; pickBottom = null; renderPredict(); show("predictCard");
+});
+$("shuffleBtn").addEventListener("click", function(){
+  round++; updateToday();
+  pickTop = null; pickBottom = null; renderPredict(); show("predictCard");
+  toast("運命シャッフル！第"+round+"回です。新しいランキングコードを全員へ送ってください");
+});
+
+/* ---------- step 3: reveal ---------- */
+$("revealBtn").addEventListener("click", function(){
+  if (!pickTop){
+    $("predictError").textContent = "1位予想のペアを選んでください。"; return;
+  }
+  var results = allPairs().map(function(p){ return judge(p.a,p.b); });
+  results.sort(function(x,y){ return (y.score - x.score) || (y.tie - x.tie); });
+  var usedTarot = {};
+  results.forEach(function(r){
+    while (usedTarot[r.tarotIdx]) r.tarotIdx = (r.tarotIdx + 1) % 22;
+    usedTarot[r.tarotIdx] = true; r.tarot = TAROT[r.tarotIdx];
+  });
+  lastResult = results;
+
+  var topRank = results.findIndex(function(r){ return r.key===pickTop; }) + 1;
+  var bottomHit = pickBottom && results[results.length-1].key === pickBottom;
+  var points = topRank===1 ? 100 : topRank===2 ? 50 : topRank===3 ? 30 : 0;
+  if (bottomHit) points += 50;
+  lastPoints = points;
+
+  var v = $("verdict");
+  var topPair = results[topRank-1];
+  var big, detail;
+  if (topRank === 1){
+    big = "★ 1位予想、的中！";
+    detail = "「"+esc(topPair.a.name)+" × "+esc(topPair.b.name)+"」が本当に1位でした。星の声が聞こえていますね。";
+    v.classList.remove("miss");
+  } else {
+    big = "予想は "+topRank+" 位でした";
+    detail = "あなたの予想「"+esc(topPair.a.name)+" × "+esc(topPair.b.name)+"」は"+topRank+"位（"+topPair.score+"%）。1位は「"+esc(results[0].a.name)+" × "+esc(results[0].b.name)+"」でした。";
+    v.classList.add("miss");
+  }
+  if (pickBottom) detail += bottomHit ? "　最下位予想も的中です！" : "　最下位予想は外れました。";
+  v.innerHTML = '<div class="big">'+big+'</div><div class="detail">'+detail+
+    '<br>あなたの得点：<span class="score">'+points+'点</span></div>';
+
+  $("resultSub").textContent = formatDateStr(activeDateStr())+"の運命・第"+round+"回 ／ 全"+results.length+"ペア";
+
+  var box = $("ranking"); box.innerHTML = "";
+  results.forEach(function(r, i){
+    var row = document.createElement("div");
+    row.className = "rank" + (i===0 ? " first" : "");
+    row.innerHTML =
+      '<div class="no"><span class="num">'+(i+1)+'</span><span class="unit">位</span></div>'+
+      '<div><div class="names"><span class="nm">'+esc(r.a.name)+'</span><span class="heart">♥</span><span class="nm">'+esc(r.b.name)+'</span></div>'+
+      '<div class="meta">'+r.sa.glyph+" "+r.sa.name+'（<span class="el '+EL[r.sa.el].cls+'">'+EL[r.sa.el].label+'</span>） × '+
+        r.sb.glyph+" "+r.sb.name+'（<span class="el '+EL[r.sb.el].cls+'">'+EL[r.sb.el].label+'</span>）　'+esc(r.aspect.label)+'</div>'+
+      '<div class="bar"><i data-w="'+r.score+'"></i></div></div>'+
+      '<div class="pct"><span class="v">'+r.score+'</span><span class="u"> %</span></div>'+
+      '<div class="comment">'+esc(r.aspect.note)+'。'+esc(r.comment)+
+      '<br><span class="tarot"><span class="rn">'+r.tarot[0]+'</span> '+esc(r.tarot[1])+
+      ' <span class="kw">— '+esc(r.tarot[2])+'</span></span></div>';
+    box.appendChild(row);
+    setTimeout(function(){
+      row.classList.add("show");
+      row.querySelector(".bar i").style.width = r.score + "%";
+    }, 180 * i + 60);
+  });
+  show("resultCard");
+});
+
+/* ---------- copy ---------- */
+$("copyBtn").addEventListener("click", function(){
+  if (!lastResult) return;
+  var lines = ["✦ 相性ランキング ✦",
+    formatDateStr(activeDateStr())+"の運命・第"+round+"回", ""];
+  lastResult.forEach(function(r,i){
+    lines.push((i+1)+"位　"+r.a.name+"（"+r.sa.name+"）× "+r.b.name+"（"+r.sb.name+"）　"+r.score+"%");
+    lines.push("　　　タロット："+r.tarot[1]+" — "+r.tarot[2]);
+  });
+  lines.push("", "予想の得点："+lastPoints+"点");
+  copyText(lines.join("\n"), "結果をコピーしました。チャットに貼ってください");
+});
+
+updateToday();
+renderSecretRoster();
+</script>
+</body>
+</html>

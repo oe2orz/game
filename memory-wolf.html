@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>思い出人狼ゲーム</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  :root{
+    --bg:#0d1226; --bg2:#161d3d; --card:#1b2347; --card2:#232c56;
+    --ink:#f2ecdd; --sub:#b9bede; --faint:#8b93bd;
+    --gold:#e8c476; --gold2:#f4dc9e; --red:#e26d5c; --teal:#6fd3c5;
+    --line:rgba(232,196,118,.28); --line2:rgba(185,190,222,.22);
+    --radius:18px;
+  }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Zen Kaku Gothic New",system-ui,sans-serif;
+    background:
+      radial-gradient(900px 500px at 85% -5%, rgba(232,196,118,.16), transparent 60%),
+      radial-gradient(700px 600px at -10% 30%, rgba(80,100,220,.20), transparent 60%),
+      linear-gradient(180deg,var(--bg2),var(--bg) 420px);
+    min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .stars{ position:fixed; inset:0; pointer-events:none; opacity:.55;
+    background-image:
+      radial-gradient(1.5px 1.5px at 12% 18%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 32% 8%, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 54% 22%, #ffeec2 50%, transparent 51%),
+      radial-gradient(1px 1px at 71% 12%, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 88% 30%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 22% 42%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 64% 48%, #ffeec2 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 44% 62%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 92% 66%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 8% 78%, #fff 50%, transparent 51%);
+  }
+  .wrap{ position:relative; max-width:860px; margin:0 auto; padding:22px 16px 64px; }
+  .moon{ position:absolute; top:6px; right:10px; width:64px; height:64px; border-radius:50%;
+    background:radial-gradient(circle at 38% 35%, #fff8e2, var(--gold2) 55%, var(--gold));
+    box-shadow:0 0 42px rgba(232,196,118,.45); opacity:.95; }
+  .moon::after{ content:""; position:absolute; inset:0; border-radius:50%;
+    background:radial-gradient(circle at 68% 62%, rgba(180,140,60,.35) 0 12%, transparent 13%),
+               radial-gradient(circle at 30% 72%, rgba(180,140,60,.3) 0 9%, transparent 10%); }
+  h1{ font-family:"Shippori Mincho B1",serif; font-size:clamp(28px,6vw,42px); margin:6px 84px 4px 0; letter-spacing:.04em; }
+  h1 .wolf{ color:var(--gold); }
+  .lead{ color:var(--sub); line-height:1.8; margin:0 84px 18px 0; font-size:15px; }
+  @media (max-width:560px){ .lead{ margin-right:0; } h1{ margin-right:70px; } .moon{ width:52px;height:52px; } }
+
+  details.rules{ background:rgba(27,35,71,.72); border:1px solid var(--line2); border-radius:var(--radius); padding:4px 18px; margin-bottom:20px; }
+  details.rules summary{ cursor:pointer; font-weight:900; padding:12px 0; min-height:44px; display:flex; align-items:center; }
+  details.rules ol{ margin:0 0 8px; padding-left:1.4em; line-height:1.9; color:var(--sub); font-size:14.5px; }
+  details.rules li b{ color:var(--ink); }
+  details.rules p{ color:var(--sub); font-size:14px; line-height:1.8; margin:6px 0 14px; }
+  .rule-wolf{ color:var(--gold2); font-weight:900; }
+
+  nav.steps{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px; }
+  nav.steps button{
+    flex:1 1 30%; min-height:52px; border-radius:14px; cursor:pointer;
+    border:1px solid var(--line2); background:rgba(27,35,71,.8); color:var(--sub);
+    font-family:inherit; font-weight:900; font-size:14px; padding:8px 6px; line-height:1.35;
+  }
+  nav.steps button .no{ display:block; font-size:11px; color:var(--faint); letter-spacing:.14em; }
+  nav.steps button[aria-selected="true"]{ background:linear-gradient(180deg,var(--card2),var(--card)); color:var(--gold2); border-color:var(--gold); }
+  @media (max-width:560px){ nav.steps button{ flex:1 1 31%; font-size:13px; } }
+
+  section.panel{ display:none; background:rgba(27,35,71,.86); border:1px solid var(--line2); border-radius:22px; padding:22px 20px 26px; }
+  section.panel.active{ display:block; }
+  .panel h2{ font-family:"Shippori Mincho B1",serif; font-size:23px; margin:0 0 6px; }
+  .panel .who{ display:inline-block; font-size:12px; font-weight:900; letter-spacing:.1em; color:#141a38;
+    background:var(--gold); border-radius:999px; padding:3px 12px; margin-bottom:10px; }
+  .panel .who.all{ background:var(--teal); }
+  .desc{ color:var(--sub); line-height:1.85; font-size:14.5px; margin:0 0 18px; }
+  .desc b{ color:var(--ink); }
+
+  .theme-card{
+    text-align:center; border:1px solid var(--line); border-radius:20px; padding:34px 20px 28px;
+    background:radial-gradient(420px 200px at 50% 0%, rgba(232,196,118,.14), transparent 70%), rgba(13,18,38,.55);
+    margin-bottom:16px;
+  }
+  .theme-card .tlabel{ font-size:12px; letter-spacing:.32em; color:var(--gold); font-weight:900; }
+  .theme-card .theme{ font-family:"Shippori Mincho B1",serif; font-size:clamp(22px,5.4vw,32px); font-weight:800; line-height:1.55; margin:12px 0 8px; }
+  .theme-card .thint{ color:var(--faint); font-size:13px; line-height:1.7; }
+  .theme-card.small{ padding:22px 16px 18px; }
+  .theme-card.small .theme{ font-size:clamp(19px,4.6vw,25px); }
+
+  .btnrow{ display:flex; flex-wrap:wrap; gap:10px; margin:14px 0; }
+  button.btn{
+    min-height:50px; border-radius:14px; cursor:pointer; font-family:inherit; font-weight:900; font-size:15px;
+    padding:12px 20px; border:1px solid var(--line2); background:var(--card2); color:var(--ink); flex:1 1 auto;
+  }
+  button.btn.primary{ background:linear-gradient(180deg,var(--gold2),var(--gold)); color:#2a2008; border-color:var(--gold); }
+  button.btn.ghost{ background:transparent; color:var(--sub); }
+  button.btn:active{ transform:translateY(1px); }
+  button.btn:disabled{ opacity:.45; cursor:not-allowed; }
+
+  label.f{ display:block; font-weight:900; font-size:14px; margin:18px 0 8px; }
+  label.f .opt{ color:var(--faint); font-weight:700; font-size:12px; margin-left:6px; }
+  input[type="text"], textarea, select{
+    width:100%; border-radius:12px; border:1px solid var(--line2); background:rgba(13,18,38,.65);
+    color:var(--ink); font-family:inherit; font-size:16px; padding:13px 14px; min-height:50px;
+  }
+  textarea{ line-height:1.75; resize:vertical; }
+  textarea.code{ font-size:12.5px; word-break:break-all; min-height:76px; color:var(--gold2); }
+  input:focus, textarea:focus, select:focus{ outline:2px solid var(--gold); outline-offset:1px; }
+  .count{ text-align:right; color:var(--faint); font-size:12px; margin-top:4px; }
+  .note{ color:var(--faint); font-size:13px; line-height:1.75; margin:8px 0; }
+  .err{ display:none; background:rgba(226,109,92,.14); border:1px solid rgba(226,109,92,.55); color:#ffb9ab;
+    border-radius:12px; padding:12px 14px; font-size:14px; line-height:1.7; margin:12px 0; }
+  .err.show{ display:block; }
+  .ok{ display:none; background:rgba(111,211,197,.12); border:1px solid rgba(111,211,197,.5); color:#b8efe6;
+    border-radius:12px; padding:12px 14px; font-size:14px; line-height:1.7; margin:12px 0; }
+  .ok.show{ display:block; }
+  .outbox{ display:none; margin-top:16px; }
+  .outbox.show{ display:block; }
+
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+  .chip{ border:1px solid var(--line2); background:rgba(13,18,38,.55); border-radius:999px; padding:8px 16px; font-weight:700; font-size:14px; }
+  .chip.pick{ cursor:pointer; min-height:44px; font-family:inherit; color:var(--ink); }
+  .chip.pick[aria-pressed="true"]{ background:var(--gold); color:#2a2008; border-color:var(--gold); font-weight:900; }
+
+  .memory{
+    font-family:"Shippori Mincho B1",serif; font-size:clamp(18px,4.6vw,23px); line-height:1.95;
+    background:rgba(13,18,38,.6); border:1px solid var(--line); border-radius:18px; padding:24px 22px; margin:14px 0;
+    white-space:pre-wrap; word-break:break-word;
+  }
+  .timer{ text-align:center; margin:20px 0 6px; }
+  .timer .clock{ font-family:"Shippori Mincho B1",serif; font-size:clamp(52px,14vw,78px); font-weight:800; letter-spacing:.06em; line-height:1.1; }
+  .timer .clock.warn{ color:var(--red); }
+  .timer .tlabel2{ color:var(--faint); font-size:13px; letter-spacing:.2em; font-weight:900; }
+  .bar{ height:10px; border-radius:999px; background:rgba(185,190,222,.18); overflow:hidden; margin:14px 0 4px; }
+  .bar i{ display:block; height:100%; width:100%; background:linear-gradient(90deg,var(--teal),var(--gold)); border-radius:999px; transition:width .5s linear; }
+
+  .verdict{ text-align:center; padding:26px 16px; border-radius:20px; margin:16px 0; border:1px solid var(--line); background:rgba(13,18,38,.55); }
+  .verdict .vlabel{ font-size:12px; letter-spacing:.3em; color:var(--gold); font-weight:900; }
+  .verdict .vmain{ font-family:"Shippori Mincho B1",serif; font-size:clamp(28px,7vw,40px); font-weight:800; margin:10px 0 6px; }
+  .verdict .vsub{ color:var(--sub); line-height:1.85; font-size:15px; }
+  .tally{ margin:14px 0; }
+  .tally .row{ display:grid; grid-template-columns:minmax(72px,1fr) 2fr auto; gap:10px; align-items:center; padding:9px 0; border-bottom:1px solid rgba(185,190,222,.14); }
+  .tally .nm{ font-weight:900; word-break:break-all; }
+  .tally .track{ height:14px; background:rgba(185,190,222,.16); border-radius:999px; overflow:hidden; }
+  .tally .fill{ height:100%; background:linear-gradient(90deg,#7d8fe0,var(--gold)); border-radius:999px; }
+  .tally .fill.hanged{ background:linear-gradient(90deg,var(--red),#f0a08e); }
+  .tally .votes{ color:var(--sub); font-size:13.5px; white-space:nowrap; }
+  .badge{ display:inline-block; font-size:11px; font-weight:900; border-radius:999px; padding:2px 9px; margin-left:6px; vertical-align:2px; }
+  .badge.wolf{ background:var(--red); color:#2b0f08; }
+  .badge.hang{ background:var(--gold); color:#2a2008; }
+
+  details.tlist{ margin-top:14px; }
+  details.tlist summary{ cursor:pointer; color:var(--sub); font-weight:700; min-height:44px; display:flex; align-items:center; font-size:14px; }
+  details.tlist ol{ color:var(--sub); line-height:2; font-size:14px; padding-left:1.6em; }
+  details.tlist li button{ background:none; border:none; color:var(--sub); font:inherit; cursor:pointer; text-align:left; padding:4px 2px; min-height:36px; }
+  details.tlist li button:hover{ color:var(--gold2); text-decoration:underline; }
+
+  .seg{ display:flex; gap:8px; flex-wrap:wrap; }
+  .seg button{ flex:1; min-height:50px; border-radius:12px; border:1px solid var(--line2); background:rgba(13,18,38,.55);
+    color:var(--sub); font-family:inherit; font-weight:900; font-size:15px; cursor:pointer; }
+  .seg button[aria-pressed="true"]{ background:var(--gold); color:#2a2008; border-color:var(--gold); }
+  footer{ color:var(--faint); font-size:12.5px; line-height:1.8; text-align:center; margin-top:26px; }
+  @media (prefers-reduced-motion: reduce){ *{ transition:none !important; scroll-behavior:auto !important; } }
+</style>
+</head>
+<body>
+<div class="stars" aria-hidden="true"></div>
+<div class="wrap">
+  <div class="moon" aria-hidden="true"></div>
+  <h1>思い出<span class="wolf">人狼</span></h1>
+  <p class="lead">全員が同じお題で思い出を書いて、そのうち1つだけが発表される。その思い出の持ち主――人狼は誰か。嘘をついていいのは、人狼だけ。</p>
+
+  <details class="rules">
+    <summary>遊び方（3〜10人・チャットだけでOK）</summary>
+    <ol>
+      <li><b>司会</b>がお題を決めて「お題コード」をチャットに貼る。答えにくいお題ならパスして別のお題へ。</li>
+      <li><b>全員</b>がお題コードから、名前と思い出を書いて「エントリーコード」を司会に送る。一人称や喋り方はいつもと変えてOK。名前がバレる固有名詞は伏せて。</li>
+      <li><b>司会</b>が全員分を集めて「発表コード」を作り、チャットに貼る。全員が開くと、ランダムに選ばれた1つの思い出だけが表示される。</li>
+      <li>制限時間（10〜15分）で相談する。<span class="rule-wolf">思い出の持ち主＝人狼だけは嘘をついてOK</span>。それ以外の村人は嘘をつかないこと。</li>
+      <li>時間が来たら<b>全員</b>が「誰の思い出か」を選んで投票コードを司会に送る。最得票の人が吊られ、それが人狼なら村人の勝ち、違えば人狼の勝ち。同票1位が複数いたら、その中からくじ引きで1人が吊られます。</li>
+    </ol>
+    <p>コードは見ただけでは中身が読めない形になっていますが、解析すれば読めてしまいます。発表までは中身を見ない、という約束で遊んでください。</p>
+  </details>
+
+  <nav class="steps" role="tablist" aria-label="ゲームのステップ">
+    <button role="tab" data-panel="p1" aria-selected="true"><span class="no">STEP 1</span>お題を決める</button>
+    <button role="tab" data-panel="p2" aria-selected="false"><span class="no">STEP 2</span>思い出を書く</button>
+    <button role="tab" data-panel="p3" aria-selected="false"><span class="no">STEP 3</span>発表と相談</button>
+    <button role="tab" data-panel="p4" aria-selected="false"><span class="no">STEP 4</span>投票する</button>
+    <button role="tab" data-panel="p5" aria-selected="false"><span class="no">STEP 5</span>結果発表</button>
+  </nav>
+
+  <!-- STEP 1 -->
+  <section class="panel active" id="p1">
+    <span class="who">司会用</span>
+    <h2>お題を決める</h2>
+    <p class="desc">お題は20種類からランダムに表示されます。みんなが答えにくそうなお題だったら、遠慮なくパスして別のお題に変えてください。決まったらお題コードを作ってチャットに貼ります。</p>
+    <div class="theme-card">
+      <div class="tlabel">今 回 の お 題</div>
+      <div class="theme" id="themeText"></div>
+      <div class="thint" id="themeHint"></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn ghost" id="passBtn" type="button">これはパス（別のお題へ）</button>
+    </div>
+    <label class="f">相談の制限時間</label>
+    <div class="seg" id="timeSeg" role="group" aria-label="制限時間">
+      <button type="button" data-min="10" aria-pressed="true">10分</button>
+      <button type="button" data-min="12" aria-pressed="false">12分</button>
+      <button type="button" data-min="15" aria-pressed="false">15分</button>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" id="makeThemeBtn" type="button">このお題で決定してコードを作る</button>
+    </div>
+    <div class="outbox" id="themeOut">
+      <label class="f">お題コード<span class="opt">チャットに貼って全員に渡してください</span></label>
+      <textarea class="code" id="themeCode" readonly rows="3"></textarea>
+      <div class="btnrow">
+        <button class="btn" type="button" data-copy="themeCode">お題コードをコピー</button>
+        <button class="btn ghost" type="button" data-goto="p2">自分の思い出を書く →</button>
+      </div>
+    </div>
+    <details class="tlist">
+      <summary>お題の一覧から選ぶ（全20種類）</summary>
+      <ol id="themeList"></ol>
+    </details>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="panel" id="p2">
+    <span class="who all">全員用</span>
+    <h2>思い出を書く</h2>
+    <p class="desc">司会からもらったお題コードを貼ると、お題が表示されます。名前と思い出は先に書いておいても大丈夫です。書き終わったらエントリーコードを作って、司会に送ってください。</p>
+    <label class="f" for="entryThemeCode">お題コード</label>
+    <textarea class="code" id="entryThemeCode" rows="3" placeholder="OM-THEME-… を貼り付け"></textarea>
+    <div class="btnrow"><button class="btn" id="loadThemeBtn" type="button">お題を表示する</button></div>
+    <div class="err" id="entryErr"></div>
+    <div id="entryForm">
+      <div class="theme-card small">
+        <div class="tlabel">お 題</div>
+        <div class="theme" id="entryThemeText">お題コードを貼ると、ここにお題が表示されます</div>
+        <div class="thint" id="entryThemeHint">司会がSTEP 1で作ったコードを上の欄に貼ってください。</div>
+      </div>
+      <label class="f" for="entryName">名前</label>
+      <input type="text" id="entryName" maxlength="20" placeholder="フルネーム" autocomplete="off">
+      <label class="f" for="entryAnswer">思い出<span class="opt">2〜4文くらいが目安</span></label>
+      <textarea id="entryAnswer" rows="6" maxlength="400" placeholder="ここに思い出を書いてください。一人称や喋り方はいつもと変えてOK。名前や場所など、あなただと分かる固有名詞は伏せると盛り上がります。"></textarea>
+      <div class="count"><span id="answerCount">0</span> / 400字</div>
+      <p class="note">言ってもいい範囲の思い出で大丈夫です。無理に重い話にしなくてOK。</p>
+      <div class="btnrow"><button class="btn primary" id="makeEntryBtn" type="button">エントリーコードを作る</button></div>
+      <div class="outbox" id="entryOut">
+        <label class="f">エントリーコード<span class="opt">司会に送ってください（中身は見えません）</span></label>
+        <textarea class="code" id="entryCode" readonly rows="4"></textarea>
+        <div class="btnrow"><button class="btn" type="button" data-copy="entryCode">エントリーコードをコピー</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section class="panel" id="p3">
+    <span class="who">司会用 → 全員用</span>
+    <h2>発表と相談</h2>
+    <p class="desc"><b>司会</b>は全員のエントリーコードを集めて貼り、発表コードを作ってチャットに貼ります。選ばれる思い出はランダムで、司会にも誰のものか分かりません。<b>全員</b>は発表コードを開いて、思い出とタイマーを確認してください。</p>
+
+    <label class="f" for="collectEntries">エントリーコード（司会用）<span class="opt">1行に1人分、まとめて貼ってOK</span></label>
+    <textarea class="code" id="collectEntries" rows="5" placeholder="OM-ENTRY-… を全員分貼り付け"></textarea>
+    <div class="btnrow"><button class="btn" id="checkEntriesBtn" type="button">集まった人数を確認する</button></div>
+    <div class="err" id="collectErr"></div>
+    <div class="ok" id="collectOk"></div>
+    <div class="chips" id="collectNames"></div>
+    <div class="btnrow"><button class="btn primary" id="makeShowBtn" type="button">ランダムに1つの思い出を選んで発表コードを作る</button></div>
+    <div class="outbox" id="showOut">
+      <label class="f">発表コード<span class="opt">チャットに貼って全員に渡してください</span></label>
+      <textarea class="code" id="showCode" readonly rows="4"></textarea>
+      <div class="btnrow"><button class="btn" type="button" data-copy="showCode">発表コードをコピー</button></div>
+    </div>
+
+    <hr style="border:none;border-top:1px solid var(--line2);margin:26px 0">
+    <label class="f" for="openShowCode">発表コード（全員用）</label>
+    <textarea class="code" id="openShowCode" rows="3" placeholder="OM-SHOW-… を貼り付け"></textarea>
+    <div class="btnrow"><button class="btn" id="openShowBtn" type="button">発表された思い出を見る</button></div>
+    <div class="err" id="showErr"></div>
+    <div id="showArea" style="display:none">
+      <div class="theme-card small">
+        <div class="tlabel">お 題</div>
+        <div class="theme" id="showThemeText"></div>
+      </div>
+      <p class="note" style="text-align:center;font-weight:900;color:var(--gold2)">―― 発表された思い出 ――</p>
+      <div class="memory" id="showMemory"></div>
+      <label class="f">参加者<span class="opt">この中の誰かの思い出です</span></label>
+      <div class="chips" id="showNames"></div>
+      <p class="desc">相談スタート。思い出の持ち主＝人狼だけは嘘をついてOK、村人は嘘をつかないこと。質問し合って、誰の思い出か推理してください。</p>
+      <div class="timer">
+        <div class="tlabel2">相 談 タ イ ム</div>
+        <div class="clock" id="clock">10:00</div>
+        <div class="bar"><i id="clockBar"></i></div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" id="timerStartBtn" type="button">タイマースタート</button>
+        <button class="btn ghost" id="timerResetBtn" type="button">リセット</button>
+      </div>
+      <div class="ok" id="timerDone">時間です。全員、STEP 4 で投票してください。</div>
+      <div class="btnrow"><button class="btn" type="button" data-goto="p4">投票へ進む →</button></div>
+    </div>
+  </section>
+
+  <!-- STEP 4 -->
+  <section class="panel" id="p4">
+    <span class="who all">全員用</span>
+    <h2>投票する</h2>
+    <p class="desc">発表コードを貼って、自分の名前と「この人の思い出だと思う人」を選んでください。投票コードを司会に送ります。人狼の人も、バレないように誰かに投票してOKです。</p>
+    <label class="f" for="voteShowCode">発表コード</label>
+    <textarea class="code" id="voteShowCode" rows="3" placeholder="OM-SHOW-… を貼り付け"></textarea>
+    <div class="btnrow"><button class="btn" id="loadVoteBtn" type="button">参加者を表示する</button></div>
+    <div class="err" id="voteErr"></div>
+    <div id="voteForm" style="display:none">
+      <div class="memory" id="voteMemory" style="font-size:16px"></div>
+      <label class="f">自分の名前</label>
+      <div class="chips" id="voterChips"></div>
+      <label class="f">この人の思い出だと思う</label>
+      <div class="chips" id="suspectChips"></div>
+      <div class="btnrow"><button class="btn primary" id="makeVoteBtn" type="button">投票コードを作る</button></div>
+      <div class="outbox" id="voteOut">
+        <label class="f">投票コード<span class="opt">司会に送ってください</span></label>
+        <textarea class="code" id="voteCode" readonly rows="3"></textarea>
+        <div class="btnrow"><button class="btn" type="button" data-copy="voteCode">投票コードをコピー</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 5 -->
+  <section class="panel" id="p5">
+    <span class="who">司会用</span>
+    <h2>結果発表</h2>
+    <p class="desc">発表コードと、全員の投票コードを貼って集計します。最得票の人が吊られ、人狼だったかどうかが明かされます。</p>
+    <label class="f" for="resultShowCode">発表コード</label>
+    <textarea class="code" id="resultShowCode" rows="3" placeholder="OM-SHOW-… を貼り付け"></textarea>
+    <label class="f" for="collectVotes">投票コード<span class="opt">1行に1人分、まとめて貼ってOK</span></label>
+    <textarea class="code" id="collectVotes" rows="5" placeholder="OM-VOTE-… を全員分貼り付け"></textarea>
+    <div class="err" id="resultErr"></div>
+    <div class="btnrow"><button class="btn primary" id="tallyBtn" type="button">集計して結果を発表する</button></div>
+    <div id="resultArea" style="display:none">
+      <div class="verdict">
+        <div class="vlabel">結 果</div>
+        <div class="vmain" id="verdictMain"></div>
+        <div class="vsub" id="verdictSub"></div>
+      </div>
+      <div class="memory" id="resultMemory"></div>
+      <label class="f">得票数</label>
+      <div class="tally" id="tallyList"></div>
+      <label class="f">投票の内訳</label>
+      <div class="chips" id="voteDetail"></div>
+      <div class="btnrow">
+        <button class="btn" id="copyResultBtn" type="button">結果をコピーする</button>
+        <button class="btn ghost" id="againBtn" type="button">もう1回遊ぶ（STEP 1へ）</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>思い出人狼 ― 嘘をついていいのは、思い出の持ち主だけ。</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var THEMES = [
+    { t:"今まででいちばん恥ずかしかった思い出は？", h:"思い出すと今でも顔が熱くなる、あの出来事。" },
+    { t:"今まででいちばん興奮した思い出は？", h:"心臓が跳ね上がった瞬間のことを。" },
+    { t:"これ以上に泣いたことはないと思った思い出は？", h:"涙が止まらなかった日のこと。言える範囲で大丈夫。" },
+    { t:"今まででいちばん笑った思い出は？", h:"お腹が痛くなるほど笑った出来事。" },
+    { t:"今まででいちばん怖かった思い出は？", h:"本気で震えた、あのときのこと。" },
+    { t:"子どもの頃、いちばん夢中になっていたことは？", h:"放課後や休日を全部使っていた、あれ。" },
+    { t:"今まででいちばん美味しかったものと、そのときの思い出は？", h:"味だけじゃなく、誰と・どこで食べたかも。" },
+    { t:"人生でいちばん大きな失敗だと思う思い出は？", h:"今なら笑える失敗でもOK。" },
+    { t:"今まででいちばん嬉しかったプレゼントの思い出は？", h:"もらったものでも、あげたものでも。" },
+    { t:"忘れられない旅の思い出は？", h:"遠くても近所でも、心に残っている旅。" },
+    { t:"今まででいちばんドキドキした思い出は？", h:"恋でも勝負でも、胸が高鳴った瞬間。" },
+    { t:"誰にも言っていない、小さな秘密の思い出は？", h:"ここで言ってもいい範囲の、小さな秘密でOK。" },
+    { t:"今まででいちばん頑張ったと思う思い出は？", h:"自分を褒めたい、あのときのこと。" },
+    { t:"思い出すと今でも胸がきゅっとなる思い出は？", h:"切なさも温かさも、どちらでも。" },
+    { t:"人生でいちばん驚いた出来事は？", h:"予想もしていなかった、あの瞬間。" },
+    { t:"子どもの頃に信じていた、ちょっと変な思い込みは？", h:"いつ・どうやって真実に気づいたかも。" },
+    { t:"今まででいちばん怒った思い出は？", h:"今は笑い話になっている怒りでもOK。" },
+    { t:"偶然の出会いや再会で印象に残っている思い出は？", h:"運命みたいな偶然の話。" },
+    { t:"今まででいちばん後悔している思い出は？", h:"あのときこうしていれば、と思うこと。言える範囲で。" },
+    { t:"クリスマス（または冬）にまつわる思い出は？", h:"雪、イルミネーション、冬のごちそう…何でも。" }
+  ];
+  var KEY = "omoide-jinrou-2026";
+  var state = {
+    themeIdx: Math.floor(Math.random()*THEMES.length),
+    minutes: 10,
+    entryTheme: null,      // decoded theme code
+    show: null,            // decoded show code
+    voter: null, suspect: null,
+    resultText: ""
+  };
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function randId(){ var s=""; var cs="abcdefghjkmnpqrstuvwxyz23456789"; for(var i=0;i<6;i++) s+=cs[Math.floor(Math.random()*cs.length)]; return s; }
+
+  function encode(obj, prefix){
+    var json = JSON.stringify(obj);
+    var bytes = new TextEncoder().encode(json);
+    var out = new Uint8Array(bytes.length);
+    for(var i=0;i<bytes.length;i++) out[i] = bytes[i] ^ KEY.charCodeAt(i % KEY.length) ^ ((i*31) & 0xff);
+    var bin = ""; out.forEach(function(b){ bin += String.fromCharCode(b); });
+    return prefix + btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  }
+  function decode(code, prefix){
+    code = String(code||"").trim();
+    if(code.indexOf(prefix) !== 0) throw new Error("コードの種類が違います（" + prefix + "… で始まるコードを貼ってください）");
+    var b64 = code.slice(prefix.length).replace(/-/g,"+").replace(/_/g,"/");
+    while(b64.length % 4) b64 += "=";
+    var bin = atob(b64);
+    var bytes = new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i) ^ KEY.charCodeAt(i % KEY.length) ^ ((i*31) & 0xff);
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+  function extractCodes(text, prefix){
+    var re = new RegExp(prefix.replace(/-/g,"\\-") + "[A-Za-z0-9\\-_]+", "g");
+    return String(text||"").match(re) || [];
+  }
+  function showErr(id, msg){ var e=$(id); e.textContent=msg; e.classList.add("show"); }
+  function hideErr(id){ $(id).classList.remove("show"); }
+  function copyText(text, btn){
+    function done(){ if(btn){ var o=btn.textContent; btn.textContent="コピーしました ✓"; setTimeout(function(){ btn.textContent=o; },1600); } }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+    } else fallback();
+    function fallback(){
+      var ta=document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); done(); }catch(e){}
+      document.body.removeChild(ta);
+    }
+  }
+
+  /* tabs */
+  var tabBtns = document.querySelectorAll("nav.steps button");
+  function gotoPanel(id){
+    tabBtns.forEach(function(b){ b.setAttribute("aria-selected", b.dataset.panel===id ? "true" : "false"); });
+    document.querySelectorAll("section.panel").forEach(function(s){ s.classList.toggle("active", s.id===id); });
+    if(id === "p2" && $("entryThemeCode").value.trim()) loadEntryTheme(false);
+    window.scrollTo({ top:0, behavior:"smooth" });
+  }
+  tabBtns.forEach(function(b){ b.addEventListener("click", function(){ gotoPanel(b.dataset.panel); }); });
+  document.querySelectorAll("[data-goto]").forEach(function(b){ b.addEventListener("click", function(){ gotoPanel(b.dataset.goto); }); });
+  document.querySelectorAll("[data-copy]").forEach(function(b){
+    b.addEventListener("click", function(){ copyText($(b.dataset.copy).value, b); });
+  });
+
+  /* STEP 1 */
+  function renderTheme(){
+    $("themeText").textContent = THEMES[state.themeIdx].t;
+    $("themeHint").textContent = THEMES[state.themeIdx].h;
+  }
+  renderTheme();
+  $("passBtn").addEventListener("click", function(){
+    var next = state.themeIdx;
+    while(next === state.themeIdx) next = Math.floor(Math.random()*THEMES.length);
+    state.themeIdx = next; renderTheme();
+    $("themeOut").classList.remove("show");
+  });
+  var list = $("themeList");
+  THEMES.forEach(function(th, i){
+    var li = document.createElement("li");
+    var b = document.createElement("button"); b.type="button"; b.textContent = th.t;
+    b.addEventListener("click", function(){ state.themeIdx=i; renderTheme(); $("themeOut").classList.remove("show"); window.scrollTo({top:0,behavior:"smooth"}); });
+    li.appendChild(b); list.appendChild(li);
+  });
+  $("timeSeg").querySelectorAll("button").forEach(function(b){
+    b.addEventListener("click", function(){
+      state.minutes = parseInt(b.dataset.min,10);
+      $("timeSeg").querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", x===b ? "true":"false"); });
+    });
+  });
+  $("makeThemeBtn").addEventListener("click", function(){
+    var code = encode({ type:"theme", sid:randId(), theme:state.themeIdx, minutes:state.minutes }, "OM-THEME-");
+    $("themeCode").value = code;
+    $("themeOut").classList.add("show");
+    $("entryThemeCode").value = code;
+    loadEntryTheme(false);
+  });
+
+  /* STEP 2 */
+  $("entryAnswer").addEventListener("input", function(){ $("answerCount").textContent = this.value.length; });
+  function loadEntryTheme(reportError){
+    hideErr("entryErr");
+    try{
+      var d = decode($("entryThemeCode").value, "OM-THEME-");
+      if(d.type!=="theme" || !THEMES[d.theme]) throw new Error("お題コードが正しくありません");
+      state.entryTheme = d;
+      $("entryThemeText").textContent = THEMES[d.theme].t;
+      $("entryThemeHint").textContent = THEMES[d.theme].h;
+      $("entryOut").classList.remove("show");
+      return true;
+    }catch(e){
+      if(reportError) showErr("entryErr", "お題コードを読み取れませんでした。司会からもらったコードをそのまま貼ってください。名前と思い出はそのまま書いておけます。");
+      return false;
+    }
+  }
+  $("loadThemeBtn").addEventListener("click", function(){ loadEntryTheme(true); });
+  $("entryThemeCode").addEventListener("input", function(){
+    state.entryTheme = null;
+    if(this.value.trim()) loadEntryTheme(false);
+  });
+  $("makeEntryBtn").addEventListener("click", function(){
+    hideErr("entryErr");
+    var name = $("entryName").value.trim();
+    var answer = $("entryAnswer").value.trim();
+    if(!state.entryTheme && !loadEntryTheme(false)){ showErr("entryErr","お題コードがまだ読み込めていません。司会からもらったコードを上の欄に貼ってください（書いた名前と思い出は消えません）。"); return; }
+    if(!name){ showErr("entryErr","名前を入れてください。"); return; }
+    if(answer.length < 10){ showErr("entryErr","思い出をもう少し書いてください（10字以上）。"); return; }
+    var code = encode({ type:"entry", sid:state.entryTheme.sid, theme:state.entryTheme.theme,
+      minutes:state.entryTheme.minutes, name:name, answer:answer }, "OM-ENTRY-");
+    $("entryCode").value = code;
+    $("entryOut").classList.add("show");
+  });
+
+  /* STEP 3 : collect */
+  function parseEntries(){
+    var codes = extractCodes($("collectEntries").value, "OM-ENTRY-");
+    var entries = [], bad = 0;
+    codes.forEach(function(c){
+      try{ var d = decode(c, "OM-ENTRY-"); if(d.type==="entry" && d.name && d.answer) entries.push(d); else bad++; }
+      catch(e){ bad++; }
+    });
+    return { entries:entries, bad:bad };
+  }
+  function validateEntries(entries){
+    if(entries.length < 3) return "エントリーが" + entries.length + "人分です。3人以上集まってから発表してください。";
+    if(entries.length > 10) return "エントリーが多すぎます（最大10人まで）。";
+    var sid = entries[0].sid, names = {};
+    for(var i=0;i<entries.length;i++){
+      if(entries[i].sid !== sid) return "別のお題コードのエントリーが混ざっています。全員同じお題コードで書いたものか確認してください。";
+      if(names[entries[i].name]) return "「" + entries[i].name + "」さんのエントリーが重複しています。";
+      names[entries[i].name] = true;
+    }
+    return null;
+  }
+  $("checkEntriesBtn").addEventListener("click", function(){
+    hideErr("collectErr"); $("collectOk").classList.remove("show");
+    var r = parseEntries();
+    if(!r.entries.length){ showErr("collectErr","エントリーコードが見つかりません。OM-ENTRY-… で始まるコードを貼ってください。"); return; }
+    $("collectNames").innerHTML = r.entries.map(function(e){ return '<span class="chip">' + esc(e.name) + " さん</span>"; }).join("");
+    var v = validateEntries(r.entries);
+    if(v){ showErr("collectErr", v); return; }
+    var ok = $("collectOk");
+    ok.textContent = r.entries.length + "人分集まりました。全員そろったら、下のボタンで発表コードを作ってください。" + (r.bad ? "（読み取れないコードが" + r.bad + "件ありました）" : "");
+    ok.classList.add("show");
+  });
+  $("makeShowBtn").addEventListener("click", function(){
+    hideErr("collectErr");
+    var r = parseEntries();
+    var v = validateEntries(r.entries);
+    if(v){ showErr("collectErr", v); return; }
+    var wolfIdx = Math.floor(Math.random()*r.entries.length);
+    var wolf = r.entries[wolfIdx];
+    var code = encode({ type:"show", sid:wolf.sid, theme:wolf.theme, minutes:wolf.minutes || 10,
+      names:r.entries.map(function(e){ return e.name; }), memory:wolf.answer, wolf:wolf.name }, "OM-SHOW-");
+    $("showCode").value = code;
+    $("showOut").classList.add("show");
+    $("openShowCode").value = code;
+    $("voteShowCode").value = code;
+    $("resultShowCode").value = code;
+  });
+
+  /* STEP 3 : open + timer */
+  var timer = { total:600, left:600, id:null, running:false };
+  function fmt(s){ return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); }
+  function renderClock(){
+    var c = $("clock"); c.textContent = fmt(timer.left);
+    c.classList.toggle("warn", timer.left <= 60 && timer.left > 0);
+    $("clockBar").style.width = (timer.total ? (timer.left/timer.total*100) : 0) + "%";
+  }
+  function beep(){
+    try{
+      var ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [0, .35, .7].forEach(function(t){
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = 880; o.type = "sine";
+        g.gain.setValueAtTime(.18, ctx.currentTime + t);
+        g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + t + .3);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + .32);
+      });
+    }catch(e){}
+  }
+  function stopTimer(){ if(timer.id) clearInterval(timer.id); timer.id=null; timer.running=false; $("timerStartBtn").textContent="タイマースタート"; }
+  $("timerStartBtn").addEventListener("click", function(){
+    if(timer.running){ stopTimer(); this.textContent="再開する"; return; }
+    if(timer.left <= 0) timer.left = timer.total;
+    $("timerDone").classList.remove("show");
+    timer.running = true; this.textContent = "一時停止";
+    var endAt = Date.now() + timer.left*1000;
+    timer.id = setInterval(function(){
+      timer.left = Math.max(0, Math.round((endAt - Date.now())/1000));
+      renderClock();
+      if(timer.left <= 0){ stopTimer(); $("timerDone").classList.add("show"); beep(); }
+    }, 250);
+  });
+  $("timerResetBtn").addEventListener("click", function(){
+    stopTimer(); timer.left = timer.total; renderClock(); $("timerDone").classList.remove("show");
+  });
+  function openShow(codeText, errId){
+    var d = decode(codeText, "OM-SHOW-");
+    if(d.type!=="show" || !THEMES[d.theme] || !d.names || !d.memory) throw new Error("bad show code");
+    state.show = d;
+    return d;
+  }
+  $("openShowBtn").addEventListener("click", function(){
+    hideErr("showErr");
+    try{
+      var d = openShow($("openShowCode").value);
+      $("showThemeText").textContent = THEMES[d.theme].t;
+      $("showMemory").textContent = d.memory;
+      $("showNames").innerHTML = d.names.map(function(n){ return '<span class="chip">' + esc(n) + " さん</span>"; }).join("");
+      $("showArea").style.display = "block";
+      stopTimer(); timer.total = (d.minutes || 10) * 60; timer.left = timer.total; renderClock();
+      $("timerDone").classList.remove("show");
+      $("voteShowCode").value = $("openShowCode").value.trim();
+      $("resultShowCode").value = $("openShowCode").value.trim();
+    }catch(e){ showErr("showErr","発表コードを読み取れませんでした。司会からもらったコードをそのまま貼ってください。"); }
+  });
+
+  /* STEP 4 */
+  function renderVoteChips(){
+    var d = state.show;
+    $("voterChips").innerHTML = "";
+    $("suspectChips").innerHTML = "";
+    d.names.forEach(function(n){
+      var b = document.createElement("button"); b.type="button"; b.className="chip pick";
+      b.textContent = n + " さん"; b.setAttribute("aria-pressed", state.voter===n ? "true":"false");
+      b.addEventListener("click", function(){
+        state.voter = n; if(state.suspect === n) state.suspect = null;
+        renderVoteChips(); $("voteOut").classList.remove("show");
+      });
+      $("voterChips").appendChild(b);
+    });
+    d.names.forEach(function(n){
+      if(!state.voter || n === state.voter) return;
+      var b = document.createElement("button"); b.type="button"; b.className="chip pick";
+      b.textContent = n + " さん"; b.setAttribute("aria-pressed", state.suspect===n ? "true":"false");
+      b.addEventListener("click", function(){
+        state.suspect = n; renderVoteChips(); $("voteOut").classList.remove("show");
+      });
+      $("suspectChips").appendChild(b);
+    });
+    if(!state.voter){
+      var p = document.createElement("span"); p.className="note"; p.textContent="先に自分の名前を選んでください";
+      $("suspectChips").appendChild(p);
+    }
+  }
+  $("loadVoteBtn").addEventListener("click", function(){
+    hideErr("voteErr");
+    try{
+      var d = openShow($("voteShowCode").value);
+      state.voter = null; state.suspect = null;
+      $("voteMemory").textContent = "「" + THEMES[d.theme].t + "」\n" + d.memory;
+      $("voteForm").style.display = "block";
+      $("voteOut").classList.remove("show");
+      renderVoteChips();
+    }catch(e){ showErr("voteErr","発表コードを読み取れませんでした。司会からもらったコードをそのまま貼ってください。"); }
+  });
+  $("makeVoteBtn").addEventListener("click", function(){
+    hideErr("voteErr");
+    if(!state.show){ showErr("voteErr","先に発表コードを読み込んでください。"); return; }
+    if(!state.voter){ showErr("voteErr","自分の名前を選んでください。"); return; }
+    if(!state.suspect){ showErr("voteErr","「この人の思い出だと思う人」を選んでください。"); return; }
+    var code = encode({ type:"vote", sid:state.show.sid, voter:state.voter, suspect:state.suspect }, "OM-VOTE-");
+    $("voteCode").value = code;
+    $("voteOut").classList.add("show");
+  });
+
+  /* STEP 5 */
+  $("tallyBtn").addEventListener("click", function(){
+    hideErr("resultErr");
+    var d;
+    try{ d = openShow($("resultShowCode").value); }
+    catch(e){ showErr("resultErr","発表コードを読み取れませんでした。"); return; }
+    var codes = extractCodes($("collectVotes").value, "OM-VOTE-");
+    var votes = {}, bad = 0;
+    codes.forEach(function(c){
+      try{
+        var v = decode(c, "OM-VOTE-");
+        if(v.type!=="vote" || v.sid!==d.sid || d.names.indexOf(v.voter)<0 || d.names.indexOf(v.suspect)<0 || v.voter===v.suspect) bad++;
+        else votes[v.voter] = v.suspect;
+      }catch(e){ bad++; }
+    });
+    var voters = Object.keys(votes);
+    if(voters.length < 3){ showErr("resultErr","投票コードが" + voters.length + "人分です。全員分（最低3人分）集まってから集計してください。" + (bad ? " 読み取れない／別の回のコードが" + bad + "件ありました。" : "")); return; }
+    var tally = {};
+    d.names.forEach(function(n){ tally[n]=0; });
+    voters.forEach(function(v){ tally[votes[v]]++; });
+    var max = Math.max.apply(null, d.names.map(function(n){ return tally[n]; }));
+    var top = d.names.filter(function(n){ return tally[n]===max; });
+    var hanged, tieNote = "";
+    if(top.length === 1){ hanged = top[0]; }
+    else{
+      /* deterministic draw from the vote set, so re-tallying gives the same result */
+      var seed = 0, s = voters.sort().map(function(v){ return v+">"+votes[v]; }).join("|") + d.sid;
+      for(var i=0;i<s.length;i++) seed = ((seed*31) + s.charCodeAt(i)) >>> 0;
+      hanged = top[seed % top.length];
+      tieNote = "同票1位が" + top.length + "人いたため、くじ引きで決まりました。";
+    }
+    var villageWin = (hanged === d.wolf);
+    $("verdictMain").textContent = villageWin ? "村人の勝ち" : "人狼の勝ち";
+    $("verdictSub").innerHTML =
+      "吊られたのは <b>" + esc(hanged) + " さん</b>（" + max + "票）。" + esc(tieNote) + "<br>" +
+      "この思い出の持ち主＝人狼は <b>" + esc(d.wolf) + " さん</b> でした。" +
+      (villageWin ? "<br>見事、人狼を見つけました。" : "<br>人狼は最後までバレませんでした。");
+    $("resultMemory").textContent = "「" + THEMES[d.theme].t + "」\n" + d.memory + "\n―― " + d.wolf + " さんの思い出";
+    var sorted = d.names.slice().sort(function(a,b){ return tally[b]-tally[a]; });
+    $("tallyList").innerHTML = sorted.map(function(n){
+      var pct = voters.length ? Math.round(tally[n]/voters.length*100) : 0;
+      return '<div class="row"><div class="nm">' + esc(n) + " さん" +
+        (n===hanged ? '<span class="badge hang">吊られた</span>' : "") +
+        (n===d.wolf ? '<span class="badge wolf">人狼</span>' : "") +
+        '</div><div class="track"><div class="fill' + (n===hanged ? " hanged":"") + '" style="width:' + pct + '%"></div></div>' +
+        '<div class="votes">' + tally[n] + "票</div></div>";
+    }).join("");
+    $("voteDetail").innerHTML = voters.map(function(v){
+      return '<span class="chip">' + esc(v) + " → " + esc(votes[v]) + "</span>";
+    }).join("");
+    var missing = d.names.filter(function(n){ return !votes[n]; });
+    state.resultText =
+      "【思い出人狼 結果】\nお題：" + THEMES[d.theme].t + "\n思い出：" + d.memory + "\n" +
+      "人狼：" + d.wolf + " さん／吊られた人：" + hanged + " さん（" + max + "票）" + (tieNote ? " ※" + tieNote : "") + "\n" +
+      (villageWin ? "村人の勝ち！" : "人狼の勝ち！") + "\n" +
+      "得票：" + sorted.map(function(n){ return n + " " + tally[n] + "票"; }).join("、") +
+      (missing.length ? "\n（未投票：" + missing.join("、") + "）" : "");
+    $("resultArea").style.display = "block";
+    $("resultArea").scrollIntoView({ behavior:"smooth", block:"start" });
+  });
+  $("copyResultBtn").addEventListener("click", function(){ copyText(state.resultText, this); });
+  $("againBtn").addEventListener("click", function(){
+    var next = state.themeIdx;
+    while(next === state.themeIdx) next = Math.floor(Math.random()*THEMES.length);
+    state.themeIdx = next; renderTheme();
+    $("themeOut").classList.remove("show");
+    gotoPanel("p1");
+  });
+
+  renderClock();
+})();
+</script>
+</body>
+</html>
