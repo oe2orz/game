@@ -1,0 +1,1201 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>3ターンだけ君が好き</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#e9eefb; --bg2:#dfe7f8; --card:rgba(255,255,255,.82); --card2:rgba(255,255,255,.6);
+--ink:#1d2440; --sub:#55608a; --line:rgba(70,85,150,.28);
+--pink:#d94f7e; --pink-soft:#f7c9d8; --gold:#a87b1e; --blue:#3456c9;
+--btn:#26336b; --btn-ink:#fff; --field:#fff; --warn:#b3261e; --ok:#1c7a4d;
+--shadow:0 18px 44px rgba(38,51,107,.16);
+}
+@media (prefers-color-scheme: dark){
+:root{
+--bg:#0a1026; --bg2:#101a3d; --card:rgba(22,31,66,.86); --card2:rgba(22,31,66,.55);
+--ink:#eef1ff; --sub:#a9b4dd; --line:rgba(150,168,235,.3);
+--pink:#ff8fab; --pink-soft:#5a2a44; --gold:#e8c476; --blue:#93aaff;
+--btn:#eef1ff; --btn-ink:#141c40; --field:#0d1531; --warn:#ff9d94; --ok:#7fe0b2;
+--shadow:0 18px 44px rgba(0,0,0,.45);
+}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+margin:0; color:var(--ink);
+font-family:"Zen Kaku Gothic New",system-ui,sans-serif;
+background:
+radial-gradient(1.5px 1.5px at 12% 8%, var(--pink) 50%, transparent 51%),
+radial-gradient(1px 1px at 84% 14%, var(--blue) 50%, transparent 51%),
+radial-gradient(1.5px 1.5px at 68% 4%, var(--gold) 50%, transparent 51%),
+radial-gradient(1px 1px at 30% 22%, var(--blue) 50%, transparent 51%),
+radial-gradient(1px 1px at 94% 38%, var(--pink) 50%, transparent 51%),
+radial-gradient(1.5px 1.5px at 6% 46%, var(--gold) 50%, transparent 51%),
+linear-gradient(180deg,var(--bg),var(--bg2));
+background-attachment:fixed;
+min-height:100vh;
+padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+.ripples{position:fixed;right:-140px;bottom:-160px;width:420px;height:420px;pointer-events:none;opacity:.5}
+.ripples i{position:absolute;inset:0;border:1px solid var(--line);border-radius:50%}
+.ripples i:nth-child(2){inset:52px}.ripples i:nth-child(3){inset:104px}.ripples i:nth-child(4){inset:156px}
+main{position:relative;max-width:720px;margin:0 auto;padding:28px 18px 64px}
+.vertical{
+position:absolute;top:34px;right:-56px;writing-mode:vertical-rl;letter-spacing:.42em;
+font-family:"Shippori Mincho B1",serif;font-size:13px;color:var(--sub);
+}
+@media(max-width:859px){.vertical{display:none}}
+h1{
+font-family:"Shippori Mincho B1",serif;font-weight:800;
+font-size:clamp(30px,7.4vw,46px);line-height:1.35;margin:6px 0 10px;letter-spacing:.02em;
+}
+h1>.accent{color:var(--pink)}
+.lead{color:var(--sub);line-height:1.9;margin:0 0 8px;font-size:15.5px;max-width:36em}
+.lead b{color:var(--ink)}
+.card{
+background:var(--card);border:1px solid var(--line);border-radius:20px;
+padding:22px;margin-top:20px;box-shadow:var(--shadow);backdrop-filter:blur(6px);
+}
+h2{font-family:"Shippori Mincho B1",serif;font-size:22px;margin:0 0 6px;letter-spacing:.03em}
+h3{font-size:15px;margin:20px 0 8px}
+p{line-height:1.85}
+.sub{color:var(--sub);font-size:14px;line-height:1.8}
+.tabs{display:flex;gap:8px;margin-top:22px}
+.tabs button{
+flex:1;min-height:50px;border-radius:14px;border:1px solid var(--line);
+background:var(--card2);color:var(--sub);font:inherit;font-weight:700;font-size:15px;cursor:pointer;padding:10px 6px;
+}
+.tabs button[aria-selected="true"]{background:var(--btn);color:var(--btn-ink);border-color:transparent}
+.subtabs{display:flex;gap:8px;margin:16px 0 4px}
+.subtabs button{
+flex:1;min-height:44px;border-radius:999px;border:1px solid var(--line);
+background:transparent;color:var(--sub);font:inherit;font-weight:700;font-size:14px;cursor:pointer;padding:8px 6px;
+}
+.subtabs button[aria-selected="true"]{background:var(--pink-soft);color:var(--ink);border-color:var(--pink)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+@media(max-width:480px){.grid{grid-template-columns:1fr 1fr;gap:10px}}
+label{display:block;font-size:13px;font-weight:700;color:var(--sub);margin-bottom:6px}
+input,select,textarea{
+width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);
+background:var(--field);color:var(--ink);font:inherit;font-size:16px;padding:11px 13px;
+}
+textarea{min-height:96px;resize:vertical;line-height:1.8}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.code-input{letter-spacing:.5em;text-align:center;font-weight:900;font-size:22px}
+.btn{
+display:inline-flex;align-items:center;justify-content:center;gap:8px;
+min-height:52px;padding:12px 22px;border-radius:14px;border:1px solid transparent;
+background:var(--btn);color:var(--btn-ink);font:inherit;font-weight:900;font-size:16px;cursor:pointer;width:100%;
+}
+.btn.pink{background:var(--pink);color:#fff}
+@media (prefers-color-scheme: dark){.btn.pink{color:#2a0f1c}}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.small{width:auto;min-height:44px;padding:9px 16px;font-size:14px;border-radius:999px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btnrow{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.btnrow>.btn{flex:1;min-width:140px}
+.err{color:var(--warn);font-weight:700;font-size:14px;min-height:1.4em;margin:10px 0 0}
+.status{color:var(--ok);font-weight:700;font-size:14px;min-height:1.4em;margin:10px 0 0}
+.copybox{margin-top:14px}
+.copybox textarea{min-height:104px;font-size:14px}
+.hidden{display:none!important}
+/* solo cast profiles */
+.profiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.profile{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card2);line-height:1.65}
+.profile>.pname{font-weight:900;font-size:15px}
+.profile>.pname>.tag{color:var(--pink);font-size:12px;margin-left:6px;letter-spacing:.06em}
+.profile>.ptrait{color:var(--sub);font-size:13.5px;margin-top:2px}
+.profile.me{border-color:var(--blue)}
+.profile.target{border-color:var(--pink);background:var(--pink-soft)}
+details.profiles-box{margin-top:16px;border-top:1px dashed var(--line);padding-top:12px}
+details.profiles-box>summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--sub);min-height:32px}
+/* secret card */
+.secret{
+text-align:center;padding:30px 22px;border:1px solid var(--pink);border-radius:20px;
+background:linear-gradient(180deg,var(--card),var(--card2));margin-top:18px;position:relative;overflow:hidden;
+}
+.secret::before{content:"";position:absolute;inset:10px;border:1px dashed var(--line);border-radius:14px;pointer-events:none}
+.who-label{color:var(--sub);font-size:13px;letter-spacing:.3em;font-weight:700}
+.who{
+font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:clamp(34px,9vw,52px);
+margin:8px 0 2px;color:var(--pink);line-height:1.3;
+}
+.secret-note{font-family:"Shippori Mincho B1",serif;font-size:17px;line-height:1.95;margin:14px 8px 0}
+.rules{margin:16px 0 0;padding:0;list-style:none}
+.rules li{padding:9px 0 9px 30px;position:relative;line-height:1.75;border-bottom:1px dashed var(--line);font-size:14.5px}
+.rules li:last-child{border-bottom:none}
+.rules li::before{content:"";position:absolute;left:4px;top:17px;width:9px;height:9px;border-radius:50%;background:var(--pink)}
+.rules b{color:var(--pink)}
+/* turns / questions */
+.hearts{display:flex;gap:10px;align-items:center;margin:4px 0 2px}
+.hearts svg{width:26px;height:26px;fill:none;stroke:var(--sub);stroke-width:1.6}
+.hearts svg.on{fill:var(--pink);stroke:var(--pink)}
+.hearts svg.done{fill:var(--pink-soft);stroke:var(--pink)}
+.turn-note{color:var(--sub);font-size:13px;font-weight:700;margin-left:4px}
+.qkind{color:var(--gold);font-size:12.5px;font-weight:900;letter-spacing:.22em;margin-top:14px}
+.question{
+font-family:"Shippori Mincho B1",serif;font-weight:800;
+font-size:clamp(24px,6.2vw,34px);line-height:1.55;margin:6px 0 8px;
+}
+.guide{font-size:15.5px;line-height:1.95;margin:8px 0}
+.guide b{color:var(--pink)}
+.listen{
+border:1px solid var(--blue);border-radius:14px;padding:12px 16px;margin:14px 0;line-height:1.85;font-size:14.5px;background:var(--card2);
+}
+.listen b{color:var(--blue)}
+.warnbox{color:var(--warn);font-weight:700;font-size:14px;min-height:1.5em;margin-top:8px}
+.timer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px dashed var(--line)}
+.clock{font-family:"Shippori Mincho B1",serif;font-size:30px;font-weight:800;min-width:96px}
+.timer select{width:auto;min-height:44px;font-size:14px}
+/* solo chat */
+.chatlog{display:flex;flex-direction:column;gap:12px;margin-top:18px}
+.sep{text-align:center;color:var(--sub);font-size:12.5px;letter-spacing:.35em;font-weight:700;margin:8px 0 0}
+.msg{max-width:86%;padding:12px 16px;border-radius:18px;line-height:1.8;font-size:15px;background:var(--card2);border:1px solid var(--line)}
+.msg>.name{display:block;font-size:12px;font-weight:900;color:var(--blue);margin-bottom:3px;letter-spacing:.08em}
+.msg.me{align-self:flex-end;background:var(--pink-soft);border-color:var(--pink)}
+.msg.me>.name{color:var(--pink)}
+.choices{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.choices button{
+min-height:52px;text-align:left;padding:13px 16px;border-radius:14px;border:1px solid var(--line);
+background:var(--field);color:var(--ink);font:inherit;font-size:15px;line-height:1.7;cursor:pointer;
+}
+.choices button:hover{border-color:var(--pink)}
+.choices button.selected{border-color:var(--pink);background:var(--pink-soft);font-weight:700}
+.choices button>.csub{display:block;color:var(--sub);font-size:13px;font-weight:400}
+/* confession choice */
+.confess{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+@media(max-width:520px){.confess{grid-template-columns:1fr}}
+.confess button{
+text-align:left;padding:18px;border-radius:16px;border:1px solid var(--line);
+background:var(--field);color:var(--ink);font:inherit;cursor:pointer;line-height:1.75;min-height:120px;
+}
+.confess button:hover{border-color:var(--pink)}
+.confess button.selected{border-color:var(--pink);background:var(--pink-soft)}
+.confess .phrase{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:19px;line-height:1.6;display:block}
+.confess .cdesc{color:var(--sub);font-size:13.5px;display:block;margin-top:6px}
+.confess .ctarget{color:var(--pink);font-weight:900;font-size:14px;display:block;margin-top:8px}
+/* recap */
+.recap{margin-top:14px}
+.recap-row{padding:10px 0;border-bottom:1px dashed var(--line);line-height:1.8;font-size:14.5px}
+.recap-row:last-child{border-bottom:none}
+.recap-row>.rname{font-weight:900;color:var(--blue);margin-right:8px}
+.recap-row>.rturn{color:var(--sub);font-size:12px;margin-right:8px;letter-spacing:.08em}
+/* result */
+.score-big{font-family:"Shippori Mincho B1",serif;text-align:center;margin:10px 0 0}
+.score-big>.num{font-size:52px;font-weight:800;color:var(--pink);line-height:1.15}
+.score-big>.title{font-size:21px;font-weight:700;margin-top:4px}
+.graph{margin-top:18px}
+.graph-row{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;padding:11px 0;border-bottom:1px dashed var(--line);line-height:1.7}
+.graph-row:last-child{border-bottom:none}
+.graph-row>.from{font-weight:900;min-width:4.5em}
+.graph-row>.arrow{color:var(--pink)}
+.graph-row>.to{font-weight:900;color:var(--pink)}
+.graph-row>.why{color:var(--sub);font-size:13.5px;width:100%}
+.badge{
+font-size:11.5px;font-weight:900;letter-spacing:.08em;border:1px solid var(--pink);
+color:var(--pink);border-radius:999px;padding:2px 9px;white-space:nowrap;
+}
+.badge.change{border-color:var(--blue);color:var(--blue)}
+.mark{font-weight:900}
+.mark.ok{color:var(--ok)}.mark.ng{color:var(--warn)}
+.steps{counter-reset:step;margin:14px 0 0;padding:0;list-style:none}
+.steps li{counter-increment:step;padding:10px 0 10px 48px;position:relative;line-height:1.8;border-bottom:1px dashed var(--line);font-size:14.5px}
+.steps li:last-child{border-bottom:none}
+.steps li::before{
+content:counter(step);position:absolute;left:0;top:9px;width:32px;height:32px;border-radius:50%;
+border:1px solid var(--pink);color:var(--pink);display:flex;align-items:center;justify-content:center;
+font-family:"Shippori Mincho B1",serif;font-weight:800;
+}
+footer{margin-top:34px;text-align:center;color:var(--sub);font-size:13px;line-height:1.9}
+@media (prefers-reduced-motion: no-preference){
+.fade{animation:fade.45s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.msg{animation:fade.35s ease both}
+}
+</style>
+</head>
+<body>
+<div class="ripples" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<main>
+<p class="vertical" aria-hidden="true">三ターンだけ、君が好き</p>
+<h1>好きなのは、<span class="accent">3ターンだけ</span>。</h1>
+<p class="lead">ランダムに決まった「好きな人」を思いながら、<b>3つの心理質問</b>に答えます。答えで相手に気づいてもらうアピールをしながら、自分を好きそうな人を探して。最後は<b>そのまま告白するか、心変わりするか</b>を選んで、一斉告白。矢印が向き合えば、両想い成立です。</p>
+
+<!-- ===== HOME ===== -->
+<section id="view-home">
+<div class="tabs" role="tablist" aria-label="遊び方を選ぶ">
+<button id="tab-multi" role="tab" aria-selected="true">みんなで遊ぶ</button>
+<button id="tab-solo" role="tab" aria-selected="false">ひとりで試す</button>
+</div>
+
+<div class="card" id="panel-multi">
+<h2>チャットで遊ぶ（3〜8人）</h2>
+<p class="sub">画面共有は要りません。司会がルームコードと招待文をチャットに貼り、各自リンクから入って自分の番号を選ぶだけ。同じコードなら、片思い相手の組み合わせも、3つの質問もぴったり揃います。原作は4〜8人です。</p>
+<div class="subtabs" role="tablist" aria-label="司会か参加か">
+<button id="sub-host" role="tab" aria-selected="true">司会として作る</button>
+<button id="sub-join" role="tab" aria-selected="false">コードで参加</button>
+</div>
+
+<div id="host-form">
+<div class="grid">
+<div>
+<label for="host-count">人数（司会を含む）</label>
+<select id="host-count"></select>
+</div>
+<div>
+<label for="host-num">自分の番号</label>
+<select id="host-num"></select>
+</div>
+<div>
+<label for="host-mix">質問の雰囲気</label>
+<select id="host-mix">
+<option value="simple">シンプル中心（初対面向け）</option>
+<option value="mix" selected>ミックス（シンプル2＋ディープ1）</option>
+<option value="deep">ディープ中心（仲良し向け）</option>
+</select>
+</div>
+<div>
+<label for="host-name">名前（任意）</label>
+<input id="host-name" type="text" placeholder="例：トラウト" autocomplete="off">
+</div>
+</div>
+<p class="sub" style="margin-top:12px">番号はチャットで先に決めておくとスムーズです（例：司会が1番、参加順に2番、3番…）。</p>
+<div class="btnrow"><button class="btn pink" id="btn-create">ルームコードを作る</button></div>
+<div id="invite-area" class="hidden">
+<div class="copybox">
+<label for="invite-text">招待文（チャットに貼る）</label>
+<textarea id="invite-text" readonly></textarea>
+</div>
+<div class="btnrow">
+<button class="btn ghost" id="btn-copy-invite">招待文をコピー</button>
+<button class="btn" id="btn-host-start">自分の片思いカードへ</button>
+</div>
+<p class="status" id="invite-status" aria-live="polite"></p>
+</div>
+</div>
+
+<div id="join-form" class="hidden">
+<div class="grid">
+<div>
+<label for="join-code">ルームコード（4桁）</label>
+<input id="join-code" class="code-input" type="text" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off">
+</div>
+<div>
+<label for="join-count">人数</label>
+<select id="join-count"></select>
+</div>
+<div>
+<label for="join-num">自分の番号</label>
+<select id="join-num"></select>
+</div>
+<div>
+<label for="join-round">ラウンド</label>
+<select id="join-round"></select>
+</div>
+<div>
+<label for="join-mix">質問の雰囲気</label>
+<select id="join-mix">
+<option value="simple">シンプル中心（初対面向け）</option>
+<option value="mix" selected>ミックス（シンプル2＋ディープ1）</option>
+<option value="deep">ディープ中心（仲良し向け）</option>
+</select>
+</div>
+<div>
+<label for="join-name">名前（任意）</label>
+<input id="join-name" type="text" placeholder="例：トラウト" autocomplete="off">
+</div>
+</div>
+<p class="err" id="join-err" aria-live="polite"></p>
+<div class="btnrow"><button class="btn pink" id="btn-join-start">片思いカードを開く</button></div>
+</div>
+</div>
+
+<div class="card hidden" id="panel-solo">
+<h2>ひとりで試す（4人）</h2>
+<p class="sub">ユキ、ソラ、リンとあなた。全員にランダムな片思い相手が決まります。3つの質問に好きな人を思いながら答えてアピールし、みんなの答えから「自分を好きそうな人」を探してください。最後は、そのまま告白するか、心変わりするか。</p>
+<div class="profiles" id="solo-profiles-preview"></div>
+<div class="btnrow"><button class="btn pink" id="btn-solo-start">はじめる</button></div>
+</div>
+
+<div class="card">
+<h2>遊び方（原作の流れ）</h2>
+<ol class="steps">
+<li><b>片思いカードを引く。</b>好きな人がランダムに決まります。その人を、3ターンだけ本気で好きになってください。</li>
+<li><b>心理質問に3回答える。</b>全員が同じ質問に、好きな人のことをイメージして答えます。答えは「絶対特定できないけど、たぶんあの人のことかな？」と思うくらいがちょうどいい。</li>
+<li><b>アピールと推理。</b>自分の答えで片思い相手に気づいてもらいながら、みんなの答えから「自分を好きそうな人」を探します。</li>
+<li><b>告白タイム。</b>「3ターン経っても君が好き」と本命に告白するか、「勘違いでも君が好きなら応えたい」と自分を好きそうな人に心変わりするか。全員同時に告白します。</li>
+<li><b>両想い判定と感想戦。</b>矢印が向き合えばペア成立。ただし心変わり同士で向き合った場合は、すれ違い・勘違いで不成立です。最後に「自分ってこう思われてたのか」を話し合うのが醍醐味。</li>
+</ol>
+<ul class="rules">
+<li>相手が<b>特定できるような答え</b>は禁止（その人しか当てはまらない特徴を出すなど）</li>
+<li>妄想や感覚で答えてOK。知らない部分は、想像で好きになってください</li>
+<li>複数の人に好かれていることも、誰にも好かれていないこともあります</li>
+</ul>
+</div>
+</section>
+
+<!-- ===== SECRET ===== -->
+<section id="view-secret" class="hidden">
+<div class="card fade">
+<p class="sub" id="secret-meta" style="margin:0"></p>
+<h2 style="margin-top:4px">片思いカード</h2>
+<div class="secret" id="secret-card">
+<div class="who-label">3ターンだけ好きなのは</div>
+<div class="who" id="secret-who"></div>
+<p class="secret-note">この人を思い浮かべて、<br>3つの質問に答えてください。</p>
+</div>
+<div id="secret-profiles-area" class="hidden">
+<h3>みんなのこと</h3>
+<p class="sub" style="margin:0">質問に答えるときの手がかりです。みんなの答えが誰を描いているかも、ここから推理できます。</p>
+<div class="profiles" id="secret-profiles"></div>
+</div>
+<p class="sub" id="secret-multi-note" style="margin-top:16px">相手は実際の参加者です。知っているその人の姿を思い浮かべて、妄想まじりで答えてください。答えの中で名前や番号は出さないこと。</p>
+<div class="btnrow">
+<button class="btn ghost" id="btn-hide-secret">カードを隠す</button>
+<button class="btn pink" id="btn-secret-next">1つ目の質問へ</button>
+</div>
+<p class="sub" style="margin-top:12px">隣の人に見られないように。気持ちは3ターンだけ、本物です。</p>
+</div>
+</section>
+
+<!-- ===== MULTI TURN ===== -->
+<section id="view-turn" class="hidden">
+<div class="card fade">
+<div class="hearts" id="hearts" aria-label="ターンの進み具合"></div>
+<div class="qkind" id="turn-kind"></div>
+<div class="question" id="turn-question"></div>
+<p class="guide" id="turn-guide"></p>
+<div class="listen"><b>推理の目：</b>みんなの答えは、誰を描いている？　自分のことを描いていそうな人がいたら、その人があなたを好きなのかもしれません。</div>
+<label for="draft">チャットに投稿する答え（下書き）</label>
+<textarea id="draft" placeholder="好きな人を思い浮かべて、妄想や感覚で答えてください"></textarea>
+<div class="warnbox" id="draft-warn" aria-live="polite"></div>
+<div class="btnrow">
+<button class="btn ghost" id="btn-copy-line">答えをコピー</button>
+<button class="btn pink" id="btn-turn-next">投稿した。次の質問へ</button>
+</div>
+<p class="status" id="line-status" aria-live="polite"></p>
+<label for="memo" style="margin-top:16px">推理メモ（自分だけ・告白まで残ります）</label>
+<textarea id="memo" placeholder="例：2番の答え、私のことっぽい。3番は4番を描いてる気がする"></textarea>
+<div class="timer">
+<span class="clock" id="clock">2:00</span>
+<select id="timer-sec" aria-label="タイマーの長さ">
+<option value="60">60秒</option>
+<option value="90">90秒</option>
+<option value="120" selected>2分</option>
+<option value="180">3分</option>
+</select>
+<button class="btn ghost small" id="btn-timer">タイマー開始</button>
+<button class="btn ghost small" id="btn-timer-reset">リセット</button>
+</div>
+<p class="sub">全員が答えたら、司会の合図で次の質問へ進んでください。</p>
+</div>
+</section>
+
+<!-- ===== SOLO CHAT ===== -->
+<section id="view-solo" class="hidden">
+<div class="card fade">
+<div class="hearts" id="hearts-solo" aria-label="ターンの進み具合"></div>
+<div class="qkind" id="solo-kind"></div>
+<div class="question" id="solo-question"></div>
+<p class="guide" id="solo-guide"></p>
+<details class="profiles-box" style="border-top:none;padding-top:0;margin-top:0">
+<summary>みんなのこと（推理の手がかり）</summary>
+<div class="profiles" id="solo-profiles"></div>
+</details>
+<div class="chatlog" id="chatlog"></div>
+<div class="btnrow" id="solo-listen-row">
+<button class="btn" id="btn-listen">みんなの答えを聞く</button>
+</div>
+<div id="solo-choice-area" class="hidden">
+<h3>あなたの番です。好きな人を思いながら、どう答えますか？</h3>
+<p class="sub" style="margin:0">相手に「私のことかな？」と気づいてもらえる答えほど、アピールになります。ただし特定されすぎる答えはルール違反です。</p>
+<div class="choices" id="solo-choices"></div>
+</div>
+</div>
+</section>
+
+<!-- ===== CONFESSION ===== -->
+<section id="view-confess" class="hidden">
+<div class="card fade">
+<h2>告白タイム</h2>
+<p class="sub">3ターンは終わりました。告白できるのは、一人だけ。本命を思い続けるか、自分を好きそうな人に心変わりするか、選んでください。</p>
+<div id="confess-recap-area" class="hidden">
+<h3>みんなの答え（振り返り）</h3>
+<div class="recap" id="confess-recap"></div>
+</div>
+<div id="confess-memo-area" class="hidden">
+<h3>あなたの推理メモ</h3>
+<p class="sub" id="confess-memo" style="white-space:pre-wrap"></p>
+</div>
+<div class="confess">
+<button type="button" id="confess-stay">
+<span class="phrase">「3ターン経っても君が好き」</span>
+<span class="cdesc">本命を思い続けて、そのまま告白する。相手もあなたを選んでいれば両想い成立。</span>
+<span class="ctarget" id="stay-target"></span>
+</button>
+<button type="button" id="confess-change">
+<span class="phrase">「勘違いでも君が好きなら応えたい」</span>
+<span class="cdesc">自分を好きそうな人に心変わりして告白する。相手が本命のままあなたを選んでいれば成立。心変わり同士はすれ違いで不成立。</span>
+<span class="ctarget" id="change-target"></span>
+</button>
+</div>
+<div id="change-list-area" class="hidden">
+<h3>心変わりする相手は？</h3>
+<div class="choices" id="change-choices"></div>
+</div>
+<p class="err" id="confess-err" aria-live="polite"></p>
+<div class="btnrow"><button class="btn pink" id="btn-lock">この告白でロックする</button></div>
+<div id="wait-area" class="hidden">
+<p class="sub" style="margin-top:16px">告白をロックしました。<span id="wait-note"></span></p>
+<div class="btnrow"><button class="btn" id="btn-reveal">一斉告白へ</button></div>
+</div>
+</div>
+</section>
+
+<!-- ===== RESULT ===== -->
+<section id="view-result" class="hidden">
+<div class="card fade">
+<h2 style="text-align:center">一斉告白</h2>
+<div class="score-big">
+<div class="num" id="score-mark">♥</div>
+<div class="title" id="score-title"></div>
+<p class="sub" id="score-detail"></p>
+</div>
+<div id="graph-area">
+<h3>みんなの告白</h3>
+<div class="graph" id="graph"></div>
+<p class="sub" style="margin-top:12px">感想戦：「自分ってこう思われてたのか」「あの答えは私のことだったのか」を話し合ってみてください。</p>
+</div>
+<div id="reveal-area" class="hidden">
+<div class="copybox">
+<label for="reveal-text">チャットに貼る告白文（一斉に貼ろう）</label>
+<textarea id="reveal-text" readonly></textarea>
+</div>
+<div class="btnrow"><button class="btn ghost" id="btn-copy-reveal">告白文をコピー</button></div>
+<div class="copybox">
+<label for="kansou-text">感想戦メモ（告白のあとに貼る）</label>
+<textarea id="kansou-text" readonly></textarea>
+</div>
+<div class="btnrow"><button class="btn ghost" id="btn-copy-kansou">感想戦メモをコピー</button></div>
+<p class="status" id="reveal-status" aria-live="polite"></p>
+<p class="sub">全員の告白が出そろったら判定です。矢印が向き合えば両想い成立。ただし心変わり同士で向き合った場合は、すれ違い・勘違いで不成立です。</p>
+</div>
+<div class="btnrow">
+<button class="btn ghost" id="btn-home">最初に戻る</button>
+<button class="btn pink" id="btn-next-round">次のラウンドへ</button>
+</div>
+<p class="sub" style="text-align:center;margin-top:12px">次のラウンドでは、片思い相手も質問も新しくなります。</p>
+</div>
+</section>
+
+<footer>言えなかったことは、3ターンの中に置いていく。<br>原作ボードゲーム『3ターンだけ君が好き』の遊び方に沿った、オンライン試作です。</footer>
+</main>
+
+<script>
+(function(){
+"use strict";
+var $ = function(id){ return document.getElementById(id);};
+
+/* ---------- questions ----------
+   Original game: simple questions (easy for first meetings) and
+   deep questions (for people who know each other), 3 per game.
+   Keyed questions also drive the solo cast's answers. */
+var QUESTIONS = [
+{q:"片思い相手が休日に行きそうな場所は？", kind:"simple", key:"place"},
+{q:"片思い相手が好きそうな食べ物は？", kind:"simple", key:"food"},
+{q:"片思い相手がもらって嬉しそうなプレゼントは？", kind:"simple", key:"gift"},
+{q:"片思い相手に似ている動物は？", kind:"simple", key:"animal"},
+{q:"片思い相手が似合う季節と時間帯は？", kind:"simple", key:"season"},
+{q:"片思い相手が聴いてそうな音楽は？", kind:"simple", key:"music"},
+{q:"片思い相手と旅行するなら、どこへ行きそう？", kind:"simple", key:"trip"},
+{q:"片思い相手の朝の過ごし方は？", kind:"simple", key:"morning"},
+{q:"片思い相手が家を建てるなら、どんな家？", kind:"simple", key:"house"},
+{q:"片思い相手の、ちょっと可愛い弱点は？", kind:"deep", key:"weakness"},
+{q:"片思い相手が叶えたい夢は？", kind:"deep", key:"dream"},
+{q:"片思い相手が遊園地で行きそうなところは？", kind:"simple"},
+{q:"片思い相手の部屋は、どんな感じだと思う？", kind:"simple"},
+{q:"片思い相手がコンビニで買いそうなものは？", kind:"simple"},
+{q:"片思い相手の口癖は？", kind:"simple"},
+{q:"片思い相手が得意そうなことは？", kind:"simple"},
+{q:"片思い相手が好きそうな色は？", kind:"simple"},
+{q:"片思い相手の、意外な一面は？", kind:"simple"},
+{q:"片思い相手が落ち込んだとき、欲しそうな言葉は？", kind:"deep"},
+{q:"片思い相手の、誰にも見せない一面は？", kind:"deep"},
+{q:"片思い相手と二人きりになったら、どんな空気になりそう？", kind:"deep"},
+{q:"片思い相手が大切にしていそうな思い出は？", kind:"deep"},
+{q:"片思い相手が笑顔になる瞬間は？", kind:"deep"},
+{q:"片思い相手に、こっそり聞いてみたいことは？", kind:"deep"},
+{q:"片思い相手の、10年後はどんな感じ？", kind:"deep"}
+];
+var TEMPLATES = {
+place:["{a}にいそう。なんとなく、そこが似合う。","休みの日は{a}あたりにいる気がする。"],
+food:["{a}が好きそう。食べている顔が浮かぶ。","{a}とか、ほっとするものが似合う。"],
+gift:["{a}をもらったら、すごく喜びそう。","{a}が似合うと思う。大切にしてくれそう。"],
+animal:["{a}に似ている。雰囲気がそっくり。","{a}っぽい。見ていて飽きない感じ。"],
+season:["{a}が似合う。その空気感がぴったり。","{a}の光の中にいる姿が浮かぶ。"],
+music:["{a}を聴いていそう。世界観が合う。","{a}が似合う。なんとなく分かる。"],
+trip:["{a}へ行きそう。二人ならなおさら。","旅行なら{a}。楽しそうな顔が浮かぶ。"],
+morning:["朝は{a}感じがする。","{a}、そんな朝が似合う。"],
+house:["{a}に住んでいそう。想像がつく。","{a}が似合う。居心地よさそう。"],
+weakness:["{a}ところが、ちょっと可愛い。","{a}のが弱点っぽい。憎めない。"],
+dream:["{a}のが夢っぽい。応援したくなる。","{a}未来が似合う。"]
+};
+var VAGUE = [
+"うーん、なんとなく穏やかな感じがする。",
+"はっきりは言えないけど、温かい雰囲気の人。",
+"想像すると、ちょっと笑ってしまう感じ。",
+"言葉にするのは難しいけど、惹かれる何かがある。"
+];
+
+/* solo cast: fictional people whose traits overlap on purpose,
+   so answers suggest rather than prove who is being described. */
+var CAST = [
+{name:"あなた", sketch:"静かな水辺と本が好き。言葉を急がない人。", attrs:{
+place:"静かな本屋と川沿い", food:"温かいお茶と和菓子", gift:"手紙と栞", animal:"猫",
+season:"秋の夕方", music:"ピアノの静かな曲", trip:"温泉のある山の町",
+morning:"ゆっくりお茶を淹れる", house:"水辺の見える小さな家",
+weakness:"夜更かししてしまう", dream:"小さな本屋を開く"}},
+{name:"ユキ", sketch:"図書館と美術館が似合う、静かで芯のある人。", attrs:{
+place:"図書館と美術館", food:"温かいスープ", gift:"本と栞", animal:"白い猫",
+season:"冬の朝", music:"クラシック", trip:"北の雪の町",
+morning:"早起きして散歩する", house:"本棚の多い静かな家",
+weakness:"寒さに弱い", dream:"絵本を作る"}},
+{name:"ソラ", sketch:"明るくて、笑うと目が細くなる人。じっとしていられない。", attrs:{
+place:"遊園地と海", food:"甘いパンケーキ", gift:"花束", animal:"犬",
+season:"夏の昼", music:"明るいポップス", trip:"南の島",
+morning:"元気に朝ごはんを食べる", house:"日当たりのいい明るい家",
+weakness:"じっとしていられない", dream:"世界一周する"}},
+{name:"リン", sketch:"夜の街と音楽が似合う、少し影のある人。", attrs:{
+place:"夜のレコード屋", food:"辛いカレー", gift:"レコード", animal:"黒猫",
+season:"秋の夜", music:"ロック", trip:"夜景のきれいな都市",
+morning:"昼まで寝ている", house:"夜景の見える部屋",
+weakness:"朝に弱い", dream:"バンドで全国を回る"}}
+];
+var MIX_LABEL = {simple:"シンプル中心", mix:"ミックス", deep:"ディープ中心"};
+
+/* ---------- rng ---------- */
+function hashSeed(str){
+var h = 2166136261;
+for(var i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h,16777619);}
+return h >>> 0;
+}
+function mulberry32(seed){
+var a = seed >>> 0;
+return function(){
+a |= 0; a = a + 0x6D2B79F5 | 0;
+var t = Math.imul(a ^ a >>> 15, 1 | a);
+t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+return ((t ^ t >>> 14) >>> 0) / 4294967296;
+};
+}
+function shuffled(arr, rng){
+var a = arr.slice();
+for(var i=a.length-1;i>0;i--){ var j = Math.floor(rng()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t;}
+return a;
+}
+function pick(arr, rng){ return arr[Math.floor(rng()*arr.length)]; }
+
+/* ---------- state ---------- */
+var S = null;
+/* S = {mode, code, count, round, mix, name, players, self, likes[],
+        questions[3], turn, appeal, memo, lines[],
+        confessType: null|'stay'|'change', confessTarget, locked} */
+var solo = null;
+
+function buildLikes(n, rng){
+/* Original: each player's crush is random; several people may like
+   the same person, and someone may be liked by nobody. */
+var likes = [];
+for(var i=0;i<n;i++){
+var t;
+do { t = Math.floor(rng()*n); } while(t === i);
+likes.push(t);
+}
+return likes;
+}
+function pickQuestions(rng, mix, keyedOnly){
+var simple = QUESTIONS.filter(function(q){ return q.kind==="simple" && (!keyedOnly || q.key);});
+var deep = QUESTIONS.filter(function(q){ return q.kind==="deep" && (!keyedOnly || q.key);});
+var nDeep = mix==="deep"? 2 : (mix==="mix"? 1 : 0);
+var qs = shuffled(simple, rng).slice(0, 3-nDeep)
+.concat(shuffled(deep, rng).slice(0, nDeep));
+return qs;
+}
+function labelOf(i){ return S.players[i] + (S.mode==="multi"? "の人": ""); }
+function crush(){ return S.likes[S.self]; }
+
+function show(view){
+["view-home","view-secret","view-turn","view-solo","view-confess","view-result"].forEach(function(v){
+$(v).classList.toggle("hidden", v!==view);
+});
+window.scrollTo(0,0);
+}
+function heartsHTML(current){
+var heart = '<svg viewBox="0 0 24 24" class="CLS" aria-hidden="true"><path d="M12 20.7C6.4 16.9 3 13.6 3 9.9 3 7.2 5 5 7.6 5c1.7 0 3.4.9 4.4 2.4C13 5.9 14.7 5 16.4 5 19 5 21 7.2 21 9.9c0 3.7-3.4 7-9 10.8z"/></svg>';
+var html = "";
+for(var i=1;i<=3;i++){
+html += heart.replace("CLS", i<current? "done" : (i===current? "on": ""));
+}
+html += '<span class="turn-note">' + current + ' / 3 ターン</span>';
+return html;
+}
+function renderProfiles(el, markTarget){
+el.innerHTML = "";
+CAST.forEach(function(c, i){
+var d = document.createElement("div");
+d.className = "profile" + (i===0? " me": "") + (markTarget && i===crush()? " target": "");
+d.innerHTML = '<div class="pname"></div><div class="ptrait"></div>';
+d.querySelector(".pname").appendChild(document.createTextNode(c.name));
+if(i===0 || (markTarget && i===crush())){
+var s = document.createElement("span"); s.className = "tag";
+s.textContent = i===0? "あなた": "♥ 片思い相手";
+d.querySelector(".pname").appendChild(s);
+}
+d.querySelector(".ptrait").textContent = c.sketch;
+el.appendChild(d);
+});
+}
+function guideHTML(){
+return "好きな人<b>（" + labelOf(crush()) + "）</b>を思い浮かべて答えてください。" +
+"「絶対特定できないけど、たぶん私のことかな？」と思わせる答えが、アピールになります。";
+}
+
+/* ---------- setup UI ---------- */
+function fillCount(sel){
+sel.innerHTML = "";
+for(var n=3;n<=8;n++){
+var o=document.createElement("option"); o.value=n; o.textContent=n+"人"; sel.appendChild(o);
+}
+sel.value = 4;
+}
+function fillNums(sel, count){
+var prev = sel.value;
+sel.innerHTML = "";
+for(var n=1;n<=count;n++){
+var o=document.createElement("option"); o.value=n; o.textContent=n+"番"; sel.appendChild(o);
+}
+if(prev && +prev <= count) sel.value = prev;
+}
+fillCount($("host-count")); fillCount($("join-count"));
+fillNums($("host-num"), 4); fillNums($("join-num"), 4);
+(function(){
+var r = $("join-round");
+for(var n=1;n<=20;n++){ var o=document.createElement("option"); o.value=n; o.textContent="ラウンド"+n; r.appendChild(o);}
+var el = $("solo-profiles-preview");
+CAST.forEach(function(c, i){
+var d = document.createElement("div");
+d.className = "profile" + (i===0? " me": "");
+d.innerHTML = '<div class="pname"></div><div class="ptrait"></div>';
+d.querySelector(".pname").textContent = c.name;
+d.querySelector(".ptrait").textContent = c.sketch;
+el.appendChild(d);
+});
+})();
+$("host-count").addEventListener("change", function(){ fillNums($("host-num"), +this.value); $("invite-area").classList.add("hidden");});
+$("join-count").addEventListener("change", function(){ fillNums($("join-num"), +this.value);});
+
+function setTab(multi){
+$("tab-multi").setAttribute("aria-selected", multi? "true": "false");
+$("tab-solo").setAttribute("aria-selected", multi? "false": "true");
+$("panel-multi").classList.toggle("hidden",!multi);
+$("panel-solo").classList.toggle("hidden", multi);
+}
+$("tab-multi").addEventListener("click", function(){ setTab(true);});
+$("tab-solo").addEventListener("click", function(){ setTab(false);});
+function setSub(host){
+$("sub-host").setAttribute("aria-selected", host? "true": "false");
+$("sub-join").setAttribute("aria-selected", host? "false": "true");
+$("host-form").classList.toggle("hidden",!host);
+$("join-form").classList.toggle("hidden", host);
+}
+$("sub-host").addEventListener("click", function(){ setSub(true);});
+$("sub-join").addEventListener("click", function(){ setSub(false);});
+
+function copyText(text, statusEl){
+function done(){ if(statusEl) statusEl.textContent = "コピーしました。チャットに貼ってください。";}
+function fail(){ if(statusEl) statusEl.textContent = "コピーできませんでした。上の文を選択してコピーしてください。";}
+if(navigator.clipboard && navigator.clipboard.writeText){
+navigator.clipboard.writeText(text).then(done, fail);
+} else { fail();}
+}
+
+/* ---------- game start ---------- */
+var hostCode = null;
+$("btn-create").addEventListener("click", function(){
+var count = +$("host-count").value;
+var mix = $("host-mix").value;
+hostCode = String(Math.floor(1000 + Math.random()*9000));
+$("invite-text").value =
+"「3ターンだけ君が好き」\n" +
+"リンク先で「コードで参加」を選んでね。\n" +
+"ルームコード：" + hostCode + "\n" +
+"人数：" + count + "人／ラウンド：1／質問：" + MIX_LABEL[mix] + "\n" +
+"番号は参加順に 1番、2番、3番…（司会が1番）。自分の番号を選んで片思いカードを開いてください。\n" +
+"ランダムに決まった好きな人を思いながら、3つの心理質問に答えよう。答えでアピールしながら、自分を好きそうな人を探して。最後は「3ターン経っても君が好き」と本命に告白するか、「勘違いでも君が好きなら応えたい」と心変わりするか選んで一斉告白。矢印が向き合えば両想い成立（心変わり同士はすれ違いで不成立）です。";
+$("invite-area").classList.remove("hidden");
+$("invite-status").textContent = "";
+});
+$("btn-copy-invite").addEventListener("click", function(){
+copyText($("invite-text").value, $("invite-status"));
+});
+$("btn-host-start").addEventListener("click", function(){
+if(!hostCode) return;
+startMulti(hostCode, +$("host-count").value, +$("host-num").value-1, 1,
+$("host-mix").value, $("host-name").value.trim());
+});
+$("btn-join-start").addEventListener("click", function(){
+var code = $("join-code").value.trim();
+if(!/^\d{4}$/.test(code)){
+$("join-err").textContent = "ルームコードは4桁の数字です。司会の招待文を確認してください。";
+return;
+}
+$("join-err").textContent = "";
+startMulti(code, +$("join-count").value, +$("join-num").value-1,
++$("join-round").value, $("join-mix").value, $("join-name").value.trim());
+});
+
+function startMulti(code, count, self, round, mix, name){
+var rng = mulberry32(hashSeed("suki|" + code + "|" + count + "|" + round + "|" + mix));
+var players = [];
+for(var i=0;i<count;i++) players.push((i+1) + "番");
+S = {
+mode:"multi", code:code, count:count, round:round, mix:mix, name:name,
+players:players, self:self,
+likes:buildLikes(count, rng),
+questions:pickQuestions(rng, mix, false),
+turn:1, appeal:0, memo:"", lines:[],
+confessType:null, confessTarget:null, locked:false
+};
+openSecret();
+}
+
+$("btn-solo-start").addEventListener("click", startSolo);
+function startSolo(){
+var rng = mulberry32((Math.random()*4294967296) >>> 0);
+var likes = buildLikes(4, rng);
+/* solo demo: make sure at least one NPC's crush is the player,
+   so the 心変わり choice always has something at stake */
+if(likes[1]!==0 && likes[2]!==0 && likes[3]!==0){
+likes[1 + Math.floor(rng()*3)] = 0;
+}
+S = {
+mode:"solo", code:null, count:4, round:1, mix:"mix", name:"",
+players:CAST.map(function(c){ return c.name;}),
+self:0, likes:likes,
+questions:pickQuestions(rng, "mix", true),
+turn:1, appeal:0, memo:"", lines:[],
+confessType:null, confessTarget:null, locked:false
+};
+openSecret();
+}
+
+/* ---------- secret ---------- */
+var secretVisible = true;
+function openSecret(){
+$("secret-meta").textContent = S.mode==="multi"
+? "ルーム " + S.code + " ／ " + S.count + "人 ／ ラウンド" + S.round + " ／ あなたは" + S.players[S.self]
+: "ユキ、ソラ、リンとあなた。3ターンだけの片思いです。";
+$("secret-who").textContent = labelOf(crush());
+var soloMode = S.mode==="solo";
+$("secret-profiles-area").classList.toggle("hidden", !soloMode);
+$("secret-multi-note").classList.toggle("hidden", soloMode);
+if(soloMode) renderProfiles($("secret-profiles"), true);
+secretVisible = true;
+$("secret-card").style.visibility = "visible";
+$("btn-hide-secret").textContent = "カードを隠す";
+show("view-secret");
+}
+$("btn-hide-secret").addEventListener("click", function(){
+secretVisible = !secretVisible;
+$("secret-card").style.visibility = secretVisible? "visible": "hidden";
+this.textContent = secretVisible? "カードを隠す": "カードを見せる";
+});
+$("btn-secret-next").addEventListener("click", function(){
+if(S.mode==="multi") openTurn(1); else openSolo();
+});
+
+/* ---------- multi turns ---------- */
+function openTurn(t){
+S.turn = t;
+var q = S.questions[t-1];
+$("hearts").innerHTML = heartsHTML(t);
+$("turn-kind").textContent = (q.kind==="deep"? "ディープクエスチョン": "シンプルクエスチョン") + "　" + t + "問目";
+$("turn-question").textContent = q.q;
+$("turn-guide").innerHTML = guideHTML();
+$("draft").value = "";
+$("draft-warn").textContent = "";
+$("line-status").textContent = "";
+$("memo").value = S.memo;
+$("btn-turn-next").textContent = t<3? "投稿した。次の質問へ": "投稿した。告白タイムへ";
+stopTimer(); resetClock();
+show("view-turn");
+}
+$("draft").addEventListener("input", function(){
+var v = this.value;
+$("draft-warn").textContent =
+(v.indexOf(S.players[crush()]) !== -1)
+? "相手の番号は出さない約束です。特定できないけど、たぶんあの人かな、くらいにしましょう。"
+: "";
+});
+$("memo").addEventListener("input", function(){ S.memo = this.value;});
+$("btn-copy-line").addEventListener("click", function(){
+var v = $("draft").value.trim();
+if(!v){ $("line-status").textContent = "まず答えを書いてください。"; return;}
+copyText(v, $("line-status"));
+});
+$("btn-turn-next").addEventListener("click", function(){
+stopTimer();
+if(S.turn < 3) openTurn(S.turn+1); else openConfess();
+});
+
+/* timer */
+var timerId = null, remain = 120, audioCtx = null;
+function fmt(s){ return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0");}
+function resetClock(){ remain = +$("timer-sec").value; $("clock").textContent = fmt(remain); $("btn-timer").textContent = "タイマー開始";}
+function stopTimer(){ if(timerId){ clearInterval(timerId); timerId = null;}}
+$("timer-sec").addEventListener("change", function(){ stopTimer(); resetClock();});
+$("btn-timer-reset").addEventListener("click", function(){ stopTimer(); resetClock();});
+$("btn-timer").addEventListener("click", function(){
+if(timerId){ stopTimer(); this.textContent = "タイマー再開"; return;}
+if(remain <= 0) resetClock();
+try{
+audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+if(audioCtx.state === "suspended") audioCtx.resume();
+}catch(e){}
+this.textContent = "一時停止";
+timerId = setInterval(function(){
+remain--;
+$("clock").textContent = fmt(Math.max(remain,0));
+if(remain <= 0){
+stopTimer();
+$("btn-timer").textContent = "タイマー開始";
+$("line-status").textContent = "時間です。全員、答えを投稿しましょう。";
+if(navigator.vibrate) navigator.vibrate(200);
+if(audioCtx){
+var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+o.frequency.value = 880; g.gain.value = 0.08;
+o.connect(g); g.connect(audioCtx.destination);
+o.start(); o.stop(audioCtx.currentTime + 0.5);
+}
+}
+}, 1000);
+});
+
+/* ---------- solo chat ---------- */
+function answerText(q, personIdx){
+var attr = CAST[personIdx].attrs[q.key];
+return pick(TEMPLATES[q.key], Math.random).replace("{a}", attr);
+}
+function npcAnswer(idx, q){
+/* mostly describe their crush, sometimes stay vague */
+if(Math.random() < 0.3) return pick(VAGUE, Math.random);
+return answerText(q, S.likes[idx]);
+}
+function openSolo(){
+solo = {turn:1, queue:[], pos:0};
+S.lines = []; S.appeal = 0;
+$("chatlog").innerHTML = "";
+renderProfiles($("solo-profiles"), false);
+show("view-solo");
+startSoloTurn(1);
+}
+function addMsg(idx, text, turn){
+S.lines.push({idx:idx, text:text, turn:turn});
+var d = document.createElement("div");
+d.className = "msg" + (idx===S.self? " me": "");
+var n = document.createElement("span"); n.className = "name"; n.textContent = S.players[idx];
+d.appendChild(n);
+d.appendChild(document.createTextNode(text));
+$("chatlog").appendChild(d);
+d.scrollIntoView({block:"nearest", behavior:"smooth"});
+}
+function startSoloTurn(t){
+solo.turn = t; solo.pos = 0;
+solo.queue = shuffled([1,2,3], Math.random);
+var q = S.questions[t-1];
+$("hearts-solo").innerHTML = heartsHTML(t);
+$("solo-kind").textContent = (q.kind==="deep"? "ディープクエスチョン": "シンプルクエスチョン") + "　" + t + "問目";
+$("solo-question").textContent = q.q;
+$("solo-guide").innerHTML = guideHTML();
+var sep = document.createElement("div");
+sep.className = "sep"; sep.textContent = "― " + t + "問目 ―";
+$("chatlog").appendChild(sep);
+$("solo-choice-area").classList.add("hidden");
+$("solo-listen-row").classList.remove("hidden");
+$("btn-listen").textContent = "みんなの答えを聞く";
+}
+$("btn-listen").addEventListener("click", function(){
+if(solo.pos < solo.queue.length){
+var idx = solo.queue[solo.pos++];
+addMsg(idx, npcAnswer(idx, S.questions[solo.turn-1]), solo.turn);
+if(solo.pos >= solo.queue.length){
+$("solo-listen-row").classList.add("hidden");
+showSoloChoices();
+} else {
+this.textContent = "次の答えを聞く";
+}
+}
+});
+function showSoloChoices(){
+var q = S.questions[solo.turn-1];
+var others = [1,2,3].filter(function(i){ return i !== crush();});
+var options = shuffled([
+{text:answerText(q, crush()), appeal:2},
+{text:answerText(q, pick(others, Math.random)), appeal:0},
+{text:pick(VAGUE, Math.random), appeal:1}
+], Math.random);
+var box = $("solo-choices"); box.innerHTML = "";
+options.forEach(function(opt){
+var b = document.createElement("button");
+b.type = "button"; b.textContent = opt.text;
+b.addEventListener("click", function(){
+S.appeal += opt.appeal;
+addMsg(S.self, opt.text, solo.turn);
+$("solo-choice-area").classList.add("hidden");
+if(solo.turn < 3) startSoloTurn(solo.turn+1);
+else setTimeout(openConfess, 650);
+});
+box.appendChild(b);
+});
+$("solo-choice-area").classList.remove("hidden");
+$("solo-choice-area").scrollIntoView({block:"nearest", behavior:"smooth"});
+}
+
+/* ---------- confession ---------- */
+function openConfess(){
+S.confessType = null; S.confessTarget = null; S.locked = false;
+$("confess-err").textContent = "";
+$("wait-area").classList.add("hidden");
+$("btn-lock").disabled = false;
+$("btn-lock").textContent = "この告白でロックする";
+$("confess-stay").classList.remove("selected");
+$("confess-change").classList.remove("selected");
+$("change-list-area").classList.add("hidden");
+$("stay-target").textContent = "告白先：" + labelOf(crush()) + "（本命）";
+$("change-target").textContent = "告白先：まだ選んでいません";
+
+if(S.mode==="solo"){
+$("confess-recap-area").classList.remove("hidden");
+$("confess-memo-area").classList.add("hidden");
+var recap = $("confess-recap"); recap.innerHTML = "";
+S.lines.forEach(function(line){
+if(line.idx === S.self) return;
+var row = document.createElement("div");
+row.className = "recap-row";
+row.innerHTML = '<span class="rturn"></span><span class="rname"></span><span class="rtext"></span>';
+row.querySelector(".rturn").textContent = line.turn + "問目";
+row.querySelector(".rname").textContent = S.players[line.idx];
+row.querySelector(".rtext").textContent = line.text;
+recap.appendChild(row);
+});
+} else {
+$("confess-recap-area").classList.add("hidden");
+$("confess-memo-area").classList.toggle("hidden", !S.memo.trim());
+$("confess-memo").textContent = S.memo;
+}
+var box = $("change-choices"); box.innerHTML = "";
+S.players.forEach(function(label, i){
+if(i===S.self || i===crush()) return;
+var b = document.createElement("button");
+b.type = "button";
+b.innerHTML = '<span class="cname"></span>' +
+(S.mode==="solo"? '<span class="csub"></span>': "");
+b.querySelector(".cname").textContent = labelOf(i);
+if(S.mode==="solo") b.querySelector(".csub").textContent = CAST[i].sketch;
+b.addEventListener("click", function(){
+if(S.locked) return;
+S.confessType = "change";
+S.confessTarget = i;
+$("confess-stay").classList.remove("selected");
+$("confess-change").classList.add("selected");
+box.querySelectorAll("button").forEach(function(x){ x.classList.remove("selected");});
+b.classList.add("selected");
+$("change-target").textContent = "告白先：" + labelOf(i) + "（心変わり）";
+$("confess-err").textContent = "";
+});
+box.appendChild(b);
+});
+$("wait-note").textContent = S.mode==="multi"
+? "全員がロックしたら、司会の合図で一斉告白へ進んでください。先に明かすと、まだ悩んでいる人の気持ちが台無しになります。"
+: "準備ができたら、一斉告白へ進んでください。";
+$("btn-reveal").textContent = S.mode==="multi"? "全員ロックした。一斉告白へ": "一斉告白へ";
+show("view-confess");
+}
+$("confess-stay").addEventListener("click", function(){
+if(S.locked) return;
+S.confessType = "stay";
+S.confessTarget = crush();
+this.classList.add("selected");
+$("confess-change").classList.remove("selected");
+$("change-list-area").classList.add("hidden");
+$("confess-err").textContent = "";
+});
+$("confess-change").addEventListener("click", function(){
+if(S.locked) return;
+S.confessType = "change";
+if(S.confessTarget === null || S.confessTarget === crush()) S.confessTarget = null;
+this.classList.add("selected");
+$("confess-stay").classList.remove("selected");
+$("change-list-area").classList.remove("hidden");
+$("change-list-area").scrollIntoView({block:"nearest", behavior:"smooth"});
+});
+$("btn-lock").addEventListener("click", function(){
+if(!S.confessType || S.confessTarget === null){
+$("confess-err").textContent = S.confessType==="change"
+? "心変わりする相手を選んでください。"
+: "告白の仕方を選んでください。本命のままか、心変わりか。";
+return;
+}
+S.locked = true;
+$("confess-err").textContent = "";
+this.disabled = true;
+this.textContent = "ロックしました";
+$("wait-area").classList.remove("hidden");
+$("wait-area").scrollIntoView({block:"nearest", behavior:"smooth"});
+});
+$("btn-reveal").addEventListener("click", openResult);
+
+/* ---------- result ---------- */
+function npcConfession(idx){
+/* returns {target, type} for an NPC, based on who likes them
+   and how strongly the player appealed */
+var myCrush = S.likes[idx];
+var admirers = [];
+for(var i=0;i<S.count;i++) if(i!==idx && S.likes[i]===idx) admirers.push(i);
+if(S.likes[myCrush] === idx){
+/* mutual crush: almost always stay */
+if(Math.random() < 0.9) return {target:myCrush, type:"stay"};
+}
+if(admirers.length){
+var p = 0.6;
+if(admirers.indexOf(S.self) !== -1){
+p = Math.min(0.9, 0.25 + 0.11 * S.appeal);
+}
+if(Math.random() < p){
+var target = admirers.indexOf(S.self) !== -1 && Math.random() < 0.4 + 0.08*S.appeal
+? S.self
+: pick(admirers, Math.random);
+if(target !== myCrush) return {target:target, type:"change"};
+return {target:myCrush, type:"stay"};
+}
+return {target:myCrush, type:"stay"};
+}
+/* nobody likes them: occasionally misread someone and change heart */
+if(Math.random() < 0.15){
+var others = [];
+for(var j=0;j<S.count;j++) if(j!==idx && j!==myCrush) others.push(j);
+return {target:pick(others, Math.random), type:"change"};
+}
+return {target:myCrush, type:"stay"};
+}
+
+function openResult(){
+if(S.mode==="multi"){
+$("graph-area").classList.add("hidden");
+$("reveal-area").classList.remove("hidden");
+var stay = S.confessType==="stay";
+$("score-mark").textContent = "♥";
+$("score-title").textContent = stay
+? "「3ターン経っても君が好き」"
+: "「勘違いでも君が好きなら応えたい」";
+$("score-detail").textContent =
+"あなたの告白先は" + labelOf(S.confessTarget) + "です。" +
+"全員で一斉に告白文を貼って、矢印が向き合うか確かめてください。";
+$("reveal-text").value = stay
+? "告白します。3ターン経っても、" + S.players[S.confessTarget] + "の君が好きです。"
+: "告白します。勘違いでも、" + S.players[S.confessTarget] + "の君が好きなら応えたい。心変わりして、君を選びました。";
+$("kansou-text").value =
+"感想戦：私の本命は" + S.players[crush()] + "でした。告白は" + S.players[S.confessTarget] +
+"へ（" + (stay? "本命のまま": "心変わり") + "）。";
+$("reveal-status").textContent = "";
+show("view-result");
+return;
+}
+
+/* solo: compute everyone's confession */
+var conf = [];
+for(var i=0;i<S.count;i++){
+conf.push(i===S.self
+? {target:S.confessTarget, type:S.confessType}
+: npcConfession(i));
+}
+function pairStatus(a){
+var b = conf[a].target;
+if(conf[b].target !== a) return null;
+if(conf[a].type==="change" && conf[b].type==="change") return "surechigai";
+return "pair";
+}
+var mine = pairStatus(S.self);
+var someoneToMe = conf.some(function(c, i){ return i!==S.self && c.target===S.self;});
+if(mine==="pair"){
+$("score-mark").textContent = "♥♥";
+$("score-title").textContent = "両想い成立";
+$("score-detail").textContent =
+labelOf(S.confessTarget) + "と矢印が向き合いました。" +
+(S.confessType==="stay"
+? "本命を思い続けた気持ちが、届きました。"
+: "心変わりした気持ちに、相手が応えてくれました。");
+} else if(mine==="surechigai"){
+$("score-mark").textContent = "×";
+$("score-title").textContent = "すれ違い";
+$("score-detail").textContent =
+labelOf(S.confessTarget) + "と矢印は向き合いましたが、心変わり同士のため不成立。" +
+"お互い、勘違いの上に立っていたのかもしれません。";
+} else if(someoneToMe){
+var who = conf.findIndex(function(c, i){ return i!==S.self && c.target===S.self;});
+$("score-mark").textContent = "…";
+$("score-title").textContent = "気づかなかった想い";
+$("score-detail").textContent =
+labelOf(who) + "があなたに告白していました。あの答えは、あなたのことだったのです。";
+} else {
+$("score-mark").textContent = "…";
+$("score-title").textContent = "片思いで終了";
+$("score-detail").textContent =
+"矢印は向き合いませんでした。でも3ターンの気持ちは、本物でした。";
+}
+
+var graph = $("graph"); graph.innerHTML = "";
+S.players.forEach(function(label, i){
+var c = conf[i];
+var st = pairStatus(i);
+var row = document.createElement("div"); row.className = "graph-row";
+var mark = st==="pair"? ' <span class="mark ok">♥ 両想い成立</span>'
+: st==="surechigai"? ' <span class="mark ng">× すれ違い</span>' : "";
+row.innerHTML =
+'<span class="from"></span><span class="arrow">―♥→</span><span class="to"></span>' +
+'<span class="badge' + (c.type==="change"? " change": "") + '">' +
+(c.type==="change"? "心変わり": "本命のまま") + '</span>' + mark +
+'<span class="why"></span>';
+row.querySelector(".from").textContent = label + (i===S.self? "（あなた）": "");
+row.querySelector(".to").textContent = labelOf(c.target);
+row.querySelector(".why").textContent = c.type==="change"
+? "本命は" + labelOf(S.likes[i]) + "だった"
+: "3ターン、思い続けた";
+graph.appendChild(row);
+});
+$("graph-area").classList.remove("hidden");
+$("reveal-area").classList.add("hidden");
+show("view-result");
+}
+$("btn-copy-reveal").addEventListener("click", function(){
+copyText($("reveal-text").value, $("reveal-status"));
+});
+$("btn-copy-kansou").addEventListener("click", function(){
+copyText($("kansou-text").value, $("reveal-status"));
+});
+$("btn-home").addEventListener("click", function(){ show("view-home");});
+$("btn-next-round").addEventListener("click", function(){
+if(S.mode==="multi") startMulti(S.code, S.count, S.self, S.round+1, S.mix, S.name);
+else startSolo();
+});
+})();
+</script>
+</body>
+</html>

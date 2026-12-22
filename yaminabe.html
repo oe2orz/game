@@ -1,0 +1,1836 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>闇鍋ゲーム</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@500;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#f3ead8;
+--bg2:#e9dcc0;
+--panel:#fffaf0;
+--panel2:#f7efdc;
+--ink:#2c2118;
+--ink-soft:#6f5d4a;
+--line:#ddcdaa;
+--green:#1e5c46;
+--green-deep:#14402f;
+--red:#b93a32;
+--red-deep:#93302a;
+--gold:#c98f1f;
+--gold-soft:#f2d492;
+--broth:#7a2e22;
+--pot:#33302e;
+--pot-rim:#4a4642;
+--shadow:0 10px 30px rgba(80,55,20,.18);
+--ok:#1e7a4c;
+--ng:#b93a32;
+--partial:#b26a00;
+}
+@media (prefers-color-scheme: dark){
+:root{
+--bg:#0c1d17;
+--bg2:#081410;
+--panel:#16302a;
+--panel2:#1b3a32;
+--ink:#f5ecd7;
+--ink-soft:#c9b995;
+--line:#2c4f44;
+--green:#2e8a68;
+--green-deep:#1e5c46;
+--red:#e0524d;
+--red-deep:#c0392b;
+--gold:#e8b34b;
+--gold-soft:#8a6a25;
+--broth:#8a3a28;
+--pot:#211f1e;
+--pot-rim:#3d3a37;
+--shadow:0 10px 30px rgba(0,0,0,.45);
+--ok:#4cc38a;
+--ng:#ff8a80;
+--partial:#f0b35e;
+}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+margin:0;
+font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
+color:var(--ink);
+background:
+radial-gradient(1100px 500px at 50% -120px, var(--bg2), transparent 70%),
+var(--bg);
+padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+min-height:100vh;
+}
+.snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.snow i{position:absolute;top:-12px;border-radius:50%;background:var(--ink);opacity:.14;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) translateX(4vw)}}
+@media (prefers-reduced-motion: reduce){
+.snow{display:none}
+*{animation-duration:.001s!important;transition-duration:.001s!important}
+}
+main{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:20px 16px 64px}
+
+/* ---------- hero ---------- */
+.hero{text-align:center;padding:10px 0 4px}
+.hero h1{
+font-family:"Kaisei Decol",serif;font-weight:700;
+font-size:clamp(2.1rem,8vw,3.2rem);letter-spacing:.14em;margin:.1em 0.05em;
+}
+.hero h1 .aka{color:var(--red)}
+.hero p{margin:.2em 0 0;color:var(--ink-soft);font-weight:700;font-size:.98rem;line-height:1.7}
+.pot-wrap{width:min(320px,78vw);margin:6px auto 0}
+.pot-svg{width:100%;height:auto;display:block;overflow:visible}
+.steam path{fill:none;stroke:var(--ink-soft);stroke-width:5;stroke-linecap:round;opacity:.55;
+animation:steam 2.6s ease-in-out infinite}
+.steam path:nth-child(2){animation-delay:.7s}
+.steam path:nth-child(3){animation-delay:1.3s}
+@keyframes steam{
+0%,100%{transform:translateY(0);opacity:.25}
+50%{transform:translateY(-9px);opacity:.65}
+}
+.bubble{animation:bub 1.8s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+.bubble.b2{animation-delay:.5s}.bubble.b3{animation-delay:1s}.bubble.b4{animation-delay:1.4s}
+@keyframes bub{0%,100%{transform:scale(.7);opacity:.5}50%{transform:scale(1.15);opacity:.95}}
+.shaking{animation:shake.65s ease-in-out}
+@keyframes shake{
+0%,100%{transform:rotate(0)}
+15%{transform:rotate(-2.4deg) translateX(-4px)}
+35%{transform:rotate(2.2deg) translateX(4px)}
+55%{transform:rotate(-1.8deg) translateX(-3px)}
+75%{transform:rotate(1.4deg) translateX(2px)}
+}
+
+.howto{
+display:flex;gap:8px;margin:18px 0 4px;padding:0;list-style:none;
+}
+.howto li{
+flex:1;background:var(--panel);border:1.5px solid var(--line);border-radius:14px;
+padding:10px 8px;text-align:center;font-size:.82rem;font-weight:700;line-height:1.55;color:var(--ink-soft);
+}
+.howto b{display:block;color:var(--ink);font-size:.92rem;margin-bottom:2px}
+.howto .num{
+display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;
+border-radius:50%;background:var(--red);color:#fff;font-size:.8rem;margin-bottom:4px;
+}
+
+/* ---------- tabs ---------- */
+.tabs{display:flex;gap:8px;margin:20px 0 14px;position:sticky;top:8px;z-index:5}
+.tabs button{
+flex:1;min-height:52px;border-radius:14px;border:1.5px solid var(--line);
+background:var(--panel);color:var(--ink-soft);font:inherit;font-weight:900;font-size:.98rem;
+cursor:pointer;padding:6px 2px;box-shadow:var(--shadow);
+}
+.tabs button small{display:block;font-size:.68rem;font-weight:700;opacity:.85}
+.tabs button[aria-selected="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.tabs button:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
+outline:3px solid var(--gold);outline-offset:2px;
+}
+
+/* ---------- panels & forms ---------- */
+.view{display:none}
+.view.active{display:block}
+.card{
+background:var(--panel);border:1.5px solid var(--line);border-radius:20px;
+padding:20px 18px;box-shadow:var(--shadow);margin-bottom:16px;
+}
+.card h2{font-family:"Kaisei Decol",serif;font-size:1.35rem;margin:0 0 6px;letter-spacing:.06em}
+.card .lead{color:var(--ink-soft);font-weight:700;line-height:1.75;margin:0 0 16px;font-size:.94rem}
+label.f{display:block;font-weight:900;margin:14px 0 6px;font-size:.95rem}
+label.f:first-of-type{margin-top:0}
+label.f .opt{color:var(--ink-soft);font-size:.78rem;font-weight:700;margin-left:6px}
+input[type="text"],textarea{
+width:100%;font:inherit;font-weight:700;color:var(--ink);
+background:var(--panel2);border:1.5px solid var(--line);border-radius:12px;
+padding:12px 14px;min-height:50px;
+}
+textarea{min-height:96px;resize:vertical;line-height:1.6;font-size:.9rem;word-break:break-all}
+input::placeholder,textarea::placeholder{color:var(--ink-soft);opacity:.75;font-weight:500}
+
+.btn{
+display:inline-flex;align-items:center;justify-content:center;gap:8px;
+min-height:52px;padding:12px 20px;border-radius:14px;border:1.5px solid transparent;
+font:inherit;font-weight:900;font-size:1rem;cursor:pointer;text-decoration:none;
+transition:transform .08s ease, filter .15s ease;
+}
+.btn:active{transform:translateY(1px) scale(.99)}
+.btn.primary{background:var(--red);color:#fff}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.green{background:var(--green);color:#fff}
+.btn.green:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+.btn.gold{background:var(--gold);color:#2c2118}
+.btn.block{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.btn-row .btn{flex:1;min-width:150px}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips button{
+min-height:40px;padding:7px 14px;border-radius:999px;border:1.5px dashed var(--gold);
+background:transparent;color:var(--ink);font:inherit;font-weight:700;font-size:.88rem;cursor:pointer;
+}
+.chips button:hover{background:var(--gold-soft)}
+.chips-label{font-size:.82rem;font-weight:900;color:var(--ink-soft);margin-top:18px}
+
+.code-box{
+margin-top:16px;background:var(--panel2);border:1.5px solid var(--gold);
+border-radius:14px;padding:14px;display:none;
+}
+.code-box.show{display:block}
+.code-box .cap{font-weight:900;font-size:.9rem;margin-bottom:8px}
+.code-box code{
+display:block;word-break:break-all;font-size:.82rem;line-height:1.6;
+background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+.code-box .btn{margin-top:10px;width:100%}
+.note{font-size:.84rem;color:var(--ink-soft);font-weight:700;line-height:1.7;margin:10px 0 0}
+.msg{font-weight:900;margin:12px 0 0;min-height:1.4em;line-height:1.6}
+.msg.err{color:var(--ng)}
+.msg.ok{color:var(--ok)}
+
+/* ---------- entries ---------- */
+.entries{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.entries li{
+display:flex;align-items:center;gap:10px;background:var(--panel2);
+border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:900;
+}
+.entries .who{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.entries .cnt{color:var(--ink-soft);font-size:.85rem;white-space:nowrap}
+.entries .del{
+min-width:40px;min-height:40px;border-radius:10px;border:1.5px solid var(--line);
+background:transparent;color:var(--ink-soft);font:inherit;font-weight:900;cursor:pointer;
+}
+.empty{
+border:1.5px dashed var(--line);border-radius:12px;padding:18px;text-align:center;
+color:var(--ink-soft);font-weight:700;line-height:1.7;
+}
+.pot-summary{font-weight:900;margin:14px 0 0;text-align:center}
+.mode-row{display:flex;gap:8px;margin-top:2px}
+.mode-row button{
+flex:1;min-height:54px;border-radius:14px;border:1.5px solid var(--line);
+background:var(--panel2);color:var(--ink-soft);font:inherit;font-weight:900;font-size:.98rem;
+cursor:pointer;padding:8px 6px;line-height:1.45;
+}
+.mode-row button small{display:block;font-size:.72rem;font-weight:700;opacity:.9}
+.mode-row button[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+
+/* ---------- draw ---------- */
+.name-grid{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.name-grid button{
+flex:1 1 30%;min-height:54px;border-radius:14px;border:1.5px solid var(--line);
+background:var(--panel2);color:var(--ink);font:inherit;font-weight:900;font-size:1.02rem;cursor:pointer;
+padding:10px 6px;
+}
+
+.stage{text-align:center;padding-top:6px}
+.progress{font-weight:900;color:var(--ink-soft);letter-spacing:.08em}
+.progress b{color:var(--red);font-size:1.15rem}
+.draw-pot{width:min(280px,72vw);margin:2px auto 0;background:none;border:none;padding:6px;cursor:pointer;border-radius:24px}
+.draw-pot:disabled{cursor:default}
+.draw-pot:not(:disabled):hover .pot-svg{transform:translateY(-3px)}
+.draw-pot .pot-svg{transition:transform .15s ease}
+.stage-prompt{font-weight:900;font-size:1.05rem;margin:8px 0 0;line-height:1.7;min-height:1.7em}
+.reveal{
+margin:14px auto 0;max-width:440px;background:var(--panel2);
+border:2px solid var(--gold);border-radius:18px;padding:18px 16px;display:none;
+}
+.reveal.show{display:block;animation:pop .35s ease}
+.reveal.fused{border-color:var(--red)}
+@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+.reveal .cap{color:var(--ink-soft);font-weight:900;font-size:.85rem;letter-spacing:.12em}
+.reveal.fused .cap{color:var(--red)}
+.reveal .phase-label{
+color:var(--ink-soft);font-weight:900;font-size:.8rem;letter-spacing:.14em;margin:12px 0 6px;
+}
+.reveal .phase-label.after{color:var(--red);margin-top:2px}
+.reveal .ing-row{
+display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:0;
+}
+.reveal .ing-chip{
+background:var(--panel);border:1.5px solid var(--gold);border-radius:999px;
+padding:8px 16px;font-weight:900;font-size:1.08rem;line-height:1.4;word-break:break-word;
+}
+.reveal .ing-row .plus{color:var(--red);font-weight:900;font-size:1.25rem}
+.reveal .arrow{color:var(--red);font-weight:900;font-size:1.05rem;line-height:1.3;margin:10px 0 0}
+.reveal .ing{
+font-family:"Kaisei Decol",serif;font-weight:700;font-size:clamp(1.7rem,7vw,2.4rem);
+margin:2px 0 4px;line-height:1.3;word-break:break-word;
+}
+.reveal .reveal-note{color:var(--ink-soft);font-weight:700;font-size:.9rem;margin:6px 0 2px}
+
+.history{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;text-align:left}
+.history li{
+display:flex;gap:10px;align-items:baseline;background:var(--panel2);
+border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:700;line-height:1.6;
+}
+.history .mark{font-weight:900;flex:none}
+.history .mark.fused{color:var(--red)}
+.history .mark.single{color:var(--ink-soft)}
+
+.result{text-align:center}
+.result .title{
+font-family:"Kaisei Decol",serif;font-size:clamp(1.6rem,6.5vw,2.2rem);font-weight:700;margin:8px 0 4px;
+}
+.result .big-score{font-size:1.15rem;font-weight:900}
+.result .big-score b{color:var(--red);font-size:1.7rem}
+footer{text-align:center;color:var(--ink-soft);font-size:.82rem;font-weight:700;line-height:1.8;margin-top:8px}
+@media (max-width:480px){
+.howto li{font-size:.76rem;padding:9px 5px}
+.howto b{font-size:.85rem}
+.card{padding:17px 14px}
+.name-grid button{flex-basis:44%}
+}
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<main>
+<header class="hero">
+<div class="pot-wrap" id="heroPot" aria-hidden="true"></div>
+<h1>闇<span class="aka">鍋</span>ゲーム</h1>
+<p>みんなで具材を持ち寄って、ぐつぐつ煮込んで引こう。<br>鍋の中で具材同士が合体して、別のものになります。<br>引くと、合体前の具材と合体後の料理が両方出てきます。</p>
+<ul class="howto">
+<li><span class="num">1</span><b>持ち寄る</b>名前と具材2〜3個で<br>具材コードを作る</li>
+<li><span class="num">2</span><b>鍋を作る</b>司会がコードを集めて<br>シャッフル＆合体させる</li>
+<li><span class="num">3</span><b>引く</b>鍋コードを受け取って<br>具材を引く</li>
+</ul>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="ゲームの手順">
+<button role="tab" id="tab-bring" aria-selected="true" data-view="bring">1．持ち寄る<small>具材コードを作る</small></button>
+<button role="tab" id="tab-pot" aria-selected="false" data-view="pot">2．鍋を作る<small>司会用</small></button>
+<button role="tab" id="tab-draw" aria-selected="false" data-view="draw">3．引く<small>合体前と合体後を見る</small></button>
+</nav>
+
+<!-- ============ 1. 持ち寄る ============ -->
+<section class="view active" id="view-bring" aria-labelledby="tab-bring">
+<div class="card">
+<h2>具材を持ち寄る</h2>
+<p class="lead">自分の名前と、鍋に入れたい具材を2つか3つ入れてください。クリスマスらしいもの、とんでもないもの、なんでもOK。鍋の中で具材同士が合体して、別の料理になります（牛乳＋牛乳→チーズ、ラズベリー＋ラズベリー→ストロベリー、みたいに同じ具材同士でも姿を変えます）。引いた人には、合体前の具材と合体後の料理が両方表示されます。参加人数と同じ数だけ同じ具材が集まると、シュールストレミングが完成します（3人なら3個、7人なら7個）。できあがった具材コードをチャットに貼れば参加完了です。</p>
+
+<label class="f" for="inName">あなたの名前</label>
+<input type="text" id="inName" maxlength="12" placeholder="例：ユキ" autocomplete="off">
+
+<label class="f" for="inIng1">具材 1つ目</label>
+<input type="text" id="inIng1" maxlength="20" placeholder="例：シュトーレン" autocomplete="off">
+
+<label class="f" for="inIng2">具材 2つ目</label>
+<input type="text" id="inIng2" maxlength="20" placeholder="例：ミントキャンディ" autocomplete="off">
+
+<label class="f" for="inIng3">具材 3つ目<span class="opt">入れなくてもOK</span></label>
+<input type="text" id="inIng3" maxlength="20" placeholder="例：雪だるまの鼻（にんじん）" autocomplete="off">
+
+<p class="chips-label">思いつかないときは、タップで入ります</p>
+<div class="chips" id="ideaChips"></div>
+
+<div class="btn-row">
+<button class="btn primary" id="btnMakeCode">具材コードを作る</button>
+<button class="btn ghost" id="btnAddDirect">この画面の鍋に直接入れる</button>
+</div>
+<p class="msg" id="bringMsg" role="status"></p>
+
+<div class="code-box" id="ingCodeBox">
+<p class="cap">あなたの具材コード</p>
+<code id="ingCodeText"></code>
+<button class="btn gold" id="btnCopyIng">コードをコピーしてチャットへ</button>
+<p class="note">中身は具材が隠れた形になっています。司会に渡すまで、自分でも開けないでね。</p>
+</div>
+</div>
+</section>
+
+<!-- ============ 2. 鍋を作る ============ -->
+<section class="view" id="view-pot" aria-labelledby="tab-pot">
+<div class="card">
+<h2>鍋を作る（司会用）</h2>
+<p class="lead">みんなの具材コードをチャットから集めて、まとめて貼ってください。チャットの文章ごと貼っても、コードだけを拾います。全員分そろったらシャッフルして、鍋コードをチャットに貼りましょう。</p>
+
+<label class="f" for="inCodes">具材コードを貼る</label>
+<textarea id="inCodes" placeholder="YAMI2.…… のコードを、改行やスペースで区切って何個でも（古いYAMI1.……もOK）"></textarea>
+<div class="btn-row">
+<button class="btn green" id="btnImport">コードを取り込む</button>
+</div>
+<p class="msg" id="potMsg" role="status"></p>
+
+<label class="f">鍋に入っている人</label>
+<div id="entriesWrap"></div>
+<p class="pot-summary" id="potSummary"></p>
+
+<label class="f">合体具材</label>
+<div class="mode-row" role="group" aria-label="合体具材の設定">
+<button type="button" id="modeFusion" aria-pressed="true">合体あり<small>牛乳＋牛乳→チーズ など</small></button>
+<button type="button" id="modePlain" aria-pressed="false">合体なし<small>具材そのまま引く</small></button>
+</div>
+<p class="note" id="modeNote">シャッフルのとき、具材同士が合体して別の料理になります。引くと「合体前の具材」と「合体後の料理」が両方出てきます。牛乳＋牛乳→チーズ、ラズベリー＋ラズベリー→ストロベリーのように、同じ具材同士でも別のものに変わります。相性のいい組み合わせが優先されます。参加人数と同じ数だけ同じ具材が集まると、シュールストレミングが完成します（3人なら3個、7人なら7個）。</p>
+
+<div class="btn-row">
+<button class="btn primary" id="btnShuffle" disabled>ぐつぐつ…シャッフルする</button>
+</div>
+
+<div class="code-box" id="potCodeBox">
+<p class="cap">鍋コード（これをチャットに貼ってね）</p>
+<code id="potCodeText"></code>
+<button class="btn gold" id="btnCopyPot">鍋コードをコピー</button>
+<p class="note">参加者はこのコードを「3．引く」に貼ると、自分の分の具材を引けます。具材は全員で分け合うので、同じ具材が二人に出ることはありません。合体具材は、合体前の具材と合体後の料理が両方表示されます。</p>
+<button class="btn green block" id="btnGoDraw" style="margin-top:10px">この画面でも引く</button>
+</div>
+</div>
+
+<div class="card">
+<h2>お試し鍋</h2>
+<p class="lead">ユキ・ソラ・リンと、あなたで遊ぶ練習用の鍋です。あなたとユキがどちらも牛乳を持ち寄っているので、「合体あり」ならチーズが生まれるはず（4人の鍋なので、シュールストレミングは同じ具材4個で完成します）。感触を確かめたいときにどうぞ。</p>
+<button class="btn ghost block" id="btnSample">お試し鍋で遊ぶ</button>
+</div>
+</section>
+
+<!-- ============ 3. 引く ============ -->
+<section class="view" id="view-draw" aria-labelledby="tab-draw">
+<div class="card" id="drawSetup">
+<h2>鍋コードを受け取る</h2>
+<p class="lead">司会がチャットに貼った鍋コードを貼ってください。</p>
+<label class="f" for="inPotCode">鍋コード</label>
+<textarea id="inPotCode" placeholder="NABE3.……（古いNABE2.……もOK）"></textarea>
+<div class="btn-row">
+<button class="btn primary" id="btnOpenPot">鍋を開ける</button>
+</div>
+<p class="msg" id="drawMsg" role="status"></p>
+</div>
+
+<div class="card" id="drawPlay" style="display:none">
+<div id="pickName">
+<h2>あなたは誰ですか？</h2>
+<p class="lead">自分の名前を選ぶと、あなたの分の具材が決まります。</p>
+<div class="name-grid" id="playerGrid"></div>
+</div>
+
+<div id="stage" style="display:none">
+<div class="stage">
+<p class="progress" id="progress"></p>
+<button class="draw-pot" id="btnPot" aria-label="鍋から具材を引く"></button>
+<p class="stage-prompt" id="stagePrompt">鍋をタップして、具材を引こう</p>
+
+<div class="reveal" id="reveal">
+<p class="cap" id="revealCap">引いた具材</p>
+<div id="revealBefore" style="display:none">
+<p class="phase-label">合体前の具材</p>
+<p class="ing-row" id="revealFormula"></p>
+<p class="arrow" aria-hidden="true">↓ 合体！</p>
+<p class="phase-label after">合体後</p>
+</div>
+<p class="ing" id="revealIng"></p>
+<p class="reveal-note" id="revealNote" style="display:none"></p>
+</div>
+
+<div class="btn-row" id="nextRow" style="display:none">
+<button class="btn primary" id="btnNext">次の具材を引く</button>
+</div>
+
+<ul class="history" id="history"></ul>
+</div>
+</div>
+
+<div id="resultArea" class="result" style="display:none">
+<p class="cap" style="color:var(--ink-soft);font-weight:900;letter-spacing:.12em">あなたの称号</p>
+<p class="title" id="resultTitle"></p>
+<p class="big-score" id="resultScore"></p>
+<ul class="history" id="resultHistory"></ul>
+<div class="btn-row">
+<button class="btn gold" id="btnCopyResult">結果をコピーしてチャットへ</button>
+<button class="btn ghost" id="btnRetry">もう一度引く</button>
+</div>
+<p class="msg" id="resultMsg" role="status"></p>
+</div>
+</div>
+</section>
+
+<footer>ページを閉じると、途中の鍋や引いた具材は消えます。<br>コードはチャットに残しておくと安心です。</footer>
+</main>
+
+<script>
+(function(){
+"use strict";
+var $ = function(id){ return document.getElementById(id);};
+var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- pot illustration ---------- */
+function potSVG(){
+return '' +
+'<svg class="pot-svg" viewBox="0 0 320 240" role="img" aria-label="ぐつぐつ煮える闇鍋">' +
+'<g class="steam">' +
+'<path d="M105 78 q-10 -16 0 -30 q10 -14 0 -28"/>' +
+'<path d="M160 74 q-10 -16 0 -30 q10 -14 0 -28"/>' +
+'<path d="M215 78 q-10 -16 0 -30 q10 -14 0 -28"/>' +
+'</g>' +
+'<ellipse cx="160" cy="218" rx="104" ry="12" fill="rgba(0,0,0,.18)"/>' +
+'<path d="M38 118 q-22 4 -20 22 q2 16 26 14" fill="none" stroke="var(--pot-rim)" stroke-width="11" stroke-linecap="round"/>' +
+'<path d="M282 118 q22 4 20 22 q-2 16 -26 14" fill="none" stroke="var(--pot-rim)" stroke-width="11" stroke-linecap="round"/>' +
+'<path d="M46 104 L274 104 L262 188 Q258 214 226 214 L94 214 Q62 214 58 188 Z" fill="var(--pot)"/>' +
+'<rect x="46" y="96" width="228" height="16" rx="8" fill="var(--pot-rim)"/>' +
+'<ellipse cx="160" cy="100" rx="106" ry="17" fill="var(--broth)"/>' +
+'<g>' +
+'<path d="M96 92 l4.5 9 10 1.4 -7.2 7 1.7 9.9 -9 -4.7 -9 4.7 1.7 -9.9 -7.2 -7 10 -1.4 Z" fill="#e8873a"/>' +
+'<path d="M212 84 a13 10 0 0 1 26 0 Z" fill="#d9c7a7"/>' +
+'<rect x="220" y="84" width="10" height="12" rx="4" fill="#efe3cb"/>' +
+'<path d="M238 96 q14 -4 12 -18" fill="none" stroke="#e0524d" stroke-width="8" stroke-linecap="round"/>' +
+'<path d="M238 96 q14 -4 12 -18" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-dasharray="5 9"/>' +
+'<circle cx="150" cy="96" r="11" fill="#2e8a68"/>' +
+'<path d="M150 85 q3 -8 11 -9" fill="none" stroke="#1e5c46" stroke-width="4" stroke-linecap="round"/>' +
+'<circle class="bubble" cx="122" cy="104" r="5" fill="#f2d492"/>' +
+'<circle class="bubble b2" cx="182" cy="106" r="4" fill="#f2d492"/>' +
+'<circle class="bubble b3" cx="205" cy="99" r="3.4" fill="#f2d492"/>' +
+'<circle class="bubble b4" cx="84" cy="102" r="3.6" fill="#f2d492"/>' +
+'</g>' +
+'<g transform="rotate(24 258 60)">' +
+'<rect x="253" y="6" width="9" height="66" rx="4.5" fill="#b98a4e"/>' +
+'<ellipse cx="257" cy="84" rx="17" ry="13" fill="#c99a5b"/>' +
+'<ellipse cx="257" cy="82" rx="12" ry="8.5" fill="var(--broth)"/>' +
+'</g>' +
+'</svg>';
+}
+$("heroPot").innerHTML = potSVG();
+$("btnPot").innerHTML = potSVG();
+
+/* ---------- snow ---------- */
+(function(){
+if (reduced) return;
+var box = $("snow"), html = "";
+for (var i = 0; i < 36; i++){
+var s = 3 + Math.random() * 5;
+html += '<i style="left:' + (Math.random()*100) + '%;width:' + s + 'px;height:' + s +
+'px;animation-duration:' + (9 + Math.random()*10) + 's;animation-delay:-' +
+(Math.random()*14) + 's"></i>';
+}
+box.innerHTML = html;
+})();
+
+/* ---------- tabs ---------- */
+var tabs = document.querySelectorAll(".tabs button");
+function showView(name){
+tabs.forEach(function(t){ t.setAttribute("aria-selected", t.dataset.view === name? "true": "false");});
+["bring","pot","draw"].forEach(function(v){
+$("view-" + v).classList.toggle("active", v === name);
+});
+window.scrollTo({ top: 0, behavior: reduced? "auto": "smooth"});
+}
+tabs.forEach(function(t){ t.addEventListener("click", function(){ showView(t.dataset.view);});});
+
+/* ---------- code encode / decode (obfuscated, honor system) ---------- */
+// YAMI2 / NABE3 are compact binary codes: common ingredients become a
+// one-byte dictionary number, and the pot code leaves out who put each
+// ingredient in and what it fused into (the result is recomputed from
+// the ingredients when the pot is opened). YAMI1 / NABE1 / NABE2 codes
+// from older versions still decode.
+var KEY = "yaminabe-christmas";
+function bytesToCode(prefix, bytes){
+var bin = "";
+for (var i = 0; i < bytes.length; i++){
+bin += String.fromCharCode(bytes[i] ^ KEY.charCodeAt(i % KEY.length));
+}
+return prefix + "." + btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function codeToBytes(code, prefix){
+var body = code.slice(prefix.length + 1).replace(/-/g,"+").replace(/_/g,"/");
+while (body.length % 4) body += "=";
+var bin = atob(body), bytes = new Uint8Array(bin.length);
+for (var i = 0; i < bin.length; i++){
+bytes[i] = bin.charCodeAt(i) ^ KEY.charCodeAt(i % KEY.length);
+}
+return bytes;
+}
+function encode(prefix, obj){
+return bytesToCode(prefix, new TextEncoder().encode(JSON.stringify(obj)));
+}
+function decode(code, prefix){
+return JSON.parse(new TextDecoder().decode(codeToBytes(code, prefix)));
+}
+function extractIngCodes(text){
+return text.match(/YAMI[12]\.[A-Za-z0-9_-]+/g) || [];
+}
+function extractPotCodes(text){
+return text.match(/NABE[123]\.[A-Za-z0-9_-]+/g) || [];
+}
+
+// Frequently typed ingredient names first, then the suggestion pool.
+// The order is part of the code format: only ever append new names,
+// never reorder or remove, or old short codes will change meaning.
+var CODE_COMMON = ["牛乳","卵","ごはん","パン","チーズ","バター","生クリーム","ヨーグルト",
+"はちみつ","ジャム","マヨネーズ","ケチャップ","味噌","豆腐","納豆","海苔","わかめ","昆布",
+"あおさ","もずく","いちご","りんご","バナナ","レモン","みかん","ぶどう","桃","梨","オレンジ",
+"スイカ","チョコレート","プリン","餃子","たこ焼き","唐揚げ","ハンバーグ","カレーライス",
+"オムライス","うどん","そば","ラーメン","パスタ","ピザ","サラダ","スープ","味噌汁",
+"サンドイッチ","ハンバーガー","フライドポテト","ステーキ","焼き肉","すき焼き","しゃぶしゃぶ",
+"塩","砂糖","小麦粉","片栗粉","醤油","酢","ごま油","オリーブオイル","こしょう","唐辛子",
+"わさび","からし","ポン酢","めんつゆ","だし","コンソメ","鶏肉","豚肉","牛肉","ひき肉",
+"鮭","まぐろ","さば","いか","たこ","かに","ほたて","あさり","しじみ","牡蠣","レタス","ねぎ",
+"もやし","きのこ","まいたけ","エリンギ","なめこ","ブロッコリー","にんじん","ケーキ",
+"チーズケーキ","ガトーショコラ","ティラミス","アイス","ソフトクリーム","かき氷","わたあめ",
+"金平糖","かりんとう","せんべい","ポテトチップス","水","お茶","緑茶","麦茶","烏龍茶",
+"ジュース","ワイン","シャンパン","餅","中華麺","春雨","マカロニ","スパゲッティ","ごま",
+"ピーナッツ","落花生","コーン","サラミ","スパム","マスタード","枝豆","おから","ひよこ豆",
+"小松菜","パプリカ","れんこん","ごぼう","アスパラガス","カリフラワー","はんぺん","さつま揚げ",
+"明太子","たらこ","しらす","刺身","春巻き","焼売","小籠包","チヂミ","お好み焼き","コロッケ",
+"とんかつ","ミートボール","ドリア","グラタン","ラザニア","チャーハン","いなり寿司","巻き寿司",
+"ちらし寿司","肉まん","あんまん","どら焼き","たい焼き","カステラ","ワッフル","シャーベット",
+"ピスタチオ","ドライフルーツ","プレッツェル","クラッカー","パネトーネ","ブッシュ・ド・ノエル"];
+var codeDictCache = null;
+function codeDict(){
+if (!codeDictCache){
+codeDictCache = CODE_COMMON.slice();
+IDEAS.forEach(function(idea){
+if (codeDictCache.indexOf(idea) === -1) codeDictCache.push(idea);
+});
+}
+return codeDictCache;
+}
+
+function checksum(bytes){
+var h = 0;
+for (var i = 0; i < bytes.length; i++) h = (h * 31 + bytes[i]) & 255;
+return h;
+}
+function pushU8(bytes, n){
+if (n < 0 || n > 255) throw new Error("too big");
+bytes.push(n);
+}
+function pushString(bytes, s){
+var encoded = new TextEncoder().encode(s);
+pushU8(bytes, encoded.length);
+for (var i = 0; i < encoded.length; i++) bytes.push(encoded[i]);
+}
+function pushIngRef(bytes, ing){
+var idx = codeDict().indexOf(ing);
+if (idx >= 0 && idx <= 253){ bytes.push(idx); return; }
+if (idx > 253){ bytes.push(254); pushU8(bytes, idx - 254); return; }
+bytes.push(255);
+pushString(bytes, ing);
+}
+function finishCode(prefix, bytes){
+bytes.push(checksum(bytes));
+return bytesToCode(prefix, bytes);
+}
+function makeReader(code, prefix){
+var bytes = codeToBytes(code, prefix);
+if (bytes.length < 2) throw new Error("bad");
+var payload = bytes.slice(0, bytes.length - 1);
+if (checksum(payload) !== bytes[bytes.length - 1]) throw new Error("bad");
+var pos = 0;
+return {
+u8: function(){
+if (pos >= payload.length) throw new Error("bad");
+return payload[pos++];
+},
+string: function(){
+var len = this.u8();
+if (pos + len > payload.length) throw new Error("bad");
+var s = new TextDecoder("utf-8", { fatal: true })
+.decode(payload.slice(pos, pos + len));
+pos += len;
+return s;
+},
+ingRef: function(){
+var b = this.u8(), dict = codeDict();
+if (b <= 253){
+if (b >= dict.length) throw new Error("bad");
+return dict[b];
+}
+if (b === 254){
+var idx = 254 + this.u8();
+if (idx >= dict.length) throw new Error("bad");
+return dict[idx];
+}
+return this.string();
+},
+done: function(){ return pos === payload.length; }
+};
+}
+
+function encodeIngCode(entry){
+try {
+var bytes = [];
+pushString(bytes, entry.name);
+pushU8(bytes, entry.ings.length);
+entry.ings.forEach(function(ing){ pushIngRef(bytes, ing);});
+return finishCode("YAMI2", bytes);
+} catch(err){
+return encode("YAMI1", { n: entry.name, i: entry.ings});
+}
+}
+function decodeIngCode(code){
+if (code.indexOf("YAMI1.") === 0){
+var o = decode(code, "YAMI1");
+if (!o.n || !Array.isArray(o.i) || o.i.length < 2) throw new Error("bad");
+return { name: String(o.n), ings: o.i.map(String)};
+}
+var r = makeReader(code, "YAMI2");
+var name = r.string();
+var count = r.u8();
+if (!name || count < 2 || count > 3) throw new Error("bad");
+var ings = [];
+for (var i = 0; i < count; i++) ings.push(r.ingRef());
+if (!r.done() || ings.some(function(ing){ return !ing;})) throw new Error("bad");
+return { name: name, ings: ings};
+}
+
+function encodePotCode(potObj){
+try {
+var bytes = [];
+pushU8(bytes, potObj.players.length);
+potObj.players.forEach(function(name){ pushString(bytes, name);});
+pushU8(bytes, potObj.deck.length);
+potObj.deck.forEach(function(item){
+pushU8(bytes, item.assignee);
+pushU8(bytes, item.ings.length);
+item.ings.forEach(function(ing){ pushIngRef(bytes, ing);});
+});
+return finishCode("NABE3", bytes);
+} catch(err){
+return encode("NABE2", {
+p: potObj.players,
+d: potObj.deck.map(function(x){
+return x.ings.length > 1
+? { f: x.ings.concat([x.result]), o: x.owners, a: x.assignee }
+: { i: x.ings[0], o: x.owners, a: x.assignee };
+})
+});
+}
+}
+function decodePotCode(code){
+var prefix = code.slice(0, 5);
+if (prefix === "NABE3"){
+var r = makeReader(code, "NABE3");
+var playerCount = r.u8();
+if (playerCount < 2) throw new Error("bad");
+var players = [], p;
+for (p = 0; p < playerCount; p++) players.push(r.string());
+if (players.some(function(name){ return !name;})) throw new Error("bad");
+var deckCount = r.u8();
+if (!deckCount) throw new Error("bad");
+var deck = [];
+for (var d = 0; d < deckCount; d++){
+var assignee = r.u8();
+var ingCount = r.u8();
+if (assignee >= playerCount || !ingCount) throw new Error("bad");
+var ings = [];
+for (var i = 0; i < ingCount; i++) ings.push(r.ingRef());
+if (ings.some(function(ing){ return !ing;})) throw new Error("bad");
+deck.push({
+ings: ings,
+owners: ings.map(function(){ return -1;}),
+result: resultForIngs(ings, playerCount),
+assignee: assignee
+});
+}
+if (!r.done()) throw new Error("bad");
+return {
+players: players,
+deck: deck,
+fusedCount: deck.filter(function(x){ return x.ings.length > 1;}).length
+};
+}
+var o = decode(code, prefix);
+if (!Array.isArray(o.p) || !Array.isArray(o.d) || o.p.length < 2 || !o.d.length) throw new Error("bad");
+var legacyPlayers = o.p.map(String);
+var legacyDeck = o.d.map(function(x, pos){
+var item;
+if (prefix === "NABE1"){
+item = { ings: [String(x[0])], owners: [Number(x[1])], result: null, assignee: pos % legacyPlayers.length };
+} else if (Array.isArray(x.f)){
+item = {
+ings: x.f.slice(0, x.f.length - 1).map(String),
+owners: x.o.map(Number),
+result: String(x.f[x.f.length - 1]),
+assignee: Number(x.a)
+};
+} else {
+item = { ings: [String(x.i)], owners: x.o.map(Number), result: null, assignee: Number(x.a) };
+}
+var valid = item.owners.length === item.ings.length &&
+item.owners.every(function(n){ return n >= 0 && n < legacyPlayers.length;}) &&
+item.assignee >= 0 && item.assignee < legacyPlayers.length;
+if (!valid) throw new Error("bad");
+return item;
+});
+return {
+players: legacyPlayers,
+deck: legacyDeck,
+fusedCount: legacyDeck.filter(function(x){ return x.ings.length > 1;}).length
+};
+}
+
+/* ---------- copy helper ---------- */
+function copyText(text, btn, doneLabel){
+function done(){
+if (!btn) return;
+var old = btn.textContent;
+btn.textContent = doneLabel || "コピーしました";
+setTimeout(function(){ btn.textContent = old;}, 1800);
+}
+if (navigator.clipboard && navigator.clipboard.writeText){
+navigator.clipboard.writeText(text).then(done, function(){ fallback();});
+} else fallback();
+function fallback(){
+var ta = document.createElement("textarea");
+ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+document.body.appendChild(ta); ta.select();
+try { document.execCommand("copy"); done();} catch(e){}
+document.body.removeChild(ta);
+}
+}
+
+/* ---------- state ---------- */
+var entries = []; // {name, ings:[..]}
+var pot = null; // {players:[name], deck:[{ings:[..], owners:[..], result, assignee}], fusedCount}
+var draw = null; // {playerIdx, queue:[deckItem], pos, history:[{label, fused}], phase}
+var fusionMode = true;
+
+function setMsg(id, text, kind){
+var el = $(id);
+el.textContent = text || "";
+el.className = "msg" + (kind? " " + kind: "");
+}
+
+/* ---------- 1. bring ---------- */
+var IDEAS = ["シュトーレン","ミントキャンディ","ローストチキン","雪見もち","ジンジャークッキー",
+"ホットワイン風ぶどうジュース","マシュマロ","いちごのサンタ","チーズフォンデュのチーズ",
+"星型のにんじん","ブロッコリーのツリー","プリン","餃子","たこ焼き","マカロン",
+"チョコレート","栗きんとん","かまぼこ","うずらの卵","白玉だんご","ポテトサラダ",
+"スモークサーモン","生ハム","りんごのコンポート",
+"牛乳","卵","はちみつ","いちご","バナナ","パン","ごはん","味噌","チーズ","レモン",
+"ショートケーキ","ブッシュ・ド・ノエル","パネトーネ","ホットチョコレート","ココア",
+"キャンディケーン","グミベア","ポップコーン","プレッツェル","クラッカー",
+"ドライフルーツ","くるみ","アーモンド","ピスタチオ","マロングラッセ",
+"焼きりんご","洋梨のコンポート","みかん","キウイ","パイナップル","マンゴー",
+"ブルーベリー","ラズベリー","さくらんぼ","ぶどう","メロン","桃の缶詰",
+"生クリーム","バター","ヨーグルト","アイスクリーム","シャーベット","ゼリー",
+"カステラ","どら焼き","たい焼き","大福","桜もち","きなこ餅","みたらし団子",
+"クッキー","ビスケット","ワッフル","パンケーキ","ドーナツ","クロワッサン",
+"バゲット","食パン","メロンパン","あんパン","カレーパン","肉まん","あんまん",
+"おにぎり","いなり寿司","巻き寿司","ちらし寿司","チャーハン","オムライス",
+"カレーライス","ハヤシライス","ドリア","グラタン","ラザニア","ピザ",
+"ハンバーグ","ミートボール","唐揚げ","フライドチキン","とんかつ","コロッケ",
+"春巻き","焼売","小籠包","チヂミ","お好み焼き","焼きそば","うどん","そば",
+"ラーメン","パスタ","そうめん","冷麺","ビーフン","フォー",
+"エビフライ","カキフライ","アジフライ","焼き魚","刺身","ツナ缶","いくら",
+"明太子","たらこ","しらす","ちくわ","はんぺん","さつま揚げ","魚肉ソーセージ",
+"豆腐","厚揚げ","油揚げ","納豆","豆乳","おから","枝豆","ひよこ豆",
+"じゃがいも","オクラ","かぼちゃ","とうもろこし","玉ねぎ","長ねぎ",
+"白菜","キャベツ","ほうれん草","小松菜","ピーマン","パプリカ","なす",
+"トマト","ミニトマト","きゅうり","大根","れんこん","ごぼう","アスパラガス",
+"カリフラワー","アボカド","マッシュルーム","しいたけ","えのき","しめじ",
+"わかめ","昆布","海苔","あおさ","もずく",
+"ベーコン","ソーセージ","ウインナー","サラミ","コンビーフ","スパム",
+"マヨネーズ","ケチャップ","マスタード","ホワイトソース","デミグラスソース",
+"カレー粉","シナモン","バニラエッセンス","メープルシロップ","黒蜜","ジャム",
+"ピーナッツバター","あんこ","きな粉","抹茶","ほうじ茶","紅茶","コーヒー",
+"オレンジジュース","アップルジュース","ぶどうジュース","クリームソーダ",
+"レモンスカッシュ","ジンジャーエール","コーラ","サイダー","ラムネ",
+"雪だるまの鼻（にんじん）","トナカイの角（プレッツェル）","サンタの帽子（いちご）",
+"ツリーの星（星型チーズ）","プレゼント箱型クッキー","靴下型グミ","ベル型チョコ",
+"リース型サラダ","キャンドル型ゼリー","スノーボールクッキー","雪の結晶キャンディ",
+"凍ったマシュマロ","燃えるような唐辛子","真っ黒なイカスミ","光る金平糖",
+"巨大な肉団子","ちっちゃい餃子","ハート型の卵焼き","うさぎりんご","タコさんウインナー"];
+(function(){
+var pool = IDEAS.slice();
+for (var i = pool.length - 1; i > 0; i--){
+var j = Math.floor(Math.random() * (i + 1)), t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+}
+var box = $("ideaChips");
+pool.slice(0, 20).forEach(function(idea){
+var b = document.createElement("button");
+b.type = "button"; b.textContent = idea;
+b.addEventListener("click", function(){
+var fields = [$("inIng1"), $("inIng2"), $("inIng3")];
+for (var k = 0; k < fields.length; k++){
+if (!fields[k].value.trim()){ fields[k].value = idea; fields[k].focus(); return;}
+}
+setMsg("bringMsg", "具材は3つまでです。どれかと入れ替えてください。", "err");
+});
+box.appendChild(b);
+});
+})();
+
+function readEntry(){
+var name = $("inName").value.trim();
+var ings = [$("inIng1").value, $("inIng2").value, $("inIng3").value]
+.map(function(s){ return s.trim();}).filter(Boolean);
+if (!name) return { error: "名前を入れてください。"};
+if (ings.length < 2) return { error: "具材を2つ以上入れてください。"};
+return { name: name, ings: ings};
+}
+
+$("btnMakeCode").addEventListener("click", function(){
+var e = readEntry();
+if (e.error){ setMsg("bringMsg", e.error, "err"); return;}
+var code = encodeIngCode(e);
+$("ingCodeText").textContent = code;
+$("ingCodeBox").classList.add("show");
+setMsg("bringMsg", e.name + "さんの具材コードができました。チャットに貼って司会に渡してください。", "ok");
+});
+$("btnCopyIng").addEventListener("click", function(){
+copyText($("ingCodeText").textContent, this, "コピーしました。チャットへどうぞ");
+});
+
+$("btnAddDirect").addEventListener("click", function(){
+var e = readEntry();
+if (e.error){ setMsg("bringMsg", e.error, "err"); return;}
+var r = addEntry(e);
+if (r.error){ setMsg("bringMsg", r.error, "err"); return;}
+setMsg("bringMsg", e.name + "さんの具材を鍋に入れました。「2．鍋を作る」で確認できます。", "ok");
+["inName","inIng1","inIng2","inIng3"].forEach(function(id){ $(id).value = "";});
+$("inName").focus();
+});
+
+function addEntry(e){
+for (var i = 0; i < entries.length; i++){
+if (entries[i].name === e.name){
+return { error: "「" + e.name + "」さんはもう鍋に入っています。名前を少し変えるか、先に鍋から出してください。"};
+}
+}
+entries.push(e);
+renderEntries();
+return {};
+}
+
+/* ---------- 2. pot ---------- */
+function updateModeNote(){
+if (!fusionMode){
+$("modeNote").textContent = "具材は合体せず、そのままの形で引かれます。";
+return;
+}
+var text = "シャッフルのとき、具材同士が合体して別の料理になります。引くと「合体前の具材」と「合体後の料理」が両方出てきます。牛乳＋牛乳→チーズ、ラズベリー＋ラズベリー→ストロベリーのように、同じ具材同士でも別のものに変わります。相性のいい組み合わせが優先されます。";
+text += entries.length >= 2
+? "今は" + entries.length + "人なので、同じ具材が" + entries.length + "個集まるとシュールストレミングが完成します。"
+: "参加人数と同じ数だけ同じ具材が集まると、シュールストレミングが完成します（3人なら3個、7人なら7個）。";
+$("modeNote").textContent = text;
+}
+function renderEntries(){
+var wrap = $("entriesWrap");
+wrap.innerHTML = "";
+if (!entries.length){
+var d = document.createElement("div");
+d.className = "empty";
+d.textContent = "まだ誰も入っていません。具材コードを取り込むか、「1．持ち寄る」から直接入れてください。";
+wrap.appendChild(d);
+} else {
+var ul = document.createElement("ul");
+ul.className = "entries";
+entries.forEach(function(e, idx){
+var li = document.createElement("li");
+var who = document.createElement("span"); who.className = "who"; who.textContent = e.name;
+var cnt = document.createElement("span"); cnt.className = "cnt";
+cnt.textContent = "具材 " + e.ings.length + "個（中身は秘密）";
+var del = document.createElement("button");
+del.className = "del"; del.type = "button"; del.textContent = "出す";
+del.setAttribute("aria-label", e.name + "さんを鍋から出す");
+del.addEventListener("click", function(){
+entries.splice(idx, 1);
+renderEntries();
+setMsg("potMsg", e.name + "さんを鍋から出しました。", "");
+});
+li.appendChild(who); li.appendChild(cnt); li.appendChild(del);
+ul.appendChild(li);
+});
+wrap.appendChild(ul);
+}
+var total = entries.reduce(function(s, e){ return s + e.ings.length;}, 0);
+$("potSummary").textContent = entries.length
+? entries.length + "人・具材ぜんぶで " + total + "個" +
+(entries.length < 2? "（あと1人以上必要です）": "")
+: "";
+$("btnShuffle").disabled = entries.length < 2;
+updateModeNote();
+}
+renderEntries();
+
+$("btnImport").addEventListener("click", function(){
+var codes = extractIngCodes($("inCodes").value);
+if (!codes.length){
+setMsg("potMsg", "具材コード（YAMI2.……）が見つかりませんでした。貼り付けを確認してください。", "err");
+return;
+}
+var added = [], skipped = [];
+codes.forEach(function(code){
+try {
+var entry = decodeIngCode(code);
+var r = addEntry(entry);
+if (r.error) skipped.push(entry.name); else added.push(entry.name);
+} catch(err){ skipped.push("読み取れないコード");}
+});
+var parts = [];
+if (added.length) parts.push(added.join("さん、") + "さんの具材を鍋に入れました。");
+if (skipped.length) parts.push("入れられなかったもの：" + skipped.join("、") + "（同じ名前が既に入っているか、コードが壊れています）");
+setMsg("potMsg", parts.join(" "), added.length? "ok": "err");
+if (added.length) $("inCodes").value = "";
+});
+
+/* ---------- fusion: ingredients combine into something else ---------- */
+function shuffleArr(list){
+var a = list.slice();
+for (var i = a.length - 1; i > 0; i--){
+var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t;
+}
+return a;
+}
+
+// Keyword -> category, checked in order (specific things first).
+var CATEGORIES = [
+["stollen", ["シュトーレン"]],
+["macaron", ["マカロン"]],
+["donut", ["ドーナツ", "ドーナッツ"]],
+["icecream", ["アイスクリーム", "アイス", "ジェラート", "ソフトクリーム"]],
+["yogurt", ["ヨーグルト"]],
+["milk", ["牛乳", "ミルク", "生クリーム", "豆乳"]],
+["egg", ["卵", "たまご", "玉子", "エッグ"]],
+["cheese", ["チーズ"]],
+["choco", ["チョコ", "ココア", "カカオ"]],
+["mint", ["ミント"]],
+["strawberry", ["いちご", "苺", "ストロベリー"]],
+["raspberry", ["ラズベリー"]],
+["blueberry", ["ブルーベリー"]],
+["cherry", ["さくらんぼ", "チェリー"]],
+["banana", ["バナナ"]],
+["apple", ["りんご", "リンゴ", "アップル"]],
+["lemon", ["レモン"]],
+["honey", ["はちみつ", "蜂蜜", "ハニー"]],
+["coffee", ["コーヒー", "珈琲", "エスプレッソ"]],
+["matcha", ["抹茶"]],
+["tea", ["紅茶", "ほうじ茶", "お茶"]],
+["grape", ["ぶどう", "葡萄", "グレープ"]],
+["wine", ["ワイン", "シャンパン"]],
+["soda", ["ソーダ", "サイダー", "コーラ", "炭酸"]],
+["juice", ["ジュース"]],
+["kinako", ["きな粉", "きなこ"]],
+["flour", ["小麦粉", "ホットケーキミックス", "パンケーキミックス"]],
+["pancake", ["パンケーキ", "ホットケーキ"]],
+["bread", ["食パン", "バゲット", "クロワッサン", "パン"]],
+["cake", ["ケーキ", "タルト"]],
+["cookie", ["クッキー", "ビスケット", "サブレ"]],
+["marshmallow", ["マシュマロ"]],
+["candy", ["キャンディ", "あめ", "飴", "グミ", "ラムネ"]],
+["sugar", ["砂糖", "シュガー", "カラメル", "黒蜜", "メープル"]],
+["butter", ["バター", "マーガリン"]],
+["jam", ["ジャム", "マーマレード"]],
+["pudding", ["プリン", "カスタード", "ババロア"]],
+["jelly", ["ゼリー", "寒天"]],
+["kuri", ["栗", "マロン"]],
+["anko", ["あんこ", "小豆", "あずき", "きんとん"]],
+["mochi", ["餅", "もち", "大福", "白玉", "団子", "だんご"]],
+["curry", ["カレー"]],
+["rice", ["ごはん", "ご飯", "おにぎり", "おむすび", "ライス", "米"]],
+["noodle", ["うどん", "焼きそば", "そば", "ラーメン", "パスタ", "スパゲッティ", "麺"]],
+["gyoza", ["餃子", "ギョーザ"]],
+["takoyaki", ["たこ焼き", "タコ焼き"]],
+["chicken", ["チキン", "唐揚げ", "からあげ", "鶏"]],
+["pork", ["生ハム", "ハム", "ベーコン", "ソーセージ", "ウインナー", "豚"]],
+["beef", ["牛肉", "ビーフ", "ステーキ", "ハンバーグ"]],
+["shrimp", ["えび", "エビ", "海老"]],
+["salmon", ["サーモン", "鮭", "しゃけ"]],
+["fish", ["まぐろ", "マグロ", "ツナ", "さば", "鯖", "いくら", "かまぼこ", "ちくわ", "魚"]],
+["seaweed", ["海苔", "わかめ", "昆布", "あおさ", "もずく", "のり"]],
+["tofu", ["豆腐", "油揚げ", "厚揚げ"]],
+["natto", ["納豆"]],
+["potato", ["じゃがいも", "ジャガイモ", "ポテト", "芋"]],
+["corn", ["とうもろこし", "コーン"]],
+["carrot", ["にんじん", "ニンジン", "人参"]],
+["broccoli", ["ブロッコリー"]],
+["tomato", ["トマト"]],
+["spinach", ["ほうれん草", "ほうれんそう"]],
+["avocado", ["アボカド"]],
+["mayo", ["マヨネーズ", "マヨ"]],
+["ketchup", ["ケチャップ"]],
+["miso", ["味噌", "みそ"]],
+["ginger", ["しょうが", "生姜", "ジンジャー"]],
+["cinnamon", ["シナモン"]],
+["nuts", ["ナッツ", "くるみ", "胡桃", "アーモンド", "ピーナッツ", "落花生"]],
+["mushroom", ["きのこ", "しいたけ", "しめじ", "えのき", "マッシュルーム", "トリュフ"]],
+["fruit", ["みかん", "オレンジ", "メロン", "桃", "もも", "梨", "なし", "キウイ", "パイナップル", "マンゴー"]],
+["veg", ["キャベツ", "レタス", "きゅうり", "なす", "ピーマン", "玉ねぎ", "たまねぎ", "ねぎ", "白菜", "大根", "かぼちゃ", "オクラ"]]
+];
+
+// "catA+catB" (alphabetical) -> what they become together.
+var RECIPES = {
+"milk+milk": "チーズ",
+"egg+milk": "カスタードプリン",
+"choco+milk": "ホットチョコレート",
+"milk+strawberry": "いちごミルク",
+"banana+milk": "バナナミルク",
+"coffee+milk": "カフェオレ",
+"matcha+milk": "抹茶ラテ",
+"honey+milk": "はちみつホットミルク",
+"milk+tea": "ミルクティー",
+"flour+milk": "クレープ",
+"cheese+milk": "チーズフォンデュ",
+"milk+pudding": "プリンシェイク",
+"icecream+milk": "ミルクシェイク",
+"kinako+milk": "きなこミルク",
+"egg+egg": "だし巻き卵",
+"egg+flour": "ホットケーキ",
+"egg+rice": "チャーハン",
+"cheese+egg": "チーズオムレツ",
+"bread+egg": "フレンチトースト",
+"egg+sugar": "カステラ",
+"chicken+egg": "親子丼",
+"egg+noodle": "月見うどん",
+"egg+tomato": "トマトと卵の炒めもの",
+"egg+pork": "豚たま丼",
+"egg+spinach": "ほうれん草のキッシュ",
+"egg+potato": "スペイン風オムレツ",
+"egg+mayo": "たまごサラダ",
+"egg+natto": "納豆たまご",
+"butter+flour": "バタークッキー",
+"bread+cheese": "チーズトースト",
+"bread+jam": "ジャムトースト",
+"bread+butter": "バタートースト",
+"bread+choco": "チョコサンド",
+"bread+pork": "ハムサンド",
+"bread+strawberry": "いちごサンド",
+"anko+bread": "あんパン",
+"choco+strawberry": "チョコがけいちご",
+"banana+choco": "チョコバナナ",
+"choco+marshmallow": "スモア",
+"cookie+marshmallow": "スモア",
+"choco+cookie": "チョコチップクッキー",
+"choco+mint": "チョコミント",
+"candy+choco": "チョコキャンディ",
+"choco+choco": "生チョコレート",
+"choco+coffee": "カフェモカ",
+"choco+icecream": "チョコアイス",
+"choco+donut": "チョコドーナツ",
+"choco+nuts": "ナッツチョコ",
+"cheese+cheese": "熟成チーズ",
+"cheese+tomato": "カプレーゼ",
+"cheese+potato": "チーズポテト",
+"broccoli+cheese": "チーズブロッコリー",
+"cheese+gyoza": "チーズ餃子",
+"cheese+takoyaki": "チーズたこ焼き",
+"cheese+mochi": "チーズ餅",
+"cheese+curry": "チーズカレー",
+"cheese+noodle": "チーズパスタ",
+"cheese+wine": "大人のチーズプレート",
+"cheese+mushroom": "チーズきのこ",
+"cheese+spinach": "ほうれん草のチーズ焼き",
+"cheese+veg": "温野菜のチーズがけ",
+"butter+corn": "バターコーン",
+"butter+potato": "じゃがバター",
+"butter+salmon": "鮭のバター焼き",
+"butter+spinach": "ほうれん草のバター炒め",
+"butter+mushroom": "きのこのバター炒め",
+"apple+cinnamon": "焼きりんご",
+"apple+butter": "りんごのバター焼き",
+"honey+lemon": "はちみつレモン",
+"lemon+soda": "レモンスカッシュ",
+"lemon+sugar": "レモンシロップ",
+"lemon+tea": "レモンティー",
+"icecream+soda": "クリームソーダ",
+"coffee+icecream": "アフォガート",
+"cookie+icecream": "アイスクリームサンド",
+"icecream+matcha": "抹茶アイス",
+"icecream+strawberry": "いちごアイス",
+"strawberry+yogurt": "いちごヨーグルト",
+"honey+yogurt": "はちみつヨーグルト",
+"banana+yogurt": "バナナヨーグルト",
+"fruit+yogurt": "フルーツヨーグルト",
+"curry+rice": "カレーライス",
+"rice+seaweed": "おにぎり",
+"rice+salmon": "鮭おにぎり",
+"miso+rice": "味噌焼きおにぎり",
+"ketchup+rice": "チキンライス",
+"natto+rice": "納豆ごはん",
+"fish+rice": "海鮮丼",
+"anko+mochi": "大福",
+"kuri+mochi": "栗大福",
+"mochi+strawberry": "いちご大福",
+"kinako+mochi": "きなこ餅",
+"matcha+mochi": "抹茶大福",
+"anko+matcha": "抹茶ぜんざい",
+"mochi+mochi": "鏡餅",
+"gyoza+gyoza": "羽根つき餃子",
+"takoyaki+takoyaki": "明石焼き",
+"mayo+shrimp": "エビマヨ",
+"avocado+shrimp": "アボカドシュリンプ",
+"avocado+salmon": "サーモンとアボカドのタルタル",
+"broccoli+carrot": "クリスマスツリーサラダ",
+"broccoli+mayo": "ブロッコリーサラダ",
+"mayo+potato": "ポテトサラダ",
+"corn+mayo": "コーンマヨ",
+"fish+mayo": "ツナマヨ",
+"miso+tofu": "味噌汁",
+"fish+miso": "魚の味噌焼き",
+"carrot+seaweed": "海藻とにんじんのあえもの",
+"mushroom+seaweed": "海藻ときのこの煮物",
+"seaweed+tofu": "海藻と豆腐の煮物",
+"seaweed+veg": "海藻と野菜のあえもの",
+"ginger+pork": "豚の生姜焼き",
+"ginger+honey": "ジンジャーはちみつ湯",
+"ginger+tea": "ジンジャーティー",
+"cinnamon+sugar": "シナモンシュガー",
+"honey+nuts": "はちみつナッツ",
+"coffee+marshmallow": "マシュマロラテ",
+"stollen+wine": "クリスマスのごちそうセット",
+"coffee+stollen": "シュトーレンとコーヒーのセット",
+"macaron+tea": "アフタヌーンティーセット",
+"cake+tea": "ケーキセット",
+"honey+pancake": "はちみつパンケーキ",
+"butter+pancake": "バターパンケーキ",
+"pancake+strawberry": "いちごパンケーキ",
+"fruit+jelly": "フルーツゼリー",
+"fruit+soda": "フルーツポンチ",
+"grape+soda": "ぶどうソーダ",
+"fruit+wine": "サングリア",
+"chicken+curry": "チキンカレー",
+"beef+curry": "ビーフカレー",
+"curry+pork": "ポークカレー",
+"noodle+tomato": "トマトパスタ",
+"strawberry+sugar": "いちごジャム",
+"fruit+sugar": "フルーツジャム",
+"honey+tea": "はちみつ紅茶",
+"strawberry+strawberry": "あまおう",
+"raspberry+raspberry": "ストロベリー",
+"blueberry+blueberry": "ブラックベリー",
+"cherry+cherry": "アメリカンチェリー",
+"blueberry+raspberry": "ミックスベリー",
+"raspberry+strawberry": "ベリーの盛り合わせ",
+"blueberry+strawberry": "ベリーの盛り合わせ",
+"cake+cherry": "チェリーケーキ",
+"cake+raspberry": "ラズベリーケーキ",
+"blueberry+cake": "ブルーベリーケーキ",
+"cherry+choco": "チョコがけチェリー",
+"cherry+icecream": "チェリーアイス",
+"icecream+raspberry": "ラズベリーアイス",
+"blueberry+icecream": "ブルーベリーアイス",
+"raspberry+yogurt": "ラズベリーヨーグルト",
+"blueberry+yogurt": "ブルーベリーヨーグルト",
+"stollen+stollen": "熟成シュトーレン",
+"macaron+macaron": "マカロンタワー",
+"donut+donut": "ドーナツタワー",
+"icecream+icecream": "アイスクリームタワー",
+"yogurt+yogurt": "ギリシャヨーグルト",
+"mint+mint": "すーすーキャンディ",
+"banana+banana": "焼きバナナ",
+"apple+apple": "焼きりんご",
+"lemon+lemon": "レモンソルベ",
+"honey+honey": "巣蜜",
+"coffee+coffee": "エスプレッソ",
+"matcha+matcha": "濃茶",
+"tea+tea": "特濃紅茶",
+"grape+grape": "レーズン",
+"wine+wine": "熟成ワイン",
+"soda+soda": "強炭酸ソーダ",
+"juice+juice": "濃縮ジュース",
+"kinako+kinako": "きなこ棒",
+"flour+flour": "パン",
+"pancake+pancake": "パンケーキタワー",
+"bread+bread": "厚切りトースト",
+"cake+cake": "ホールケーキ",
+"cookie+cookie": "ジャンボクッキー",
+"marshmallow+marshmallow": "焼きマシュマロ",
+"candy+candy": "巨大キャンディ",
+"sugar+sugar": "べっこう飴",
+"butter+butter": "発酵バター",
+"jam+jam": "二層ジャム",
+"pudding+pudding": "プリンアラモード",
+"jelly+jelly": "二層ゼリー",
+"kuri+kuri": "マロングラッセ",
+"anko+anko": "ぜんざい",
+"curry+curry": "二日目のカレー",
+"rice+rice": "お餅",
+"noodle+noodle": "麺タワー",
+"chicken+chicken": "ローストチキン",
+"pork+pork": "厚切りハムステーキ",
+"beef+beef": "厚切りステーキ",
+"shrimp+shrimp": "大エビフライ",
+"salmon+salmon": "スモークサーモン",
+"fish+fish": "刺身盛り合わせ",
+"seaweed+seaweed": "昆布の佃煮",
+"tofu+tofu": "厚揚げ",
+"natto+natto": "ひきわり納豆",
+"potato+potato": "マッシュポテト",
+"corn+corn": "ポップコーン",
+"carrot+carrot": "にんじんしりしり",
+"broccoli+broccoli": "ブロッコリーの森",
+"tomato+tomato": "トマトソース",
+"spinach+spinach": "ほうれん草のおひたし",
+"avocado+avocado": "ワカモレ",
+"mayo+mayo": "タルタルソース",
+"ketchup+ketchup": "ナポリタンソース",
+"miso+miso": "味噌汁",
+"ginger+ginger": "甘酢しょうが",
+"cinnamon+cinnamon": "シナモンシュガー",
+"nuts+nuts": "ナッツバター",
+"mushroom+mushroom": "きのこソテー",
+"fruit+fruit": "フルーツ盛り合わせ",
+"veg+veg": "温野菜盛り合わせ"
+};
+
+function categoryOf(ing){
+for (var i = 0; i < CATEGORIES.length; i++){
+var words = CATEGORIES[i][1];
+for (var j = 0; j < words.length; j++){
+if (ing.indexOf(words[j]) !== -1) return CATEGORIES[i][0];
+}
+}
+return null;
+}
+function cleanIng(ing){
+var s = ing.replace(/（[^）]*）/g, "").replace(/\([^)]*\)/g, "").trim();
+return s || ing;
+}
+function hashStr(s){
+var h = 0;
+for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+return h;
+}
+// Same ingredient twice evolves into something else, not just a double
+// portion: ラズベリー＋ラズベリー→ストロベリー. Exact names first, so
+// whimsical items and cases where the category result would repeat the
+// input (ポップコーン＋ポップコーン) still change.
+var SAME_EVOLUTIONS = {
+"ラズベリー": "ストロベリー",
+"ブルーベリー": "ブラックベリー",
+"さくらんぼ": "アメリカンチェリー",
+"アメリカンチェリー": "ダークチェリー",
+"ぶどう": "シャインマスカット",
+"ぶどうジュース": "濃厚ぶどうジュース",
+"ホットワイン風ぶどうジュース": "濃厚ぶどうジュース",
+"みかん": "デコポン",
+"オレンジ": "ブラッドオレンジ",
+"メロン": "マスクメロン",
+"桃": "白桃",
+"桃の缶詰": "白桃のコンポート",
+"梨": "ラ・フランス",
+"洋梨のコンポート": "洋梨のタルト",
+"キウイ": "ゴールデンキウイ",
+"パイナップル": "完熟パイナップル",
+"マンゴー": "完熟マンゴー",
+"うさぎりんご": "うさぎの親子りんご",
+"いちごのサンタ": "サンタクロース",
+"サンタの帽子": "サンタクロース",
+"雪だるまの鼻": "雪だるま",
+"トナカイの角": "トナカイ",
+"ツリーの星": "クリスマスツリー",
+"星型のにんじん": "星型にんじんのリース",
+"プレゼント箱型クッキー": "大きなプレゼント箱",
+"靴下型グミ": "一足の靴下グミ",
+"ベル型チョコ": "大きなベル型チョコ",
+"リース型サラダ": "クリスマスリース",
+"キャンドル型ゼリー": "灯るキャンドル型ゼリー",
+"スノーボールクッキー": "雪だるまクッキー",
+"雪の結晶キャンディ": "大きな雪の結晶キャンディ",
+"ミントキャンディ": "キャンディケーン",
+"キャンディケーン": "キャンディケーンリース",
+"グミベア": "ジャイアントグミベア",
+"ジンジャークッキー": "ジンジャーブレッドハウス",
+"ジンジャーエール": "辛口ジンジャーエール",
+"燃えるような唐辛子": "ハバネロ",
+"真っ黒なイカスミ": "イカスミパスタ",
+"光る金平糖": "星屑キャンディ",
+"巨大な肉団子": "肉団子タワー",
+"ちっちゃい餃子": "ジャンボ餃子",
+"ハート型の卵焼き": "ハートのオムレツ",
+"タコさんウインナー": "タコさんウインナー丼",
+"ポップコーン": "キャラメルポップコーン",
+"雪見もち": "雪だるま餅",
+"白玉だんご": "白玉あんみつ",
+"みたらし団子": "焼きみたらし団子",
+"桜もち": "桜大福",
+"大福": "大福アラモード",
+"きなこ餅": "きなこ大福",
+"厚揚げ": "がんもどき",
+"油揚げ": "おいなりさん",
+"おにぎり": "焼きおにぎり",
+"オムライス": "ふわとろオムライス",
+"ハヤシライス": "ハヤシドリア",
+"うどん": "ほうとう",
+"そば": "更科そば",
+"ラーメン": "つけ麺",
+"パスタ": "生パスタ",
+"焼きそば": "あんかけ焼きそば",
+"そうめん": "ひやむぎ",
+"冷麺": "盛岡冷麺",
+"ビーフン": "焼きビーフン",
+"バゲット": "ガーリックトースト",
+"クロワッサン": "クロワッサンサンド",
+"あんパン": "あんバターサンド",
+"メロンパン": "メロンパンアイス",
+"カレーパン": "チーズカレーパン",
+"ホットケーキミックス": "ホットケーキタワー",
+"ラムネ": "ラムネフロート",
+"黒蜜": "黒蜜ゼリー",
+"メープルシロップ": "メープルキャンディ",
+"ローストチキン": "丸ごとローストチキン",
+"生ハム": "生ハムのバラ盛り",
+"ベーコン": "厚切りベーコン",
+"ソーセージ": "フランクフルト",
+"ウインナー": "あらびきウインナー",
+"ハンバーグ": "煮込みハンバーグ",
+"スモークサーモン": "スモークサーモンのバラ盛り",
+"かまぼこ": "紅白かまぼこ",
+"ちくわ": "ちくわの磯辺揚げ",
+"いくら": "いくら丼",
+"ツナ缶": "ツナサラダ",
+"海苔": "味付け海苔",
+"わかめ": "わかめサラダ",
+"マロングラッセ": "栗の渋皮煮",
+"焼きりんご": "りんごのタタン"
+};
+
+// Exact ingredient pairs whose result is more specific than the
+// category recipe below (keys are the two names sorted, joined by +).
+var EXACT_PAIRS = {};
+
+// What a + b becomes. known=true when it is a real pairing (fuses readily).
+function fusionResult(a, b){
+if (cleanIng(a) === cleanIng(b) && SAME_EVOLUTIONS[cleanIng(a)]){
+return { name: SAME_EVOLUTIONS[cleanIng(a)], known: true };
+}
+var exactKey = [cleanIng(a), cleanIng(b)].sort().join("+");
+if (EXACT_PAIRS[exactKey]) return { name: EXACT_PAIRS[exactKey], known: true };
+var ca = categoryOf(a), cb = categoryOf(b);
+if (ca && cb){
+var key = [ca, cb].sort().join("+");
+if (RECIPES[key]) return { name: RECIPES[key], known: true };
+}
+if (cleanIng(a) === cleanIng(b)){
+// Unknown same+same still evolves a little instead of doubling.
+var evolutions = ["真・{a}", "進化した{a}", "黄金の{a}", "{a}・改",
+"伝説の{a}", "大人味の{a}", "濃厚{a}", "究極の{a}"];
+var e = evolutions[hashStr(a + "＋" + b) % evolutions.length];
+return { name: e.replace("{a}", cleanIng(a)), known: true };
+}
+// Unknown pairings still get a name that reads as a dish. (No
+// "{b}風{a}" style names read as fake dishes, so avoid them.)
+var templates = [
+"{a}と{b}のぐつぐつ煮", "{a}と{b}の合体焼き", "{a}の{b}添え",
+"{a}と{b}の闇鍋炒め", "{a}と{b}の鍋仕立て", "{a}と{b}の炊き合わせ",
+"闇鍋スペシャル『{a}×{b}』", "{a}と{b}のあえもの"
+];
+var t = templates[hashStr(a + "＋" + b) % templates.length];
+return {
+name: t.replace("{a}", cleanIng(a)).replace("{b}", cleanIng(b)),
+known: false
+};
+}
+
+// Three ingredients at once (when the pot holds an odd number).
+function fusionResultTriple(a, b, c){
+if (cleanIng(a) === cleanIng(b) && cleanIng(b) === cleanIng(c)){
+// Three of a kind below the シュールストレミング threshold (buildDeck
+// pulls out player-count-sized groups first) just evolves further.
+var baseSame = fusionResult(a, b);
+var chainedSame = fusionResult(baseSame.name, c);
+if (chainedSame.known && chainedSame.name !== baseSame.name) return chainedSame.name;
+return "特盛" + baseSame.name;
+}
+var base = fusionResult(a, b);
+if (base.known){
+var chained = fusionResult(base.name, c);
+if (chained.known) return chained.name;
+}
+var templates = [
+"{a}と{b}と{c}のぐつぐつ煮",
+"闇鍋スペシャル『{a}×{b}×{c}』",
+"{a}・{b}・{c}の合体鍋"
+];
+var t = templates[hashStr(a + "＋" + b + "＋" + c) % templates.length];
+return t.replace("{a}", cleanIng(a)).replace("{b}", cleanIng(b)).replace("{c}", cleanIng(c));
+}
+
+// Recompute what a fused draw became, so the short pot code does not
+// have to carry the result name. Must mirror buildDeck: a group of
+// the same ingredient as large as the player count is
+// シュールストレミング, pairs and triples fuse as above.
+function resultForIngs(ings, playerCount){
+if (ings.length < 2) return null;
+var allSame = ings.every(function(ing){ return cleanIng(ing) === cleanIng(ings[0]);});
+if (allSame && ings.length === Math.max(2, playerCount)) return "シュールストレミング";
+if (ings.length === 2) return fusionResult(ings[0], ings[1]).name;
+if (ings.length === 3) return fusionResultTriple(ings[0], ings[1], ings[2]);
+var result = fusionResult(ings[0], ings[1]).name;
+for (var i = 2; i < ings.length; i++) result = fusionResult(result, ings[i]).name;
+return result;
+}
+
+function buildDeck(items, fusion, playerCount){
+if (!fusion || items.length < 2){
+return items.map(function(item){
+return { ings: [item.ing], owners: [item.owner], result: null };
+});
+}
+// シュールストレミング completes when as many copies of the same
+// ingredient gather as there are players: 3 players -> 3 copies,
+// 7 players -> 7 copies. Those copies fuse into one draw first;
+// everything else pairs up as before.
+var players = playerCount || 3;
+var threshold = Math.max(2, players);
+var deck = [];
+var groups = {};
+items.forEach(function(item){
+var key = cleanIng(item.ing);
+(groups[key] = groups[key] || []).push(item);
+});
+var remaining = [];
+Object.keys(groups).forEach(function(key){
+var group = shuffleArr(groups[key]);
+var formed = Math.floor(group.length / threshold);
+for (var g = 0; g < formed; g++){
+var slice = group.slice(g * threshold, (g + 1) * threshold);
+deck.push({
+ings: slice.map(function(item){ return item.ing;}),
+owners: slice.map(function(item){ return item.owner;}),
+result: "シュールストレミング"
+});
+}
+remaining = remaining.concat(group.slice(formed * threshold));
+});
+remaining = shuffleArr(remaining);
+if (!remaining.length) return deck;
+if (remaining.length === 1){
+deck.push({ ings: [remaining[0].ing], owners: [remaining[0].owner], result: null });
+return deck;
+}
+// Pair the rest up so every draw shows both the ingredients before
+// fusion and the dish after it. Same ingredient first (牛乳＋牛乳),
+// then good pairings, then anything; different owners preferred.
+// A big シュールストレミング group eats many ingredients at once, so
+// when pairing everything would leave someone with nothing to draw,
+// some ingredients stay single instead.
+var normalGroups = Math.floor(remaining.length / 2);
+var desiredGroups = Math.max(normalGroups,
+Math.min(remaining.length, players - deck.length));
+var tripleMode = desiredGroups === normalGroups && remaining.length % 2 === 1;
+var pairsToMake = tripleMode ? normalGroups : remaining.length - desiredGroups;
+var scored = [];
+for (var i = 0; i < remaining.length; i++){
+for (var j = i + 1; j < remaining.length; j++){
+var score = Math.random() * 9;
+if (remaining[i].ing === remaining[j].ing) score += 100;
+else if (fusionResult(remaining[i].ing, remaining[j].ing).known) score += 50;
+if (remaining[i].owner !== remaining[j].owner) score += 10;
+scored.push({ i: i, j: j, score: score });
+}
+}
+scored.sort(function(x, y){ return y.score - x.score;});
+var used = remaining.map(function(){ return false;});
+var pairDeck = [];
+scored.forEach(function(pair){
+if (pairDeck.length >= pairsToMake) return;
+if (used[pair.i] || used[pair.j]) return;
+used[pair.i] = used[pair.j] = true;
+pairDeck.push({
+ings: [remaining[pair.i].ing, remaining[pair.j].ing],
+owners: [remaining[pair.i].owner, remaining[pair.j].owner],
+result: fusionResult(remaining[pair.i].ing, remaining[pair.j].ing).name
+});
+});
+var leftoverItems = remaining.filter(function(item, idx){ return !used[idx];});
+if (tripleMode && leftoverItems.length === 1 && pairDeck.length){
+// Odd one out joins a pair, making one triple fusion.
+var leftover = leftoverItems[0];
+var best = 0;
+pairDeck.forEach(function(item, idx){
+if (fusionResult(item.result, leftover.ing).known) best = idx;
+});
+var host = pairDeck[best];
+host.ings.push(leftover.ing);
+host.owners.push(leftover.owner);
+host.result = fusionResultTriple(host.ings[0], host.ings[1], host.ings[2]);
+} else {
+leftoverItems.forEach(function(item){
+pairDeck.push({ ings: [item.ing], owners: [item.owner], result: null });
+});
+}
+return deck.concat(pairDeck);
+}
+
+function assignDeck(deck, playerCount){
+// Everyone gets at least one draw, then the rest go to whoever has
+// drawn least so far, preferring items they did not put in.
+var draws = [], loads = [], p;
+for (p = 0; p < playerCount; p++){ draws.push(0); loads.push(0);}
+var sorted = shuffleArr(deck).sort(function(x, y){ return y.ings.length - x.ings.length;});
+sorted.forEach(function(item){ item.assignee = -1;});
+function assign(item, player){
+item.assignee = player;
+draws[player]++;
+loads[player] += item.ings.length;
+}
+var playerOrder = [];
+for (p = 0; p < playerCount; p++) playerOrder.push(p);
+shuffleArr(playerOrder).forEach(function(player){
+var rest = sorted.filter(function(item){ return item.assignee === -1;});
+if (!rest.length) return;
+var preferred = rest.filter(function(item){ return item.owners.indexOf(player) === -1;});
+assign((preferred.length ? preferred : rest)[0], player);
+});
+sorted.forEach(function(item){
+if (item.assignee !== -1) return;
+var eligible = [];
+for (var q = 0; q < playerCount; q++){
+if (item.owners.indexOf(q) === -1) eligible.push(q);
+}
+if (!eligible.length){
+for (var r = 0; r < playerCount; r++) eligible.push(r);
+}
+eligible.sort(function(x, y){
+return (draws[x] - draws[y]) || (loads[x] - loads[y]) || (Math.random() - 0.5);
+});
+assign(item, eligible[0]);
+});
+return shuffleArr(sorted);
+}
+
+function makePot(fromEntries, fusion){
+var items = [];
+fromEntries.forEach(function(e, owner){
+e.ings.forEach(function(ing){ items.push({ ing: ing, owner: owner});});
+});
+var deck = assignDeck(buildDeck(items, fusion, fromEntries.length), fromEntries.length);
+return {
+players: fromEntries.map(function(e){ return e.name;}),
+deck: deck,
+fusedCount: deck.filter(function(x){ return x.ings.length > 1;}).length
+};
+}
+
+function setFusionMode(on){
+fusionMode = on;
+$("modeFusion").setAttribute("aria-pressed", on ? "true" : "false");
+$("modePlain").setAttribute("aria-pressed", on ? "false" : "true");
+updateModeNote();
+}
+$("modeFusion").addEventListener("click", function(){ setFusionMode(true);});
+$("modePlain").addEventListener("click", function(){ setFusionMode(false);});
+
+$("btnShuffle").addEventListener("click", function(){
+if (entries.length < 2) return;
+pot = makePot(entries, fusionMode);
+var code = encodePotCode(pot);
+$("potCodeText").textContent = code;
+$("potCodeBox").classList.add("show");
+setMsg("potMsg", pot.fusedCount
+? "鍋ができました。合体具材が " + pot.fusedCount + " 個生まれています（中身は秘密）。鍋コードをチャットに貼って、全員「3．引く」へ。"
+: "鍋ができました。鍋コードをチャットに貼って、全員「3．引く」へ。", "ok");
+});
+$("btnCopyPot").addEventListener("click", function(){
+copyText($("potCodeText").textContent, this, "コピーしました。チャットへどうぞ");
+});
+$("btnGoDraw").addEventListener("click", function(){
+setupDraw();
+showView("draw");
+});
+
+$("btnSample").addEventListener("click", function(){
+var sample = [
+{ name: "あなた", ings: ["牛乳", "マシュマロ"]},
+{ name: "ユキ", ings: ["牛乳", "雪見もち", "ミントキャンディ"]},
+{ name: "ソラ", ings: ["餃子", "プリン"]},
+{ name: "リン", ings: ["ジンジャークッキー", "たこ焼き", "いちごのサンタ"]}
+];
+pot = makePot(sample, fusionMode);
+setupDraw(0);
+showView("draw");
+});
+
+/* ---------- 3. draw ---------- */
+$("btnOpenPot").addEventListener("click", function(){
+var codes = extractPotCodes($("inPotCode").value);
+if (!codes.length){
+setMsg("drawMsg", "鍋コード（NABE3.……）が見つかりませんでした。司会の貼ったコードを確認してください。", "err");
+return;
+}
+try {
+pot = decodePotCode(codes[0]);
+} catch(err){
+setMsg("drawMsg", "鍋コードを読み取れませんでした。途中で切れていないか確認してください。", "err");
+return;
+}
+setMsg("drawMsg", "", "");
+setupDraw();
+});
+
+function setupDraw(autoPlayer){
+$("drawSetup").style.display = "none";
+$("drawPlay").style.display = "block";
+$("resultArea").style.display = "none";
+$("stage").style.display = "none";
+draw = null;
+var grid = $("playerGrid");
+grid.innerHTML = "";
+pot.players.forEach(function(name, idx){
+var b = document.createElement("button");
+b.type = "button"; b.textContent = name;
+b.addEventListener("click", function(){ startDraw(idx);});
+grid.appendChild(b);
+});
+$("pickName").style.display = "block";
+if (typeof autoPlayer === "number") startDraw(autoPlayer);
+}
+
+function startDraw(playerIdx){
+var queue = pot.deck.filter(function(item){ return item.assignee === playerIdx;});
+draw = { playerIdx: playerIdx, queue: queue, pos: 0, history: [], phase: "idle" };
+$("pickName").style.display = "none";
+$("resultArea").style.display = "none";
+$("stage").style.display = "block";
+$("history").innerHTML = "";
+$("reveal").classList.remove("show");
+$("nextRow").style.display = "none";
+if (queue.length){
+$("btnPot").disabled = false;
+$("stagePrompt").textContent = pot.players[playerIdx] + "さん、鍋をタップして具材を引こう";
+} else {
+$("btnPot").disabled = true;
+$("stagePrompt").textContent = "あなたの分は鍋に残っていませんでした。";
+$("btnNext").textContent = "結果を見る";
+$("nextRow").style.display = "flex";
+}
+updateProgress();
+}
+
+function updateProgress(){
+$("progress").innerHTML = draw
+? "鍋から引く <b>" + Math.min(draw.pos + 1, draw.queue.length) + "</b> / " + draw.queue.length + " 回目"
+: "";
+}
+function pullIngredient(){
+if (!draw || draw.phase !== "idle") return;
+if (draw.pos >= draw.queue.length) return;
+draw.phase = "shaking";
+$("btnPot").disabled = true;
+$("stagePrompt").textContent = "ぐつぐつ……何が出るかな";
+var svg = $("btnPot").querySelector(".pot-svg");
+if (svg && !reduced){
+svg.classList.remove("shaking");
+void svg.getBoundingClientRect();
+svg.classList.add("shaking");
+}
+setTimeout(function(){
+var item = draw.queue[draw.pos];
+var fused = item.ings.length > 1;
+draw.phase = "revealed";
+$("reveal").classList.toggle("fused", fused);
+$("revealCap").textContent = fused ? "合体具材が出てきた" : "引いた具材";
+if (fused){
+var row = $("revealFormula");
+row.innerHTML = "";
+item.ings.forEach(function(ing, idx){
+if (idx){
+var plus = document.createElement("span");
+plus.className = "plus"; plus.textContent = "＋";
+row.appendChild(plus);
+}
+var chip = document.createElement("span");
+chip.className = "ing-chip"; chip.textContent = ing;
+row.appendChild(chip);
+});
+$("revealBefore").style.display = "block";
+$("revealIng").textContent = item.result;
+if (item.result === "シュールストレミング"){
+$("revealNote").textContent = "同じ具材が" + item.ings.length + "個集まって完成しました。開けた瞬間、部屋が終わります。";
+$("revealNote").style.display = "block";
+$("stagePrompt").textContent = "シュールストレミングが完成してしまいました……";
+} else {
+$("revealNote").style.display = "none";
+$("stagePrompt").textContent = "合体前の具材と、合体後の料理。両方出てきました。";
+}
+} else {
+$("revealBefore").style.display = "none";
+$("revealIng").textContent = item.ings[0];
+$("revealNote").textContent = "合体せず、そのまま出てきました。";
+$("revealNote").style.display = "block";
+$("stagePrompt").textContent = "具材が出てきました。";
+}
+$("reveal").classList.add("show");
+if ($("reveal").getBoundingClientRect().bottom > window.innerHeight){
+$("reveal").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "nearest" });
+}
+draw.history.push({ label: itemLabel(item), fused: fused,
+surstromming: item.result === "シュールストレミング" });
+renderHistory($("history"));
+draw.pos++;
+$("btnNext").textContent = draw.pos >= draw.queue.length
+? "引き終わった結果を見る"
+: "次の具材を引く（あと " + (draw.queue.length - draw.pos) + " 回）";
+$("nextRow").style.display = "flex";
+updateProgress();
+}, reduced ? 60 : 720);
+}
+$("btnPot").addEventListener("click", pullIngredient);
+$("btnNext").addEventListener("click", function(){
+if (!draw) return;
+if (draw.pos >= draw.queue.length){ showResult(); return; }
+$("nextRow").style.display = "none";
+$("reveal").classList.remove("show");
+draw.phase = "idle";
+$("btnPot").disabled = false;
+$("stagePrompt").textContent = "鍋をタップして、次の具材を引こう";
+updateProgress();
+pullIngredient();
+});
+
+function itemLabel(item){
+return item.ings.length > 1
+? item.ings.join("＋") + " → " + item.result
+: item.ings[0];
+}
+
+function renderHistory(ul){
+ul.innerHTML = "";
+draw.history.forEach(function(h){
+var li = document.createElement("li");
+var mark = document.createElement("span");
+mark.className = "mark " + (h.fused ? "fused" : "single");
+mark.textContent = h.fused ? "合" : "・";
+var body = document.createElement("span");
+var ing = document.createElement("b"); ing.textContent = h.label;
+body.appendChild(ing);
+li.appendChild(mark); li.appendChild(body);
+ul.appendChild(li);
+});
+}
+
+function fusedDrawnCount(){
+return draw.history.filter(function(h){ return h.fused;}).length;
+}
+function resultTitle(){
+if (draw.history.some(function(h){ return h.surstromming;})) return "シュールストレミングの開封者";
+var fused = fusedDrawnCount();
+if (fused >= 3) return "闇鍋の錬金術師";
+if (fused >= 1) return "合体の目撃者";
+return "そのまま味わう人";
+}
+
+function showResult(){
+$("stage").style.display = "none";
+$("resultArea").style.display = "block";
+$("resultTitle").textContent = "「" + resultTitle() + "」";
+var fused = fusedDrawnCount();
+var single = draw.history.length - fused;
+$("resultScore").innerHTML = !draw.history.length
+? "引いた具材はありませんでした"
+: fused
+? "合体具材 <b>" + fused + "</b> 個を引きました" + (single ? "（そのまま " + single + " 個）" : "")
+: "具材 <b>" + draw.history.length + "</b> 個を引きました";
+renderHistory($("resultHistory"));
+setMsg("resultMsg", "", "");
+}
+
+$("btnCopyResult").addEventListener("click", function(){
+var lines = [pot.players[draw.playerIdx] + "さんの闇鍋・称号「" + resultTitle() + "」"];
+draw.history.forEach(function(h){
+lines.push((h.fused ? "合体：" : "そのまま：") + h.label);
+});
+copyText(lines.join("\n"), this, "コピーしました。チャットへどうぞ");
+});
+$("btnRetry").addEventListener("click", function(){ setupDraw();});
+})();
+</script>
+</body>
+</html>
