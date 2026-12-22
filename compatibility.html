@@ -176,6 +176,9 @@
   .tarot .rn{ font-family:Georgia,serif; color:var(--gold); }
   .tarot .kw{ color:var(--muted); }
   .el{ font-weight:700; }
+  .blood{ color:var(--rose); font-weight:700; }
+  .breakdown{ font-size:12px; color:var(--faint); margin-top:5px; }
+  .breakdown b{ color:var(--muted); font-weight:600; }
   .el-fire{ color:var(--fire);} .el-earth{ color:var(--earth);} .el-air{ color:var(--air);} .el-water{ color:var(--water);}
 
   .secret-block{ padding:20px 0 4px; border-top:1px dashed rgba(190,200,255,.22); }
@@ -185,7 +188,8 @@
     font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;
   }
   .secret-block .sub{ margin-bottom:14px; }
-  .field-grid{ display:grid; grid-template-columns:1fr 1.15fr; gap:12px; }
+  .field-grid{ display:grid; grid-template-columns:1.25fr .75fr; gap:12px; }
+  .field-grid .field:first-child{ grid-column:1 / -1; }
   .field label, .code-label{
     display:block; margin:0 0 7px; color:var(--muted); font-size:13px; font-weight:700;
   }
@@ -221,6 +225,7 @@
   .secret-code-panel .code-label{ margin-top:0; }
   @media (max-width:560px){
     .field-grid{ grid-template-columns:1fr; }
+    .field-grid .field:first-child{ grid-column:auto; }
     .secret-member{ grid-template-columns:38px 1fr 40px; }
     .secret-member .moon{ width:38px; height:38px; grid-row:span 2; }
     .secret-member .masked{ grid-column:2; }
@@ -253,26 +258,26 @@
     </svg>
     <p class="kicker">星 と タ ロ ッ ト の 占 い ゲ ー ム</p>
     <h1>相性ランキング</h1>
-    <p class="lead">参加者みんなの星座から、全ペアの相性を占ってランキングにします。<br>結果を見る前に、1位のペアを当ててみてください。星座はコードに隠して集め、結果発表の瞬間まで伏せたまま予想します。</p>
+    <p class="lead">参加者みんなの星座と血液型から、全ペアの相性を占ってランキングにします。<br>結果を見る前に、1位のペアを当ててみてください。星座と血液型はコードに隠して集め、結果発表の瞬間まで伏せたまま予想します。</p>
     <p class="today"><span id="fortunePrefix">今日の運命で占います：</span><b id="todayLabel"></b><span id="roundLabel"></span></p>
   </header>
 
   <div class="steps">
-    <div class="step"><span class="n">1</span><div><h2>メンバーを入れる</h2><p>各自がエントリーコードを作り、司会が3〜8人分を集めます。予想中は星座が表示されません。</p></div></div>
+    <div class="step"><span class="n">1</span><div><h2>メンバーを入れる</h2><p>各自がエントリーコードを作り、司会が3〜8人分を集めます。予想中は星座も血液型も表示されません。</p></div></div>
     <div class="step"><span class="n">2</span><div><h2>1位を予想する</h2><p>相性が一番よさそうなペアを選んでください。最下位の予想もできます。</p></div></div>
-    <div class="step"><span class="n">3</span><div><h2>星に聞く</h2><p>エレメントとタロットが導くランキングを発表。結果はコピーしてチャットに貼れます。</p></div></div>
+    <div class="step"><span class="n">3</span><div><h2>星に聞く</h2><p>エレメント・血液型・タロットが導くランキングを発表。結果はコピーしてチャットに貼れます。</p></div></div>
   </div>
 
   <!-- STEP 1 -->
   <section class="card" id="setupCard">
     <h2>秘匿エントリー</h2>
-    <p class="sub">各自の星座をコードに隠して集めます。予想中は名前だけが表示され、星座は結果発表で初めて明かされます。</p>
+    <p class="sub">各自の星座と血液型をコードに隠して集めます。予想中は名前だけが表示され、星座と血液型は結果発表で初めて明かされます。</p>
     <div id="secretPanel">
       <p class="sub">各自が自分のエントリーコードを作って司会へ送り、司会が集めてランキングコードを配ります。コードは見ただけでは読めませんが、解析すれば中身が分かる簡易秘匿です。</p>
 
       <div class="secret-block">
         <h3>1. 自分のエントリーコードを作る</h3>
-        <p class="sub">参加する人が、それぞれ自分の名前と星座を入れてください。</p>
+        <p class="sub">参加する人が、それぞれ自分の名前・星座・血液型を入れてください。血液型が分からない人は「わからない」で大丈夫です。</p>
         <div class="field-grid">
           <div class="field">
             <label for="secretName">名前</label>
@@ -281,6 +286,17 @@
           <div class="field">
             <label for="secretSign">星座</label>
             <select id="secretSign"></select>
+          </div>
+          <div class="field">
+            <label for="secretBlood">血液型</label>
+            <select id="secretBlood">
+              <option value="">血液型を選んでください</option>
+              <option value="A">A型</option>
+              <option value="B">B型</option>
+              <option value="O">O型</option>
+              <option value="AB">AB型</option>
+              <option value="?">わからない</option>
+            </select>
           </div>
         </div>
         <p class="error" id="secretEntryError" role="alert"></p>
@@ -317,7 +333,7 @@
 
       <div class="secret-block">
         <h3>ランキングコードを受け取った人</h3>
-        <p class="sub">司会から届いたコードを貼ると、星座を伏せたまま予想に進めます。</p>
+        <p class="sub">司会から届いたコードを貼ると、星座と血液型を伏せたまま予想に進めます。</p>
         <label class="code-label" for="rankingCodeInput">ランキングコード</label>
         <textarea class="code" id="rankingCodeInput" rows="4" placeholder="AISHOU-RANK-v1.…" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
         <p class="error" id="loadError" role="alert"></p>
@@ -338,7 +354,7 @@
     <div class="pair-grid" id="bottomGrid"></div>
     <div class="secret-code-panel" id="secretCodePanel">
       <label class="code-label" for="predictRankingCode">ランキングコード</label>
-      <p class="sub">このコードを参加者全員へ送ると、同じ秘匿メンバー・同じ運命で予想できます。星座は結果発表まで表示されません。</p>
+      <p class="sub">このコードを参加者全員へ送ると、同じ秘匿メンバー・同じ運命で予想できます。星座も血液型も結果発表まで表示されません。</p>
       <textarea class="code" id="predictRankingCode" rows="4" readonly></textarea>
       <div class="row-actions">
         <button class="btn grow" id="copyPredictRankingBtn" type="button">ランキングコードをコピー</button>
@@ -369,7 +385,7 @@
     <p class="points">「運命シャッフル」は占いの回数が進み、結果が変わります。新しいランキングコードを全員へ送ると、同じランキングで予想できます。</p>
   </section>
 
-  <footer>相性はエレメント（火・地・風・水）と星座の角度、その日の運命から占っています。<br>当たるも八卦、当たらぬも八卦。仲の良さは星だけでは決まりません。</footer>
+  <footer>相性はエレメント（火・地・風・水）と星座の角度、血液型の組み合わせ、その日の運命から占っています。血液型の相性はエンタメとしての見立てです。<br>当たるも八卦、当たらぬも八卦。仲の良さは星だけでは決まりません。</footer>
 </div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -390,6 +406,8 @@ var SIGNS = [
   { name:"魚座",   glyph:"♓", dates:"2/19–3/20",  el:"water" }
 ];
 var EL = { fire:{label:"火",cls:"el-fire"}, earth:{label:"地",cls:"el-earth"}, air:{label:"風",cls:"el-air"}, water:{label:"水",cls:"el-water"} };
+var BLOOD_TYPES = ["A","B","O","AB","?"];
+function bloodLabel(b){ return (!b || b === "?") ? "血液型不明" : b+"型"; }
 var TAROT = [
   ["0","愚者","自由な冒険"],["I","魔術師","ときめきの始まり"],["II","女教皇","静かな理解"],
   ["III","女帝","あたたかな包容"],["IV","皇帝","頼れる安定"],["V","教皇","信頼と約束"],
@@ -568,11 +586,14 @@ function decodeSecretCode(code, expectedType){
   }
   return payload;
 }
-function normalizeSecretMember(name, sign){
+function normalizeSecretMember(name, sign, blood){
   name = String(name || "").trim();
   sign = parseInt(sign, 10);
+  if (blood === undefined || blood === null || blood === "") blood = "?";
+  blood = String(blood).toUpperCase();
   if (!name || name.length > 16 || !(sign >= 0 && sign < 12)) return null;
-  return { name:name, sign:sign };
+  if (BLOOD_TYPES.indexOf(blood) < 0) return null;
+  return { name:name, sign:sign, blood:blood };
 }
 function extractCodes(text, type){
   var pattern = type === "entry"
@@ -583,18 +604,18 @@ function extractCodes(text, type){
 function rankingCodeFor(list, dateStr, roundValue){
   var signature = JSON.stringify({
     date:dateStr, round:roundValue,
-    members:list.map(function(m){ return [m.name,m.sign]; })
+    members:list.map(function(m){ return [m.name,m.sign,m.blood]; })
   });
   if (rankingCodeCache.signature === signature) return rankingCodeCache.code;
   var code = encodeSecretPayload("rank", {
     v:1, t:"rank", date:dateStr, round:roundValue,
-    members:list.map(function(m){ return [m.name,m.sign]; })
+    members:list.map(function(m){ return [m.name,m.sign,m.blood]; })
   });
   rankingCodeCache = { signature:signature, code:code };
   return code;
 }
 function cloneMembers(list){
-  return list.map(function(m){ return { name:m.name, sign:m.sign }; });
+  return list.map(function(m){ return { name:m.name, sign:m.sign, blood:m.blood || "?" }; });
 }
 function renderSecretRoster(){
   var box = $("secretRoster");
@@ -609,7 +630,7 @@ function renderSecretRoster(){
       var row = document.createElement("div"); row.className = "secret-member";
       var moon = document.createElement("div"); moon.className = "moon"; moon.textContent = "☽";
       var name = document.createElement("div"); name.className = "name"; name.textContent = m.name;
-      var masked = document.createElement("div"); masked.className = "masked"; masked.textContent = "星座は秘匿中";
+      var masked = document.createElement("div"); masked.className = "masked"; masked.textContent = "星座・血液型は秘匿中";
       var rm = document.createElement("button");
       rm.type = "button"; rm.className = "remove"; rm.textContent = "×";
       rm.setAttribute("aria-label", m.name+"を削除");
@@ -642,14 +663,18 @@ function renderSecretRoster(){
   });
 })();
 $("makeEntryBtn").addEventListener("click", function(){
-  var member = normalizeSecretMember($("secretName").value, $("secretSign").value);
+  if (!$("secretBlood").value){
+    $("secretEntryError").textContent = "血液型を選んでください（分からなければ「わからない」で大丈夫です）。";
+    return;
+  }
+  var member = normalizeSecretMember($("secretName").value, $("secretSign").value, $("secretBlood").value);
   if (!member){
-    $("secretEntryError").textContent = "名前と星座を入れてください。";
+    $("secretEntryError").textContent = "名前と星座と血液型を入れてください。";
     return;
   }
   $("secretEntryError").textContent = "";
   $("entryCodeOutput").value = encodeSecretPayload("entry", {
-    v:1, t:"entry", name:member.name, sign:member.sign
+    v:1, t:"entry", name:member.name, sign:member.sign, blood:member.blood
   });
   $("copyEntryBtn").disabled = false;
   toast("エントリーコードを作りました。司会へ送ってください");
@@ -657,6 +682,7 @@ $("makeEntryBtn").addEventListener("click", function(){
 $("hideEntryBtn").addEventListener("click", function(){
   $("secretName").value = "";
   $("secretSign").value = "-1";
+  $("secretBlood").value = "";
   $("entryCodeOutput").value = "";
   $("copyEntryBtn").disabled = true;
   $("secretEntryError").textContent = "";
@@ -677,7 +703,7 @@ $("importEntryBtn").addEventListener("click", function(){
   try {
     codes.forEach(function(code){
       var payload = decodeSecretCode(code, "entry");
-      var member = normalizeSecretMember(payload.name, payload.sign);
+      var member = normalizeSecretMember(payload.name, payload.sign, payload.blood);
       if (!member) throw new Error("member");
       incoming.push(member);
     });
@@ -703,7 +729,7 @@ $("importEntryBtn").addEventListener("click", function(){
   $("entryCodesInput").value = "";
   $("hostError").textContent = "";
   renderSecretRoster();
-  toast(incoming.length+"人分を取り込みました。星座は秘匿中です");
+  toast(incoming.length+"人分を取り込みました。星座・血液型は秘匿中です");
 });
 $("clearSecretBtn").addEventListener("click", function(){
   secretMembers = [];
@@ -751,7 +777,7 @@ $("loadRankingBtn").addEventListener("click", function(){
     }
     var loaded = payload.members.map(function(pair){
       if (!Array.isArray(pair)) return null;
-      return normalizeSecretMember(pair[0], pair[1]);
+      return normalizeSecretMember(pair[0], pair[1], pair[2]);
     });
     if (loaded.some(function(m){ return !m; })) throw new Error("member");
     if (new Set(loaded.map(function(m){ return m.name; })).size !== loaded.length){
@@ -769,7 +795,7 @@ $("loadRankingBtn").addEventListener("click", function(){
     updateToday();
     renderSecretRoster();
     renderPredict(); show("predictCard");
-    toast("ランキングコードを読み込みました。星座は秘匿中です");
+    toast("ランキングコードを読み込みました。星座・血液型は秘匿中です");
   } catch(e){
     $("loadError").textContent = "読み取れないコードです。途中で切れていないか確認してください。";
   }
@@ -802,8 +828,29 @@ var TIER_COMMENTS = [
   [55, "個性のぶつかり合いが面白い二人。話題は尽きません。"],
   [0,  "今日はすれ違い気味。でも、意外な化学反応が起きるかも。"]
 ];
+var BLOOD_MATRIX = {
+  "A-A":{score:88,note:"似たペースで安心感のある二人"},
+  "A-B":{score:64,note:"几帳面さと自由さが刺激し合う二人"},
+  "A-O":{score:91,note:"気配りと包容力がきれいに噛み合う二人"},
+  "A-AB":{score:83,note:"配慮と感性が響き合う二人"},
+  "B-B":{score:85,note:"マイペース同士で気楽にいられる二人"},
+  "B-O":{score:79,note:"明るさが場を温める二人"},
+  "B-AB":{score:90,note:"個性同士が面白く混ざり合う二人"},
+  "O-O":{score:87,note:"おおらかで笑いが絶えない二人"},
+  "O-AB":{score:73,note:"大らかさと繊細さのバランスが鍵の二人"},
+  "AB-AB":{score:81,note:"独特の世界観を共有できる二人"}
+};
+function bloodPair(a,b){
+  if (!a || !b || a === "?" || b === "?"){
+    return { score:76, known:false, note:"血液型は不明のため、中立として見ています" };
+  }
+  var order = ["A","B","O","AB"];
+  var pair = [a,b].sort(function(x,y){ return order.indexOf(x)-order.indexOf(y); }).join("-");
+  var hit = BLOOD_MATRIX[pair];
+  return { score:hit.score, known:true, note:hit.note };
+}
 function pairKey(a,b){
-  var x = a.name+"|"+a.sign, y = b.name+"|"+b.sign;
+  var x = a.name+"|"+a.sign+"|"+(a.blood||"?"), y = b.name+"|"+b.sign+"|"+(b.blood||"?");
   return x < y ? x+"×"+y : y+"×"+x;
 }
 function judge(a,b){
@@ -813,12 +860,15 @@ function judge(a,b){
   var seed = activeDateStr()+"#"+round+"#"+pairKey(a,b);
   var fate = hash(seed);                       /* その日の運命 0..1 */
   var tarotIdx = Math.floor(hash(seed+"#tarot") * 22);
-  var raw = elBase(sa.el, sb.el) * 0.72 + 18 + aspect.bonus + (fate - 0.5) * 16;
+  var blood = bloodPair(a.blood, b.blood);
+  var starScore = Math.max(38, Math.min(99, Math.round(elBase(sa.el, sb.el) * 0.72 + 18 + aspect.bonus)));
+  var raw = elBase(sa.el, sb.el) * 0.55 + blood.score * 0.25 + 14 + aspect.bonus * 0.9 + (fate - 0.5) * 16;
   var score = Math.max(38, Math.min(99, Math.round(raw)));
   var comment = TIER_COMMENTS.filter(function(t){ return score >= t[0]; })[0][1];
   return {
     a:a, b:b, sa:sa, sb:sb, score:score, tie:fate,
     aspect:aspect, tarot:TAROT[tarotIdx], tarotIdx:tarotIdx, comment:comment,
+    blood:blood, starScore:starScore,
     key:pairKey(a,b)
   };
 }
@@ -835,7 +885,7 @@ function pairLabel(p){
   return esc(p.a.name)+" × "+esc(p.b.name);
 }
 function pairSigns(p){
-  return "☽ 星座は秘匿中";
+  return "☽ 星座・血液型は秘匿中";
 }
 function renderPredict(){
   $("predictRankingCode").value = rankingCodeFor(members, secretDate, round);
@@ -927,11 +977,12 @@ $("revealBtn").addEventListener("click", function(){
     row.innerHTML =
       '<div class="no"><span class="num">'+(i+1)+'</span><span class="unit">位</span></div>'+
       '<div><div class="names"><span class="nm">'+esc(r.a.name)+'</span><span class="heart">♥</span><span class="nm">'+esc(r.b.name)+'</span></div>'+
-      '<div class="meta">'+r.sa.glyph+" "+r.sa.name+'（<span class="el '+EL[r.sa.el].cls+'">'+EL[r.sa.el].label+'</span>） × '+
-        r.sb.glyph+" "+r.sb.name+'（<span class="el '+EL[r.sb.el].cls+'">'+EL[r.sb.el].label+'</span>）　'+esc(r.aspect.label)+'</div>'+
+      '<div class="meta">'+r.sa.glyph+" "+r.sa.name+'（<span class="el '+EL[r.sa.el].cls+'">'+EL[r.sa.el].label+'</span>）<span class="blood">・'+bloodLabel(r.a.blood)+'</span> × '+
+        r.sb.glyph+" "+r.sb.name+'（<span class="el '+EL[r.sb.el].cls+'">'+EL[r.sb.el].label+'</span>）<span class="blood">・'+bloodLabel(r.b.blood)+'</span>　'+esc(r.aspect.label)+'</div>'+
+      '<div class="breakdown">星の相性 <b>'+r.starScore+'%</b>　／　血液型 <b>'+(r.blood.known ? r.blood.score+"%" : "不明（中立）")+'</b></div>'+
       '<div class="bar"><i data-w="'+r.score+'"></i></div></div>'+
       '<div class="pct"><span class="v">'+r.score+'</span><span class="u"> %</span></div>'+
-      '<div class="comment">'+esc(r.aspect.note)+'。'+esc(r.comment)+
+      '<div class="comment">'+esc(r.aspect.note)+'。'+esc(r.blood.note)+'。'+esc(r.comment)+
       '<br><span class="tarot"><span class="rn">'+r.tarot[0]+'</span> '+esc(r.tarot[1])+
       ' <span class="kw">— '+esc(r.tarot[2])+'</span></span></div>';
     box.appendChild(row);
@@ -949,8 +1000,8 @@ $("copyBtn").addEventListener("click", function(){
   var lines = ["✦ 相性ランキング ✦",
     formatDateStr(activeDateStr())+"の運命・第"+round+"回", ""];
   lastResult.forEach(function(r,i){
-    lines.push((i+1)+"位　"+r.a.name+"（"+r.sa.name+"）× "+r.b.name+"（"+r.sb.name+"）　"+r.score+"%");
-    lines.push("　　　タロット："+r.tarot[1]+" — "+r.tarot[2]);
+    lines.push((i+1)+"位　"+r.a.name+"（"+r.sa.name+"・"+bloodLabel(r.a.blood)+"）× "+r.b.name+"（"+r.sb.name+"・"+bloodLabel(r.b.blood)+"）　"+r.score+"%");
+    lines.push("　　　星 "+r.starScore+"% ／ 血液型 "+(r.blood.known ? r.blood.score+"%" : "不明（中立）")+"　タロット："+r.tarot[1]+" — "+r.tarot[2]);
   });
   lines.push("", "予想の得点："+lastPoints+"点");
   copyText(lines.join("\n"), "結果をコピーしました。チャットに貼ってください");

@@ -1,0 +1,934 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>自己紹介パズルゲーム</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  button, select, summary, input:not([type="checkbox"],[type="radio"]) { min-height: 2.75rem; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+  :root{
+    --bg:#e9eefc; --bg2:#dfe9fb; --card:#ffffff; --card2:#f4f7ff;
+    --ink:#1d2440; --sub:#5a6486; --line:#ccd6f2;
+    --coral:#f0564a; --coral-soft:#ffe3df; --teal:#0b8f8c; --teal-soft:#d9f2ef;
+    --yellow:#f5b921; --yellow-soft:#fff1cf; --purple:#6c5ce7; --purple-soft:#e6e2ff;
+    --good:#12936b; --good-soft:#d8f3e7; --bad:#d63a30; --bad-soft:#ffe0dd;
+    --shadow:0 10px 30px rgba(29,36,64,.13);
+    --radius:20px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#10142b; --bg2:#161c3a; --card:#1c2247; --card2:#232a55;
+      --ink:#f2f3ff; --sub:#a9b2d8; --line:#39437a;
+      --coral:#ff7a6e; --coral-soft:#4a2a33; --teal:#3ec6c2; --teal-soft:#173f45;
+      --yellow:#ffcf57; --yellow-soft:#4a3d17; --purple:#a79bff; --purple-soft:#322b63;
+      --good:#4fd39b; --good-soft:#173f30; --bad:#ff8a80; --bad-soft:#4d2426;
+      --shadow:0 10px 30px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Noto Sans JP",system-ui,sans-serif;
+    background:
+      radial-gradient(circle at 12% 8%, var(--purple-soft) 0, transparent 34rem),
+      radial-gradient(circle at 92% 22%, var(--teal-soft) 0, transparent 30rem),
+      linear-gradient(180deg,var(--bg),var(--bg2));
+    min-height:100vh;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:20px 16px 64px}
+  h1,h2,h3,.maru{font-family:"Zen Maru Gothic","Noto Sans JP",sans-serif}
+  .lead{font-size:1.02rem;line-height:1.75;margin:6px 2px 18px}
+  .lead strong{color:var(--coral)}
+  .steps{display:flex;gap:8px;margin:0 0 18px;padding:0;list-style:none;flex-wrap:wrap}
+  .steps li{
+    flex:1 1 0;min-width:96px;text-align:center;padding:10px 6px;border-radius:14px;
+    background:var(--card);border:2px solid var(--line);color:var(--sub);
+    font-family:"Zen Maru Gothic",sans-serif;font-weight:700;font-size:.92rem;
+  }
+  .steps li .num{display:block;font-size:.72rem;letter-spacing:.14em;margin-bottom:2px}
+  .steps li.on{border-color:var(--purple);color:var(--ink);background:var(--purple-soft)}
+  .steps li.done{border-color:var(--good);color:var(--good)}
+  .panel{
+    background:var(--card);border:2px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:22px 20px;margin-bottom:20px;position:relative;
+  }
+  .panel h2{margin:0 0 6px;font-size:1.3rem;font-weight:900}
+  .panel .desc{color:var(--sub);line-height:1.7;margin:0 0 16px;font-size:.94rem}
+  label.f{display:block;font-weight:700;font-size:.92rem;margin:14px 0 6px}
+  label.f .req{color:var(--coral);font-size:.78rem;margin-left:6px}
+  label.f .opt{color:var(--sub);font-size:.78rem;margin-left:6px;font-weight:500}
+  input[type="text"],textarea{
+    width:100%;border:2px solid var(--line);border-radius:12px;background:var(--card2);
+    color:var(--ink);font:inherit;padding:11px 13px;outline:none;
+  }
+  input[type="text"]:focus,textarea:focus{border-color:var(--purple)}
+  textarea{resize:vertical;line-height:1.6}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
+  @media (max-width:640px){.cols{grid-template-columns:1fr}}
+  .cat-head{display:flex;align-items:center;gap:8px;margin-top:18px;font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:1.05rem}
+  .dot{width:14px;height:14px;border-radius:50%;flex:none}
+  .dot.like{background:var(--coral)} .dot.dislike{background:var(--teal)}
+  .cat-head small{color:var(--sub);font-weight:500;font-family:"Noto Sans JP",sans-serif;font-size:.8rem}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;
+    border:0;border-radius:999px;padding:12px 24px;font-family:"Zen Maru Gothic",sans-serif;
+    font-weight:900;font-size:1rem;background:var(--coral);color:#fff;
+    box-shadow:0 5px 0 rgba(0,0,0,.18);transition:transform .08s, box-shadow .08s;
+  }
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+  .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  .btn.sub{background:var(--card2);color:var(--ink);border:2px solid var(--line);box-shadow:none}
+  .btn.teal{background:var(--teal)} .btn.purple{background:var(--purple)}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+  .msg{min-height:1.6em;margin:12px 2px 0;font-size:.92rem;line-height:1.6}
+  .msg.err{color:var(--bad);font-weight:700}
+  .msg.ok{color:var(--good);font-weight:700}
+  .code-box{margin-top:16px;background:var(--yellow-soft);border:2px dashed var(--yellow);border-radius:14px;padding:14px}
+  .code-box p{margin:0 0 8px;font-size:.9rem;line-height:1.65}
+  .code-box textarea{font-family:ui-monospace,monospace;font-size:.8rem;word-break:break-all;background:var(--card)}
+  [hidden]{display:none !important}
+
+  /* puzzle */
+  .progress-names{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;padding:0;list-style:none}
+  .progress-names li{
+    padding:7px 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);
+    font-weight:700;font-size:.9rem;color:var(--sub);
+  }
+  .progress-names li.now{border-color:var(--coral);color:var(--ink);background:var(--coral-soft)}
+  .progress-names li.done{border-color:var(--good);color:var(--good);background:var(--good-soft)}
+  .intro-card{
+    background:var(--card);border:3px solid var(--purple);border-radius:24px;box-shadow:var(--shadow);
+    padding:26px 22px 22px;position:relative;overflow:hidden;
+  }
+  .intro-card::before{
+    content:"";position:absolute;top:-14px;left:50%;transform:translateX(-50%) rotate(-2deg);
+    width:130px;height:30px;background:var(--yellow-soft);border:1px solid var(--yellow);opacity:.9;border-radius:3px;
+  }
+  .whose{text-align:center;margin:8px 0 2px}
+  .whose .name{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:clamp(1.5rem,7.2vw,2.1rem);line-height:1.3;overflow-wrap:anywhere}
+  .whose .sub{color:var(--sub);font-size:.92rem;margin-top:4px;line-height:1.65}
+  .mistakes{text-align:center;margin-top:8px;font-size:.88rem;color:var(--sub)}
+  .mistakes b{color:var(--bad)}
+  .zones{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:20px}
+  @media (max-width:680px){.zones{grid-template-columns:1fr}}
+  .zone h3{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:1.08rem;font-weight:900}
+  .zone h3 small{color:var(--sub);font-size:.78rem;font-weight:500}
+  .blanks{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+  .blank{
+    width:100%;text-align:left;cursor:pointer;border-radius:14px;padding:13px 15px;font:inherit;
+    border:2.5px dashed var(--line);background:var(--card2);color:var(--sub);
+    display:flex;align-items:center;gap:10px;min-height:52px;position:relative;
+  }
+  .blank .slot-num{
+    flex:none;width:26px;height:26px;border-radius:50%;background:var(--card);border:2px solid var(--line);
+    display:grid;place-items:center;font-size:.8rem;font-weight:900;color:var(--sub);
+  }
+  .blank .slot-text{flex:1;font-weight:700;word-break:break-word}
+  .blank.ready{border-color:var(--purple);color:var(--ink)}
+  .blank.filled{border-style:solid;cursor:default;color:var(--ink)}
+  .zone.like .blank.filled{border-color:var(--coral);background:var(--coral-soft)}
+  .zone.dislike .blank.filled{border-color:var(--teal);background:var(--teal-soft)}
+  .blank .mark{flex:none;font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:1.35rem;line-height:1}
+  .blank .mark.good{color:var(--good)} .blank .mark.bad{color:var(--bad)}
+  .blank.pop .mark.good{animation:pop .45s ease}
+  .blank.shake{animation:shake .4s ease;border-color:var(--bad);background:var(--bad-soft)}
+  @keyframes pop{0%{transform:scale(.2)}60%{transform:scale(1.5)}100%{transform:scale(1)}}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .pool-label{font-size:.82rem;color:var(--sub);margin:0 0 8px;line-height:1.6}
+  .pool{display:flex;flex-wrap:wrap;gap:9px;min-height:48px}
+  .chip{
+    cursor:grab;border-radius:999px;padding:10px 16px 10px 12px;font:inherit;font-weight:700;
+    display:inline-flex;align-items:center;gap:7px;min-height:44px;word-break:break-word;text-align:left;
+    background:var(--card);color:var(--ink);transition:transform .1s, box-shadow .1s;
+  }
+  .zones .blanks{margin-bottom:0}
+  .common-pool{margin-top:22px;padding-top:18px;border-top:2px dashed var(--line)}
+  .common-pool h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 6px;font-size:1.08rem;font-weight:900}
+  .common-pool h3 small{color:var(--sub);font-size:.78rem;font-weight:500}
+  .dot.common{background:var(--purple)}
+  .common-pool .chip{border:2px solid var(--purple)}
+  .chip .grip{color:var(--sub);font-size:.85rem;letter-spacing:-2px;flex:none}
+  .chip:hover{transform:translateY(-2px)}
+  .chip.selected{background:var(--yellow-soft);border-color:var(--yellow);box-shadow:0 0 0 3px var(--yellow-soft),0 6px 14px rgba(0,0,0,.15);transform:translateY(-2px)}
+  .chip.dragging{opacity:.4}
+  .pool-empty{color:var(--good);font-weight:700;font-size:.92rem;padding:10px 2px}
+  .feedback{
+    text-align:center;font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:1.12rem;
+    min-height:1.7em;margin:18px 0 0;line-height:1.5;
+  }
+  .feedback.good{color:var(--good)} .feedback.bad{color:var(--bad)}
+  .complete-banner{
+    text-align:center;margin-top:14px;background:var(--good-soft);border:2px solid var(--good);
+    border-radius:16px;padding:16px;
+  }
+  .complete-banner .big{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:clamp(1.1rem,5.4vw,1.35rem);color:var(--good);overflow-wrap:anywhere}
+  .complete-banner p{margin:6px 0 0;color:var(--sub);font-size:.92rem;line-height:1.65}
+
+  /* results */
+  .result-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:16px}
+  .result-card{background:var(--card2);border:2px solid var(--line);border-radius:18px;padding:18px}
+  .result-card h3{margin:0 0 12px;font-size:1.25rem;font-weight:900;word-break:break-word}
+  .result-card h4{margin:12px 0 6px;font-size:.88rem;display:flex;gap:7px;align-items:center}
+  .result-card ul{margin:0;padding-left:1.25em;line-height:1.75}
+  .result-card .miss{margin-top:12px;font-size:.84rem;color:var(--sub)}
+  .howto{line-height:1.85;font-size:.95rem;margin:0;padding-left:1.4em}
+  .howto li{margin-bottom:4px}
+  .foot{color:var(--sub);font-size:.85rem;line-height:1.7;margin:22px 2px 0}
+  :focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+  @media (prefers-reduced-motion: reduce){
+    .blank.pop .mark.good,.blank.shake{animation:none}
+    .chip,.btn{transition:none}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="lead">みんなの「好きなこと」「苦手なこと」を、共通ピースから<strong>本人以外で相談しながら</strong>当てはめる協力パズルです。正解のピースを空欄に入れると ◯ が出て、全員の自己紹介カードを完成させます。</p>
+
+  <ol class="steps" id="steps">
+    <li class="on" data-step="1"><span class="num">STEP 1</span>入力する</li>
+    <li data-step="2"><span class="num">STEP 2</span>みんな分を集める</li>
+    <li data-step="3"><span class="num">STEP 3</span>パズルを解く</li>
+  </ol>
+
+  <!-- STEP 1 & 2 -->
+  <div id="setupArea">
+    <section class="panel" aria-labelledby="inputHead">
+      <h2 id="inputHead">自分のことを入力</h2>
+      <p class="desc">各自の端末で入力してください。好きなこと・苦手なことは、それぞれ1〜3個。一つの欄に一つずつ、短い言葉で書いてください（例：「猫」「辛い食べ物」「早起き」）。</p>
+
+      <label class="f" for="fName">名前<span class="req">必須</span></label>
+      <input type="text" id="fName" maxlength="20" autocomplete="off" placeholder="例：渚トラウト">
+
+      <div class="cols">
+        <div>
+          <div class="cat-head"><span class="dot like"></span>好きなこと<small>1〜3個</small></div>
+          <label class="f" for="like1">好きなこと 1<span class="req">必須</span></label>
+          <input type="text" id="like1" maxlength="30" autocomplete="off">
+          <label class="f" for="like2">好きなこと 2<span class="opt">任意</span></label>
+          <input type="text" id="like2" maxlength="30" autocomplete="off">
+          <label class="f" for="like3">好きなこと 3<span class="opt">任意</span></label>
+          <input type="text" id="like3" maxlength="30" autocomplete="off">
+        </div>
+        <div>
+          <div class="cat-head"><span class="dot dislike"></span>苦手なこと<small>1〜3個</small></div>
+          <label class="f" for="dis1">苦手なこと 1<span class="req">必須</span></label>
+          <input type="text" id="dis1" maxlength="30" autocomplete="off">
+          <label class="f" for="dis2">苦手なこと 2<span class="opt">任意</span></label>
+          <input type="text" id="dis2" maxlength="30" autocomplete="off">
+          <label class="f" for="dis3">苦手なこと 3<span class="opt">任意</span></label>
+          <input type="text" id="dis3" maxlength="30" autocomplete="off">
+        </div>
+      </div>
+
+      <p class="msg" id="formMsg" role="status" aria-live="polite"></p>
+
+      <div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="makeCodeBtn">参加コードを作る</button>
+        </div>
+        <div class="code-box" id="codeBox" hidden>
+          <p>このコードをチャットに貼ってください。全員分が集まったら、下の欄にまとめて貼るとパズルが始まります。</p>
+          <textarea id="codeOut" rows="2" readonly aria-label="あなたの参加コード"></textarea>
+          <div class="btn-row" style="margin-top:12px">
+            <button type="button" class="btn teal" id="copyCodeBtn">コードをコピー</button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <section class="panel" id="collectPanel" aria-labelledby="collectHead">
+      <h2 id="collectHead">みんなのコードを集める</h2>
+      <p class="desc">チャットに集まった参加コード（3〜8人分）を、まとめてこの欄に貼ってください。改行や文章が混ざっていても大丈夫です。同じコードの集まりなら、誰の端末でも同じ順番・同じピースで始まります。</p>
+      <label class="f" for="codesIn">参加コード（全員分）</label>
+      <textarea id="codesIn" rows="5" placeholder="JIKO2-… を全員分貼ってください"></textarea>
+      <p class="msg" id="collectMsg" role="status" aria-live="polite"></p>
+      <div class="btn-row">
+        <button type="button" class="btn purple" id="startOnlineBtn" disabled>パズル開始</button>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="howHead">
+      <h2 id="howHead">遊び方</h2>
+      <ol class="howto">
+        <li>全員がそれぞれの端末で名前・好きなこと・苦手なことを入力し（各1〜3個）、参加コードをチャットに貼ります。</li>
+        <li>全員分のコードをまとめて貼ってパズルを開始すると、まず一人の名前と、その人が書いた数だけの空欄が出ます。</li>
+        <li>下の共通ピースには、好きなこと・苦手なことの答えが混ざっているほか、他の人の答えと、似た雰囲気のダミーも入っています。</li>
+        <li>名前が出た本人以外で相談して、共通ピースを好きなこと・苦手なことどちらの空欄へでもドラッグ（またはタップで選んで空欄をタップ）してください。</li>
+        <li>正解なら ◯ が出て固定されます。全部埋まれば自己紹介カード完成、次の人へ進みます。</li>
+      </ol>
+    </section>
+  </div>
+
+  <!-- STEP 3 -->
+  <div id="puzzleArea" hidden>
+    <ul class="progress-names" id="progressNames"></ul>
+    <section class="intro-card" aria-labelledby="whoseName">
+      <div class="whose">
+        <div class="name" id="whoseName"></div>
+        <div class="sub" id="whoseSub"></div>
+      </div>
+      <p class="mistakes" id="mistakeNote"></p>
+      <div class="zones">
+        <div class="zone like">
+          <h3><span class="dot like"></span>好きなこと<small id="likeCountNote"></small></h3>
+          <div class="blanks" id="likeBlanks"></div>
+        </div>
+        <div class="zone dislike">
+          <h3><span class="dot dislike"></span>苦手なこと<small id="disCountNote"></small></h3>
+          <div class="blanks" id="disBlanks"></div>
+        </div>
+      </div>
+      <div class="common-pool">
+        <h3><span class="dot common"></span>共通ピース<small>好きなことにも苦手なことにも使えます</small></h3>
+        <p class="pool-label">ピースを選んで、好きなこと・苦手なことどちらの空欄へでも持っていけます（ドラッグでも、タップでもOK）</p>
+        <div class="pool" id="commonPool"></div>
+      </div>
+      <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+      <div class="complete-banner" id="completeBanner" hidden>
+        <div class="big" id="completeTitle">自己紹介カード完成！</div>
+        <p id="completeNote"></p>
+        <div class="btn-row" style="justify-content:center">
+          <button type="button" class="btn" id="nextBtn">次の人へ</button>
+        </div>
+      </div>
+    </section>
+    <div class="btn-row">
+      <button type="button" class="btn sub" id="quitBtn">入力画面に戻る</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="resultArea" hidden>
+    <section class="panel" aria-labelledby="resultHead">
+      <h2 id="resultHead">全員の自己紹介カードが完成！</h2>
+      <p class="desc" id="resultSummary"></p>
+      <div class="result-grid" id="resultGrid"></div>
+      <p class="msg" id="resultMsg" role="status" aria-live="polite"></p>
+      <div class="btn-row">
+        <button type="button" class="btn teal" id="copyResultBtn">結果をコピー</button>
+        <button type="button" class="btn purple" id="againBtn">順番を変えてもう一度</button>
+        <button type="button" class="btn sub" id="restartBtn">最初から</button>
+      </div>
+    </section>
+  </div>
+
+  <p class="foot">参加コードは中身をそのまま読めない形にしていますが、暗号ではありません。解読しようとせず、パズルとして楽しんでくださいね。</p>
+</main>
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------- decoy banks (similar-flavoured dummies) ---------- */
+  var DECOYS = {
+    like: [
+      { k:["猫","犬","うさぎ","鳥","ハムスター","ペット","動物"], v:["猫","犬","うさぎ","小鳥","ハムスター","水族館","動物園"] },
+      { k:["ラーメン","寿司","カレー","パスタ","ピザ","うどん","そば","ごはん","食べ","料理","焼肉","鍋"], v:["ラーメン","お寿司","カレー","パスタ","焼肉","お鍋","餃子","うどん"] },
+      { k:["チョコ","ケーキ","アイス","プリン","甘","お菓子","クッキー","ドーナツ"], v:["チョコレート","ケーキ","アイスクリーム","プリン","クッキー","ドーナツ","マカロン"] },
+      { k:["コーヒー","紅茶","お茶","ジュース","ビール","お酒","ワイン","牛乳"], v:["コーヒー","紅茶","抹茶ラテ","炭酸ジュース","ホットミルク","レモネード"] },
+      { k:["音楽","歌","ライブ","ピアノ","ギター","カラオケ","曲"], v:["カラオケ","ライブに行くこと","ピアノ","懐かしい曲","歌うこと"] },
+      { k:["ゲーム","アニメ","漫画","映画","本","読書","小説"], v:["ゲーム","アニメ","漫画","映画","読書","推理小説"] },
+      { k:["旅行","温泉","海","山","キャンプ","散歩","ドライブ"], v:["温泉旅行","海","キャンプ","夜の散歩","ドライブ","知らない街を歩くこと"] },
+      { k:["サッカー","野球","テニス","泳","走","スポーツ","ヨガ","筋トレ"], v:["サッカー観戦","テニス","水泳","ジョギング","ヨガ"] },
+      { k:["雨","雪","星","月","空","花","桜","自然"], v:["雨の音","星空","満月","桜","夕焼け","雪景色"] },
+      { k:["寝","昼寝","布団","お風呂","サウナ","マッサージ"], v:["昼寝","長風呂","サウナ","ふかふかの布団","マッサージ"] },
+      { k:["絵","写真","工作","編み","手芸","書く","描く"], v:["写真を撮ること","絵を描くこと","編み物","工作","日記を書くこと"] },
+      { k:["買い物","服","雑貨","文房具","本屋"], v:["雑貨屋めぐり","文房具集め","本屋で長居","古着屋さん"] }
+    ],
+    dislike: [
+      { k:["虫","蜘蛛","蚊","ゴキブリ","蜂"], v:["虫","蜘蛛","蚊の音","蜂","セミの抜け殻"] },
+      { k:["辛","苦","酸っぱ","納豆","ピーマン","セロリ","パクチー","食べ","味"], v:["辛い食べ物","苦いもの","納豆","ピーマン","パクチー","セロリ"] },
+      { k:["早起き","朝","寝不足","夜更かし"], v:["早起き","寝不足","アラームの音","月曜日の朝"] },
+      { k:["人混み","混雑","行列","満員","電車"], v:["人混み","満員電車","行列に並ぶこと","混んだお店"] },
+      { k:["高","ジェットコースター","お化け","怖","暗","ホラー"], v:["高いところ","お化け屋敷","ホラー映画","暗い場所","ジェットコースター"] },
+      { k:["暑","寒","冷え","汗","夏","冬"], v:["真夏の暑さ","底冷えする寒さ","汗でべたつくこと","冷たい雨"] },
+      { k:["音","うるさ","騒音","声"], v:["大きな音","工事の音","爪を立てる音","救急車の音"] },
+      { k:["注射","病院","歯医者","血"], v:["注射","歯医者さん","病院の待ち時間","採血"] },
+      { k:["片付け","掃除","洗濯","料理","家事"], v:["片付け","洗濯物をたたむこと","排水口の掃除","献立を考えること"] },
+      { k:["電話","会議","発表","人前","緊張"], v:["電話対応","人前で話すこと","急な会議","自己紹介の順番待ち"] },
+      { k:["運動","走","階段","坂"], v:["長距離走","急な坂道","階段の上り下り","球技全般"] },
+      { k:["待","遅刻","締切","宿題","仕事"], v:["締切直前の焦り","待ち合わせの遅刻","溜まった宿題","終わらない会議"] }
+    ]
+  };
+  var GENERIC = {
+    like:["のんびりする時間","おいしいごはん","好きな音楽","友達とのおしゃべり","新しい発見","きれいな景色","あったかい飲み物","笑える話"],
+    dislike:["急かされること","寝不足","人混み","大きな音","待ち時間","面倒な手続き","忘れ物","じめじめした天気"]
+  };
+
+  /* ---------- seeded rng (same codes -> same puzzle on every device) ---------- */
+  function hashStr(s){
+    var h = 2166136261;
+    for (var i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function rng(seed){
+    var a = seed >>> 0;
+    return function(){
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function shuffle(arr, rand){
+    var a = arr.slice();
+    for (var i=a.length-1;i>0;i--){
+      var j = Math.floor(rand()*(i+1)), t=a[i]; a[i]=a[j]; a[j]=t;
+    }
+    return a;
+  }
+
+  /* ---------- profile code encode/decode (obfuscated, not encrypted) ----------
+     JIKO2 packs each kana/kanji into 2 bytes (UTF-8 needs 3) and drops the
+     JSON scaffolding, so codes come out roughly half the old length.
+     JIKO1 codes from the previous version still decode. */
+  var KEY = "jiko-puzzle";
+  var RANGES = [
+    [0x3000,0x30FF],[0xFF00,0xFFEF],[0x2000,0x2BFF],[0x3400,0x4DBF],
+    [0x4E00,0x9FFF],[0xF900,0xFAFF],[0x00A0,0x00FF],[0x0100,0x024F],
+    [0x31C0,0x31FF],[0x3300,0x33FF]
+  ];
+  function pushText(bytes, str){
+    for (var i=0;i<str.length;){
+      var cp = str.codePointAt(i);
+      i += cp > 0xFFFF ? 2 : 1;
+      if (cp >= 0x20 && cp <= 0x7E){ bytes.push(cp); continue; }
+      var idx = -1, base = 0;
+      for (var r=0;r<RANGES.length;r++){
+        if (cp >= RANGES[r][0] && cp <= RANGES[r][1]){ idx = base + (cp - RANGES[r][0]); break; }
+        base += RANGES[r][1] - RANGES[r][0] + 1;
+      }
+      if (idx >= 0) bytes.push(0x80 + (idx >> 8), idx & 0xFF);
+      else bytes.push(0xFF, 0xFF, (cp >> 16) & 0xFF, (cp >> 8) & 0xFF, cp & 0xFF);
+    }
+  }
+  function encodeProfile(p){
+    var bytes = [];
+    pushText(bytes, p.name);
+    bytes.push(0x1F);
+    p.likes.forEach(function(t, i){ if (i) bytes.push(0x1E); pushText(bytes, t); });
+    bytes.push(0x1F);
+    p.dislikes.forEach(function(t, i){ if (i) bytes.push(0x1E); pushText(bytes, t); });
+    var bin = "";
+    bytes.forEach(function(b, i){ bin += String.fromCharCode(b ^ KEY.charCodeAt(i % KEY.length)); });
+    return "JIKO2-" + btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  }
+  function validateProfile(p){
+    if (!p || typeof p.name !== "string" || !Array.isArray(p.likes) || !Array.isArray(p.dislikes)) throw new Error("bad");
+    p.name = p.name.trim().slice(0,20);
+    p.likes = p.likes.map(function(s){ return String(s).trim().slice(0,30); }).filter(Boolean).slice(0,3);
+    p.dislikes = p.dislikes.map(function(s){ return String(s).trim().slice(0,30); }).filter(Boolean).slice(0,3);
+    if (!p.name || p.likes.length < 1 || p.dislikes.length < 1) throw new Error("bad");
+    return p;
+  }
+  function decodeProfile(code){
+    var b64 = code.slice(6).replace(/-/g,"+").replace(/_/g,"/");
+    while (b64.length % 4) b64 += "=";
+    var bin = atob(b64);
+    var bytes = new Uint8Array(bin.length);
+    for (var i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i) ^ KEY.charCodeAt(i % KEY.length);
+    if (code.indexOf("JIKO1-") === 0){
+      return validateProfile(JSON.parse(new TextDecoder().decode(bytes)));
+    }
+    var groups = [[""]];
+    for (var j=0;j<bytes.length;j++){
+      var b = bytes[j];
+      if (b === 0x1F){ groups.push([""]); continue; }
+      if (b === 0x1E){ groups[groups.length-1].push(""); continue; }
+      var cp;
+      if (b < 0x80){ cp = b; }
+      else {
+        if (j + 1 >= bytes.length) throw new Error("bad");
+        var idx = ((b - 0x80) << 8) | bytes[++j];
+        if (idx === 0x7FFF){
+          if (j + 3 >= bytes.length) throw new Error("bad");
+          cp = (bytes[j+1] << 16) | (bytes[j+2] << 8) | bytes[j+3];
+          j += 3;
+        } else {
+          cp = -1;
+          var base = 0;
+          for (var r=0;r<RANGES.length;r++){
+            var len = RANGES[r][1] - RANGES[r][0] + 1;
+            if (idx < base + len){ cp = RANGES[r][0] + (idx - base); break; }
+            base += len;
+          }
+          if (cp < 0) throw new Error("bad");
+        }
+      }
+      var cur = groups[groups.length-1];
+      cur[cur.length-1] += String.fromCodePoint(cp);
+    }
+    if (groups.length !== 3) throw new Error("bad");
+    return validateProfile({ name: groups[0][0], likes: groups[1], dislikes: groups[2] });
+  }
+
+  /* ---------- form ---------- */
+  function readForm(){
+    var name = $("fName").value.trim();
+    var likes = ["like1","like2","like3"].map(function(id){ return $(id).value.trim(); }).filter(Boolean);
+    var dislikes = ["dis1","dis2","dis3"].map(function(id){ return $(id).value.trim(); }).filter(Boolean);
+    if (!name) return { error:"名前を入れてください。" };
+    if (likes.length < 1) return { error:"好きなことを少なくとも1つ入れてください。" };
+    if (dislikes.length < 1) return { error:"苦手なことを少なくとも1つ入れてください。" };
+    var dup = function(a){ return a.some(function(v,i){ return a.indexOf(v) !== i; }); };
+    if (dup(likes) || dup(dislikes)) return { error:"同じ言葉が重なっています。一つの欄に一つずつ、別の言葉にしてください。" };
+    return { profile:{ name:name, likes:likes, dislikes:dislikes } };
+  }
+  function setMsg(id, text, kind){
+    var el = $(id); el.textContent = text || "";
+    el.className = "msg" + (kind ? " " + kind : "");
+  }
+
+  $("makeCodeBtn").addEventListener("click", function(){
+    var r = readForm();
+    if (r.error){ setMsg("formMsg", r.error, "err"); return; }
+    setMsg("formMsg","");
+    $("codeOut").value = encodeProfile(r.profile);
+    $("codeBox").hidden = false;
+    $("codeBox").scrollIntoView({ behavior:"smooth", block:"nearest" });
+  });
+  $("codeOut").addEventListener("click", function(){
+    this.select();
+    try { this.setSelectionRange(0, this.value.length); } catch(e){}
+  });
+  $("copyCodeBtn").addEventListener("click", function(){
+    var btn = this;
+    copyText($("codeOut").value, function(ok){
+      if (ok){
+        setMsg("formMsg", "コードをコピーしました。チャットに貼ってください。", "ok");
+        btn.textContent = "コピーしました ◯";
+        setTimeout(function(){ btn.textContent = "コードをコピー"; }, 2000);
+      } else {
+        // leave the code selected so a long-press / right-click can copy it
+        try { $("codeOut").focus(); $("codeOut").select(); $("codeOut").setSelectionRange(0, $("codeOut").value.length); } catch(e){}
+        setMsg("formMsg", "自動でコピーできませんでした。コードを選択したので、長押し（または右クリック）でコピーしてください。", "err");
+      }
+    }, $("codeOut"));
+  });
+  /* Copy synchronously inside the tap handler first: the Clipboard API is
+     denied in some in-app browsers / iframes, and once its promise rejects
+     the user-gesture context execCommand needs is already gone. */
+  function selectAndCopy(ta){
+    var wasReadOnly = ta.readOnly;
+    ta.readOnly = false;
+    var ok = false;
+    try {
+      try { ta.focus({ preventScroll:true }); } catch(e){ ta.focus(); }
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      ok = document.execCommand("copy");
+    } catch(e){ ok = false; }
+    ta.readOnly = wasReadOnly;
+    return ok;
+  }
+  function copyText(text, done, sourceEl){
+    if (sourceEl && selectAndCopy(sourceEl)){ done(true); return; }
+    if (!sourceEl){
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed"; ta.style.top = "0"; ta.style.left = "0";
+      ta.style.width = "2em"; ta.style.height = "2em";
+      ta.style.padding = "0"; ta.style.border = "none"; ta.style.outline = "none";
+      ta.style.boxShadow = "none"; ta.style.background = "transparent";
+      ta.style.color = "transparent"; ta.style.fontSize = "16px";
+      document.body.appendChild(ta);
+      var ok = selectAndCopy(ta);
+      document.body.removeChild(ta);
+      if (ok){ done(true); return; }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(false); });
+    } else {
+      done(false);
+    }
+  }
+
+  /* ---------- collect codes ---------- */
+  var collected = [];
+  function parseCodes(){
+    var text = $("codesIn").value;
+    var matches = text.match(/JIKO[12]-[A-Za-z0-9_-]+/g) || [];
+    var profiles = [], errors = 0, seenNames = {}, dupNames = [];
+    matches.forEach(function(code){
+      try {
+        var p = decodeProfile(code);
+        if (seenNames[p.name]){ dupNames.push(p.name); return; }
+        seenNames[p.name] = true; profiles.push(p);
+      } catch(e){ errors++; }
+    });
+    collected = profiles;
+    var msg = "", kind = "";
+    if (matches.length === 0){ msg = ""; }
+    else if (errors > 0){ msg = "読み取れないコードが" + errors + "件あります。貼り付けが途中で切れていないか確認してください。"; kind="err"; }
+    else if (dupNames.length){ msg = "同じ名前（" + dupNames.join("、") + "）のコードが重なっています。1人1コードにしてください。"; kind="err"; }
+    else if (profiles.length > 8){ msg = profiles.length + "人分あります。参加者は8人までです。"; kind="err"; }
+    else if (profiles.length < 3){ msg = profiles.length + "人分を読み取りました。あと" + (3-profiles.length) + "人分以上必要です（3〜8人）。"; }
+    else { msg = profiles.length + "人分そろいました（" + profiles.map(function(p){return p.name;}).join("、") + "）。パズルを開始できます。"; kind="ok"; }
+    setMsg("collectMsg", msg, kind);
+    $("startOnlineBtn").disabled = !(profiles.length >= 3 && profiles.length <= 8 && errors === 0 && dupNames.length === 0);
+    setStep(profiles.length >= 3 ? 2 : 1);
+  }
+  $("codesIn").addEventListener("input", parseCodes);
+  $("startOnlineBtn").addEventListener("click", function(){
+    if (collected.length >= 3) startPuzzle(collected.slice(), 0);
+  });
+
+  function setStep(n){
+    document.querySelectorAll("#steps li").forEach(function(li){
+      var s = Number(li.getAttribute("data-step"));
+      li.className = s === n ? "on" : (s < n ? "done" : "");
+    });
+  }
+
+  /* ---------- puzzle ---------- */
+  var game = null;
+
+  function pickDecoys(cat, target, allTexts, count, rand){
+    var chosen = [], used = {};
+    allTexts.forEach(function(t){ used[t] = true; });
+    // prefer categories matching the target's own words, so dummies feel similar
+    var matched = [], rest = [];
+    DECOYS[cat].forEach(function(group){
+      var hit = target.some(function(t){
+        return group.k.some(function(k){ return t.indexOf(k) !== -1 || k.indexOf(t) !== -1; });
+      });
+      (hit ? matched : rest).push.apply(hit ? matched : rest, group.v);
+    });
+    var candidates = shuffle(matched, rand).concat(shuffle(rest, rand)).concat(shuffle(GENERIC[cat], rand));
+    for (var i=0;i<candidates.length && chosen.length<count;i++){
+      var c = candidates[i];
+      if (!used[c]){ used[c] = true; chosen.push(c); }
+    }
+    return chosen;
+  }
+
+  /* One common pool for both categories: the target's likes and dislikes
+     are mixed together with other people's answers and similar dummies,
+     so any piece can be tried in either kind of blank. */
+  function buildCommonPool(profile, profiles, rand){
+    var correct = profile.likes.concat(profile.dislikes);
+    var allTexts = [];
+    profiles.forEach(function(p){
+      allTexts.push.apply(allTexts, p.likes);
+      allTexts.push.apply(allTexts, p.dislikes);
+    });
+    var distractors = [], decoys = [];
+    ["like", "dislike"].forEach(function(cat){
+      var key = cat === "like" ? "likes" : "dislikes";
+      var catCorrect = profile[key];
+      var others = [];
+      profiles.forEach(function(p){
+        if (p === profile) return;
+        p[key].forEach(function(t){
+          // never duplicate a correct text (either category) or an
+          // already-picked distractor: one text, one piece
+          if (correct.indexOf(t) === -1 && distractors.indexOf(t) === -1 && others.indexOf(t) === -1) others.push(t);
+        });
+      });
+      var otherCount = Math.min(others.length, Math.max(2, Math.min(4, catCorrect.length + 1)));
+      var picked = shuffle(others, rand).slice(0, otherCount);
+      distractors.push.apply(distractors, picked);
+      var decoyCount = catCorrect.length >= 2 ? 2 : 1;
+      // keep at least 2 wrong pieces per category even if everyone wrote the same things
+      decoyCount = Math.max(decoyCount, Math.min(3, 2 - picked.length));
+      var pickedDecoys = pickDecoys(cat, catCorrect, allTexts.concat(distractors, decoys), decoyCount, rand);
+      decoys.push.apply(decoys, pickedDecoys);
+    });
+    var texts = shuffle(correct.concat(distractors, decoys), rand);
+    return texts.map(function(t, i){ return { id: "chip-" + i, text: t, used:false }; });
+  }
+
+  function startPuzzle(profiles, salt){
+    var sorted = profiles.slice().sort(function(a,b){ return a.name < b.name ? -1 : 1; });
+    var seed = hashStr(JSON.stringify(sorted) + "#" + salt);
+    var rand = rng(seed);
+    game = {
+      profiles: profiles,
+      salt: salt,
+      order: shuffle(profiles, rand),
+      round: 0,
+      totalMistakes: 0,
+      results: [],
+      rand: rand
+    };
+    $("setupArea").hidden = true;
+    $("resultArea").hidden = true;
+    $("puzzleArea").hidden = false;
+    setStep(3);
+    setupRound();
+    window.scrollTo({ top:0, behavior:"smooth" });
+  }
+
+  var roundState = null;
+  var selected = null; // {id} — the common pool serves both categories
+
+  function setupRound(){
+    var profile = game.order[game.round];
+    roundState = {
+      profile: profile,
+      mistakes: 0,
+      blanks: {
+        like: profile.likes.map(function(){ return { filled:null }; }),
+        dislike: profile.dislikes.map(function(){ return { filled:null }; })
+      },
+      chips: buildCommonPool(profile, game.profiles, game.rand),
+      done: false
+    };
+    selected = null;
+    renderProgress();
+    $("whoseName").textContent = profile.name + " さんのカード";
+    $("whoseSub").textContent = profile.name + "さん以外で相談して、ピースを当てはめてください。本人は見守り役です。";
+    $("likeCountNote").textContent = "（" + profile.likes.length + "個）";
+    $("disCountNote").textContent = "（" + profile.dislikes.length + "個）";
+    $("completeBanner").hidden = true;
+    setFeedback("", "");
+    renderRound();
+  }
+
+  function renderProgress(){
+    var ul = $("progressNames"); ul.innerHTML = "";
+    game.order.forEach(function(p, i){
+      var li = document.createElement("li");
+      li.textContent = (i < game.round ? "◯ " : "") + p.name;
+      li.className = i === game.round ? "now" : (i < game.round ? "done" : "");
+      ul.appendChild(li);
+    });
+    $("mistakeNote").innerHTML = "";
+    var span = document.createElement("span");
+    span.textContent = (game.round + 1) + " / " + game.order.length + " 人目　・　この人のミス ";
+    var b = document.createElement("b"); b.textContent = roundState ? roundState.mistakes : 0;
+    span.appendChild(b); span.appendChild(document.createTextNode(" 回"));
+    $("mistakeNote").appendChild(span);
+  }
+
+  function setFeedback(text, kind){
+    var el = $("feedback");
+    el.textContent = text;
+    el.className = "feedback" + (kind ? " " + kind : "");
+  }
+
+  function renderRound(){
+    renderBlanks("like", $("likeBlanks"));
+    renderBlanks("dislike", $("disBlanks"));
+    renderPool($("commonPool"));
+    renderProgress();
+  }
+
+  function renderBlanks(cat, blanksEl){
+    blanksEl.innerHTML = "";
+    roundState.blanks[cat].forEach(function(blank, i){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "blank" + (blank.filled ? " filled" : (selected ? " ready" : ""));
+      var num = document.createElement("span"); num.className = "slot-num"; num.textContent = i + 1;
+      var txt = document.createElement("span"); txt.className = "slot-text";
+      txt.textContent = blank.filled || "ここに入るのは…？";
+      btn.appendChild(num); btn.appendChild(txt);
+      if (blank.filled){
+        var mark = document.createElement("span"); mark.className = "mark good"; mark.textContent = "◯";
+        btn.appendChild(mark);
+        btn.disabled = true;
+        btn.setAttribute("aria-label", "正解：" + blank.filled);
+      } else {
+        btn.setAttribute("aria-label", (cat === "like" ? "好きなこと" : "苦手なこと") + "の空欄" + (i+1));
+        btn.addEventListener("click", function(){
+          if (selected) placeChip(cat, i, selected.id, btn);
+          else setFeedback("まず下の共通ピースを選んでください。", "");
+        });
+        btn.addEventListener("dragover", function(e){ e.preventDefault(); });
+        btn.addEventListener("drop", function(e){
+          e.preventDefault();
+          var id = e.dataTransfer.getData("text/plain");
+          if (id) placeChip(cat, i, id, btn);
+        });
+      }
+      blanksEl.appendChild(btn);
+    });
+  }
+
+  function renderPool(poolEl){
+    poolEl.innerHTML = "";
+    var remaining = roundState.chips.filter(function(c){ return !c.used; });
+    if (remaining.length === 0){
+      var done = document.createElement("span");
+      done.className = "pool-empty"; done.textContent = "ピースは全部使い切りました ◯";
+      poolEl.appendChild(done);
+    }
+    remaining.forEach(function(chip){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip" + (selected && selected.id === chip.id ? " selected" : "");
+      btn.draggable = true;
+      var grip = document.createElement("span"); grip.className = "grip"; grip.textContent = "⠿";
+      grip.setAttribute("aria-hidden", "true");
+      var txt = document.createElement("span"); txt.textContent = chip.text;
+      btn.appendChild(grip); btn.appendChild(txt);
+      btn.setAttribute("aria-pressed", selected && selected.id === chip.id ? "true" : "false");
+      btn.addEventListener("click", function(){
+        selected = (selected && selected.id === chip.id) ? null : { id:chip.id };
+        renderRound();
+      });
+      btn.addEventListener("dragstart", function(e){
+        e.dataTransfer.setData("text/plain", chip.id);
+        e.dataTransfer.effectAllowed = "move";
+        btn.classList.add("dragging");
+      });
+      btn.addEventListener("dragend", function(){ btn.classList.remove("dragging"); });
+      poolEl.appendChild(btn);
+    });
+  }
+
+  /* tiny chime, created on first user gesture */
+  var audioCtx = null;
+  function chime(notes){
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      notes.forEach(function(freq, i){
+        var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = "sine"; osc.frequency.value = freq;
+        var t = audioCtx.currentTime + i * 0.12;
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(0.12, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(t); osc.stop(t + 0.4);
+      });
+    } catch(e){}
+  }
+
+  function placeChip(cat, blankIdx, chipId, blankBtn){
+    if (roundState.done) return;
+    var chip = roundState.chips.filter(function(c){ return c.id === chipId; })[0];
+    if (!chip || chip.used) return;
+    var key = cat === "like" ? "likes" : "dislikes";
+    var correctTexts = roundState.profile[key];
+    selected = null;
+    if (correctTexts.indexOf(chip.text) !== -1){
+      chip.used = true;
+      roundState.blanks[cat][blankIdx].filled = chip.text;
+      renderRound();
+      // pop the ◯ on the freshly filled blank
+      var blanksEl = cat === "like" ? $("likeBlanks") : $("disBlanks");
+      if (blanksEl.children[blankIdx]) blanksEl.children[blankIdx].classList.add("pop");
+      chime([880]);
+      var left = countLeft();
+      if (left === 0) completeRound();
+      else setFeedback("◯ 正解！ あと" + left + "個です。", "good");
+    } else {
+      roundState.mistakes++;
+      game.totalMistakes++;
+      renderRound();
+      var blanksEl2 = cat === "like" ? $("likeBlanks") : $("disBlanks");
+      var el = blanksEl2.children[blankIdx];
+      if (el){
+        el.classList.add("shake");
+        var mark = document.createElement("span");
+        mark.className = "mark bad"; mark.textContent = "×";
+        el.appendChild(mark);
+        setTimeout(function(){ renderRound(); }, 650);
+      }
+      chime([220]);
+      setFeedback("× 「" + chip.text + "」は" + roundState.profile.name + "さんの" + (cat === "like" ? "好きなこと" : "苦手なこと") + "ではありません。", "bad");
+    }
+  }
+  function countLeft(){
+    var n = 0;
+    ["like","dislike"].forEach(function(cat){
+      roundState.blanks[cat].forEach(function(b){ if (!b.filled) n++; });
+    });
+    return n;
+  }
+
+  function completeRound(){
+    roundState.done = true;
+    game.results.push({ profile: roundState.profile, mistakes: roundState.mistakes });
+    chime([660, 880, 1100]);
+    setFeedback("", "");
+    var isLast = game.round === game.order.length - 1;
+    $("completeTitle").textContent = roundState.profile.name + "さんの自己紹介カード完成！";
+    $("completeNote").textContent = roundState.mistakes === 0
+      ? "ノーミスで完成しました。よく分かり合えていますね。"
+      : "ミスは" + roundState.mistakes + "回でした。" + (isLast ? "" : "次の人のカードに進みましょう。");
+    $("nextBtn").textContent = isLast ? "結果を見る" : "次の人へ";
+    $("completeBanner").hidden = false;
+    $("completeBanner").scrollIntoView({ behavior:"smooth", block:"nearest" });
+  }
+
+  $("nextBtn").addEventListener("click", function(){
+    if (game.round < game.order.length - 1){
+      game.round++;
+      setupRound();
+      window.scrollTo({ top:0, behavior:"smooth" });
+    } else {
+      showResults();
+    }
+  });
+
+  function showResults(){
+    $("puzzleArea").hidden = true;
+    $("resultArea").hidden = false;
+    var total = game.totalMistakes;
+    $("resultSummary").textContent = game.order.length + "人全員のカードが完成しました。合計ミスは" + total + "回" +
+      (total === 0 ? "。完璧です！" : total <= game.order.length ? "。なかなかの分かり合いです。" : "。意外な一面がたくさん見つかりましたね。");
+    var grid = $("resultGrid"); grid.innerHTML = "";
+    game.results.forEach(function(r){
+      var card = document.createElement("article"); card.className = "result-card";
+      var h = document.createElement("h3"); h.textContent = r.profile.name; card.appendChild(h);
+      [["like","好きなこと",r.profile.likes],["dislike","苦手なこと",r.profile.dislikes]].forEach(function(row){
+        var h4 = document.createElement("h4");
+        var dot = document.createElement("span"); dot.className = "dot " + row[0];
+        h4.appendChild(dot); h4.appendChild(document.createTextNode(row[1]));
+        card.appendChild(h4);
+        var ul = document.createElement("ul");
+        row[2].forEach(function(t){
+          var li = document.createElement("li"); li.textContent = t; ul.appendChild(li);
+        });
+        card.appendChild(ul);
+      });
+      var miss = document.createElement("p"); miss.className = "miss";
+      miss.textContent = "この人のミス：" + r.mistakes + "回";
+      card.appendChild(miss);
+      grid.appendChild(card);
+    });
+    window.scrollTo({ top:0, behavior:"smooth" });
+  }
+
+  $("copyResultBtn").addEventListener("click", function(){
+    var lines = ["【自己紹介パズル 結果】合計ミス " + game.totalMistakes + "回"];
+    game.results.forEach(function(r){
+      lines.push("");
+      lines.push("■ " + r.profile.name + "（ミス" + r.mistakes + "回）");
+      lines.push("好きなこと：" + r.profile.likes.join("、"));
+      lines.push("苦手なこと：" + r.profile.dislikes.join("、"));
+    });
+    copyText(lines.join("\n"), function(ok){
+      setMsg("resultMsg", ok ? "結果をコピーしました。チャットに貼れます。" : "コピーできませんでした。", ok ? "ok" : "err");
+    });
+  });
+  $("againBtn").addEventListener("click", function(){
+    startPuzzle(game.profiles, game.salt + 1);
+  });
+  function backToSetup(){
+    $("puzzleArea").hidden = true;
+    $("resultArea").hidden = true;
+    $("setupArea").hidden = false;
+    setStep(1);
+    window.scrollTo({ top:0, behavior:"smooth" });
+  }
+  $("restartBtn").addEventListener("click", backToSetup);
+  $("quitBtn").addEventListener("click", backToSetup);
+
+})();
+</script>
+</body>
+</html>
