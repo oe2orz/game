@@ -130,6 +130,27 @@
     border-radius:999px;padding:2px 8px;white-space:nowrap;
   }
   .participants-empty{margin:11px 2px 0;color:var(--muted);font-size:14px;font-weight:700}
+  .code-label-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .code-count{color:var(--muted);font-size:13px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+  button.participant-chip{cursor:pointer;min-height:40px;font-family:inherit;color:var(--ink)}
+  button.participant-chip:active{transform:translateY(1px)}
+  .participant-chip .check-mark{
+    display:inline-grid;place-items:center;width:19px;height:19px;flex:none;border-radius:50%;
+    border:2px solid var(--line);background:var(--surface);color:transparent;font-size:12px;line-height:1;
+  }
+  .participant-chip.checked{background:var(--pine);border-color:var(--pine);color:#fff}
+  .participant-chip.checked .check-mark{background:#fff;border-color:#fff;color:var(--pine)}
+  .checkin-counter{
+    display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:2px 12px;margin-top:9px;text-align:center;
+  }
+  .checkin-counter .cc-label{font-size:13px;font-weight:900;letter-spacing:.08em;color:var(--muted)}
+  .checkin-counter .cc-count{font-size:30px;font-weight:900;line-height:1.15;color:var(--pine);font-variant-numeric:tabular-nums}
+  .checkin-counter .cc-sub{font-size:14px;font-weight:900;color:var(--accent)}
+  .checkin-counter.all-done .cc-sub{color:var(--pine)}
+  .checkin-bar{height:9px;border-radius:999px;background:var(--chip);border:1px solid var(--line);overflow:hidden;margin:8px 0 2px}
+  .checkin-bar i{display:block;height:100%;width:0;border-radius:999px;background:var(--pine);transition:width .25s}
+  .checkin-hint{margin:9px 2px 0;color:var(--muted);font-size:13px;font-weight:700;line-height:1.6;text-align:center}
+  .ready-start-btn.all-ready{box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 65%,transparent),0 10px 22px rgba(30,107,74,.32)}
   .status-participants{
     display:flex;flex-wrap:wrap;align-items:center;gap:7px 10px;
     margin-top:11px;padding-top:11px;border-top:1.5px dashed var(--line);
@@ -351,6 +372,13 @@
   .ranking-input:focus{outline:none;border-color:var(--gold)}
   .ranking-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
   .ranking-btns .btn{flex:1 1 170px}
+  .ranking-counter{
+    display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 14px;margin:0 0 12px;
+    background:var(--chip);border:1.5px solid var(--line);border-radius:15px;padding:11px 15px;
+  }
+  .ranking-counter .rc-big{font-size:19px;font-weight:900;font-variant-numeric:tabular-nums}
+  .ranking-counter .rc-big b{color:var(--pine);font-size:24px}
+  .ranking-counter .rc-sub{color:var(--muted);font-size:13.5px;font-weight:700;line-height:1.55}
   .ranking-note{margin:12px 2px 0;font-weight:700;font-size:14px;line-height:1.65}
   .ranking-note.warn{color:var(--accent)}
   .ranking-empty{margin:16px 2px 4px;color:var(--muted);font-weight:700;font-size:15px}
@@ -380,23 +408,50 @@
   .rank-time{flex:none;font-size:22px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
 
   @media (max-width:760px){
-    main{padding:14px 12px 48px}
+    main{padding:10px 10px 44px}
     .setup{padding:22px 18px 18px}
     .setup-grid{grid-template-columns:1fr;gap:18px}
-    .panels{grid-template-columns:1fr;gap:14px}
-    .stat .s-value{font-size:21px}
-    .status{top:6px;padding:10px 14px}
-    .dots{margin-left:0}
+    .panels{grid-template-columns:1fr;gap:10px}
+    /* スマホでは状態欄を1行＋短いメッセージに圧縮して、絵を隠さない */
+    .status{top:6px;padding:8px 10px;margin-bottom:10px;border-radius:14px}
+    .status-row{flex-wrap:nowrap;gap:7px;justify-content:space-between}
+    .stat{flex-direction:row;align-items:baseline;gap:3px;white-space:nowrap}
+    .stat.scene{display:none}
+    .stat .s-label{font-size:10px;letter-spacing:.03em}
+    .stat .s-value{font-size:17px}
+    .stat.code .s-label,.stat.time .s-label{display:none}
+    .stat.code .s-value{font-size:15px;letter-spacing:.06em}
+    .dots{display:none}
+    .pause-btn{min-height:38px;padding:5px 11px;font-size:13px;border-width:1.5px;margin-left:auto;white-space:nowrap}
+    .message{margin:5px 0 0;font-size:13px;line-height:1.4;min-height:0}
+    .message:empty{display:none}
+    /* 参加者名は準備画面で確認・タップできるので、スマホの状態欄では出さない */
+    .status-participants{display:none}
+    .status-participants .sp-label{font-size:11px;letter-spacing:.02em}
+    .status-participants .participant-chips{gap:5px}
+    .status-participants .participant-chip{padding:2px 8px;font-size:12px;min-height:28px;gap:4px}
+    .status-participants .participant-chip .check-mark{width:15px;height:15px;font-size:10px;border-width:1.5px}
+    .participant-chip .you{font-size:9px;padding:1px 5px}
+    .checkin-counter .cc-count{font-size:26px}
     .diff-card .d-name{font-size:15px}
     .diff-card .d-count{font-size:12px}
     .scene-row{grid-template-columns:repeat(3,1fr)}
     .scene-name{font-size:13px}
-    .ready-panel{padding:20px 16px 18px;scroll-margin-top:250px}
+    .ready-panel{padding:20px 16px 18px;scroll-margin-top:104px}
     .ranking{padding:20px 16px 18px}
+    .ranking-counter{padding:10px 13px}
+    .ranking-counter .rc-big{font-size:17px}
     .rank-row{gap:11px;padding:11px 12px}
     .rank-badge{width:38px;height:38px;font-size:16px}
     .rank-time{font-size:19px}
     .rank-name{font-size:16px}
+  }
+  @media (max-width:380px){
+    .status-row{gap:5px}
+    .stat .s-value{font-size:15.5px}
+    .stat.code .s-value{font-size:14px}
+    .stat.found .s-label,.stat.miss .s-label{display:none}
+    .pause-btn{padding:5px 8px;font-size:12px}
   }
 </style>
 </head>
@@ -443,7 +498,7 @@
                  maxlength="16" placeholder="例：トラウト">
         </div>
         <div>
-          <p class="field-label"><label for="code">コード（4桁）</label></p>
+          <p class="field-label code-label-row"><label for="code">コード（4桁）</label><span class="code-count" id="code-count" aria-live="polite">0 / 4桁</span></p>
           <input class="code-input" id="code" inputmode="numeric" autocomplete="off"
                  maxlength="4" placeholder="例：4821" aria-describedby="code-note">
           <p class="code-note" id="code-note">空欄のままスタートすると、ランダムなコードが作られます。次の準備画面でコードを共有できるので、タイマーを気にせず伝えられます。</p>
@@ -458,7 +513,7 @@
       </p>
       <textarea class="participants-input" id="participants-input" rows="3" autocomplete="off"
         maxlength="300" placeholder="1行に1人ずつ入れてください&#10;例：トラウト&#10;ミオ"></textarea>
-      <p class="participants-note">「、」や「,」で区切ってもOKです。入れた名前は準備画面とゲーム画面に表示されるので、誰が参加しているか確認できます。ランキング集計では、結果コードがまだ届いていない人も分かります。</p>
+      <p class="participants-note">「、」や「,」で区切ってもOKです。入れた名前は準備画面に表示されます（スマホでは絵を隠さないよう、ゲーム中のタイマー欄には出しません）。準備画面では、コードを入力した人の名前をタップすると「コード入力済み ○／○人」と数えられます。ランキング集計では、入力された結果コードの件数と、まだ届いていない人も分かります。</p>
       <div id="participants-preview" aria-live="polite"></div>
     </div>
     <button class="start-btn" id="start-btn" type="button">スタート</button>
@@ -478,9 +533,9 @@
     <div class="status-row">
       <div class="stat scene"><span class="s-label">絵</span><span class="s-value" id="st-scene">クリスマスの部屋</span></div>
       <div class="stat code"><span class="s-label">コード</span><span class="s-value" id="st-code">----</span></div>
-      <div class="stat"><span class="s-label">タイム</span><span class="s-value" id="st-time">0:00</span></div>
-      <div class="stat"><span class="s-label">見つけた</span><span class="s-value" id="st-found">0 / 7</span></div>
-      <div class="stat"><span class="s-label">ミス</span><span class="s-value" id="st-miss">0</span></div>
+      <div class="stat time"><span class="s-label">タイム</span><span class="s-value" id="st-time">0:00</span></div>
+      <div class="stat found"><span class="s-label">発見</span><span class="s-value" id="st-found">0 / 7</span></div>
+      <div class="stat miss"><span class="s-label">ミス</span><span class="s-value" id="st-miss">0</span></div>
       <div class="dots" id="dots" aria-hidden="true"></div>
       <button class="pause-btn" id="pause-btn" type="button">一時停止</button>
     </div>
@@ -499,7 +554,14 @@
     <p class="ready-summary" id="ready-summary"></p>
     <div class="ready-participants">
       <p class="rp-label" id="ready-participants-label">参加者</p>
+      <div class="checkin-counter" id="checkin-counter" aria-live="polite">
+        <span class="cc-label">コード入力済み</span>
+        <span class="cc-count" id="checkin-count">0 / 0人</span>
+        <span class="cc-sub" id="checkin-sub"></span>
+      </div>
+      <div class="checkin-bar" aria-hidden="true"><i id="checkin-bar-fill"></i></div>
       <div id="ready-participants"></div>
+      <p class="checkin-hint" id="checkin-hint">チャットで「入った」と言った人の名前をタップしてください。もう一度タップすると戻ります。</p>
     </div>
     <textarea class="share-text" id="share-text" rows="6" readonly
       aria-label="チャットで共有する文章"></textarea>
@@ -539,6 +601,10 @@
       順位は<strong>クリアした人が上位</strong>で、見つけた数が多い順、次にタイム（ペナルティ込み）が短い順です。
       絵・難易度・問題コードが違う結果は、自動で分けて表示します。
     </p>
+    <div class="ranking-counter" aria-live="polite">
+      <span class="rc-big" id="ranking-count">入力された結果コード <b>0件</b></span>
+      <span class="rc-sub" id="ranking-count-sub">貼り付けると自動で数えます。</span>
+    </div>
     <textarea class="ranking-input" id="ranking-input" rows="5" autocomplete="off" spellcheck="false"
       placeholder="ここに結果コードを貼り付けてください（何人分でもまとめてOK）"
       aria-label="結果コードの貼り付け欄"></textarea>
@@ -693,7 +759,7 @@ var state = {
   startAt:0, timerId:null, elapsed:0,
   paused:false, timerStarted:false,
   sound:true, giveUpArmed:false,
-  playerName:"", participants:[], resultCode:""
+  playerName:"", participants:[], checkedIn:{}, resultCode:""
 };
 
 /* ================= 乱数（コードから同じ問題を作る） ================= */
@@ -2175,7 +2241,8 @@ function parseResultCodes(text){
     var entry = decodeResultCode(norm);
     if (entry) entries.push(entry); else invalid++;
   });
-  return { entries: entries, invalid: invalid };
+  var unique = Object.keys(seen).length;
+  return { entries: entries, invalid: invalid, total: matches.length, duplicates: matches.length - unique };
 }
 function compareEntries(a, b){
   if (a.cleared !== b.cleared) return a.cleared ? -1 : 1;
@@ -2204,7 +2271,10 @@ function ownName(){
   var typed = $("player-name") ? $("player-name").value.trim().replace(/\s+/g, " ") : "";
   return state.playing || state.finished ? state.playerName : (typed || state.playerName);
 }
-function fillParticipantChips(container, emptyText){
+function checkedInCount(){
+  return state.participants.filter(function(name){ return state.checkedIn[name]; }).length;
+}
+function fillParticipantChips(container, emptyText, interactive){
   container.innerHTML = "";
   if (!state.participants.length){
     var empty = document.createElement("p");
@@ -2217,9 +2287,25 @@ function fillParticipantChips(container, emptyText){
   chips.className = "participant-chips";
   var me = ownName();
   state.participants.forEach(function(name){
-    var chip = document.createElement("span");
-    chip.className = "participant-chip" + (me && name === me ? " self" : "");
-    chip.textContent = name;
+    var checked = !!state.checkedIn[name];
+    var chip = document.createElement(interactive ? "button" : "span");
+    if (interactive) chip.type = "button";
+    chip.className = "participant-chip" + (me && name === me ? " self" : "") + (checked ? " checked" : "");
+    if (interactive){
+      chip.setAttribute("aria-pressed", checked ? "true" : "false");
+      chip.setAttribute("aria-label", name + (checked ? "：コード入力済み。タップで戻す" : "：タップでコード入力済みにする"));
+      var mark = document.createElement("span");
+      mark.className = "check-mark";
+      mark.setAttribute("aria-hidden", "true");
+      mark.textContent = "✓";
+      chip.appendChild(mark);
+      chip.addEventListener("click", function(){
+        if (state.checkedIn[name]) delete state.checkedIn[name];
+        else state.checkedIn[name] = true;
+        renderParticipants();
+      });
+    }
+    chip.appendChild(document.createTextNode(name));
     if (me && name === me){
       var you = document.createElement("span");
       you.className = "you";
@@ -2230,14 +2316,37 @@ function fillParticipantChips(container, emptyText){
   });
   container.appendChild(chips);
 }
+function updateCheckinUI(){
+  var n = state.participants.length;
+  var done = checkedInCount();
+  var counter = $("checkin-counter");
+  if (!counter) return;
+  $("checkin-count").textContent = done + " / " + n + "人";
+  $("checkin-sub").textContent = !n
+    ? "参加者を登録すると数えられます"
+    : done >= n ? "全員そろいました！" : "あと" + (n - done) + "人";
+  counter.classList.toggle("all-done", n > 0 && done >= n);
+  $("checkin-bar-fill").style.width = n ? Math.round(done / n * 100) + "%" : "0%";
+  $("checkin-hint").textContent = !n
+    ? "設定画面で参加者を登録すると、コードを入力した人をここで数えられます。"
+    : "チャットで「入った」と言った人の名前をタップしてください。もう一度タップすると戻ります。";
+  var btn = $("ready-start-btn");
+  var allReady = n > 0 && done >= n;
+  btn.classList.toggle("all-ready", allReady && !state.timerStarted);
+  if (!state.timerStarted){
+    btn.textContent = allReady ? "全員そろった！スタート" : "みんなそろったらスタート";
+  }
+}
 function renderParticipants(){
   var n = state.participants.length;
   $("participants-count").textContent = n ? n + "人" : "";
-  fillParticipantChips($("participants-preview"), "まだ入力されていません（任意です）");
-  $("st-participants-label").textContent = n ? "参加者 " + n + "人" : "参加者";
-  fillParticipantChips($("st-participants"), "未登録（設定画面で入力できます）");
+  fillParticipantChips($("participants-preview"), "まだ入力されていません（任意です）", false);
+  $("st-participants-label").textContent = n
+    ? "入力済み " + checkedInCount() + "/" + n + "人" : "参加者";
+  fillParticipantChips($("st-participants"), "未登録（設定画面で入力できます）", true);
   $("ready-participants-label").textContent = n ? "参加者 " + n + "人" : "参加者";
-  fillParticipantChips($("ready-participants"), "未登録です。設定に戻ると入力できます。");
+  fillParticipantChips($("ready-participants"), "未登録です。設定に戻ると入力できます。", true);
+  updateCheckinUI();
 }
 function renderRankingMissing(entries){
   var box = $("ranking-missing");
@@ -2267,9 +2376,29 @@ function renderRankingMissing(entries){
   }
   box.appendChild(wrap);
 }
+function updateRankingCounter(parsed){
+  var big = $("ranking-count"), sub = $("ranking-count-sub");
+  if (!big || !sub) return;
+  big.innerHTML = "入力された結果コード <b>" + parsed.total + "件</b>";
+  var parts = [];
+  if (parsed.total) parts.push("読み取れたのは" + parsed.entries.length + "人分");
+  if (parsed.duplicates > 0) parts.push("同じコードの重複" + parsed.duplicates + "件は1件として数えています");
+  if (parsed.invalid > 0) parts.push("読み取れないコードが" + parsed.invalid + "件あります");
+  if (state.participants.length){
+    var arrived = {};
+    parsed.entries.forEach(function(e){ arrived[e.name] = true; });
+    var got = state.participants.filter(function(name){ return arrived[name]; }).length;
+    var left = state.participants.length - got;
+    parts.push(left > 0
+      ? "参加者" + state.participants.length + "人中" + got + "人分・あと" + left + "人"
+      : "参加者全員分そろっています");
+  }
+  sub.textContent = parts.length ? parts.join("／") : "貼り付けると自動で数えます。";
+}
 function renderRanking(){
   var text = $("ranking-input").value;
   var parsed = parseResultCodes(text);
+  updateRankingCounter(parsed);
   var note = $("ranking-note");
   var box = $("ranking-results");
   box.innerHTML = "";
@@ -2454,8 +2583,7 @@ function resumeGame(){
   updateStatus();
   var left = state.count - Object.keys(state.found).length;
   setMessage(first
-    ? "スタート！「" + SCENES[state.scene].name + "・" + diffNameOf(state.count) +
-      "・コード " + state.code + "」の違いが " + state.count + " 個あります。"
+    ? "スタート！違いは " + state.count + " 個です。"
     : "再開しました。あと " + left + " 個です。");
   beep(first ? 880 : 660, .12, "sine", 0, .07);
   $("status").scrollIntoView({behavior:"smooth", block:"start"});
@@ -2487,6 +2615,10 @@ function startGame(code, count, name, scene){
   $("result-btn").style.display = "none";
   $("status").style.position = "";
   state.participants = parseParticipants($("participants-input").value);
+  state.checkedIn = {};
+  if (state.playerName && state.participants.indexOf(state.playerName) >= 0){
+    state.checkedIn[state.playerName] = true;
+  }
 
   renderPanels();
   setPanelsLocked(true, "タイマースタートで見えます");
@@ -2501,7 +2633,7 @@ function startGame(code, count, name, scene){
   for (var i=0;i<count;i++) dotsHtml += "<i></i>";
   $("dots").innerHTML = dotsHtml;
   $("st-time").textContent = "0:00";
-  setMessage("準備画面です。コードを共有して、全員そろったらタイマースタートしてください。");
+  setMessage("準備画面です。コードを共有してください。");
   showReadyPanel();
   updateStatus();
   renderRanking();
@@ -2649,6 +2781,7 @@ $("start-btn").addEventListener("click", function(){
 });
 $("code").addEventListener("input", function(){
   this.value = this.value.replace(/[^\d]/g,"").slice(0,4);
+  $("code-count").textContent = this.value.length + " / 4桁";
   $("code-error").classList.remove("show");
 });
 $("code").addEventListener("keydown", function(e){
@@ -2656,6 +2789,9 @@ $("code").addEventListener("keydown", function(e){
 });
 $("participants-input").addEventListener("input", function(){
   state.participants = parseParticipants(this.value);
+  Object.keys(state.checkedIn).forEach(function(name){
+    if (state.participants.indexOf(name) < 0) delete state.checkedIn[name];
+  });
   renderParticipants();
   renderRanking();
 });
