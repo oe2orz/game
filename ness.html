@@ -758,6 +758,21 @@ var NTR_EPILOGUES = [
   "ネスの「おつかれさま」は、今夜は他の誰かへのものだった。"
 ];
 
+/* long mode only: a crueller hidden NTR ending with three choices.
+   The other modes keep the NTR ending above exactly as it was. */
+var LONG_NTR_LINE = "大好き、俺のこと、好きにしていいよ♡";
+var LONG_NTR_CHOICES = [
+  { label:"その場から立ち去る", sub:"ドアの向こうの声から、逃げるように",
+    reaction:"あ……♡　だめ、そんなにされたら……俺、もう……♡",
+    epilogue:"君は耳を塞いで、ホテルの廊下を逃げるように走った。それでも、ドアの向こうで甘く喘ぐネスの声は、しばらく耳に焼き付いて離れなかった。帰りの電車でも、シャワーの音にも、スマホに届く配信開始の通知にも、あの夜の声が重なる。ベッドが軋む音、男の名前を切なそうに呼ぶ声、息を荒げて「もっと♡」とねだる声。数日後、いつも通り楽しそうに笑うネスの配信を開いても、コメントを打つ手が止まってしまう。「大好き、俺のこと、好きにしていいよ♡」——あの言葉は、永遠に君に向けられたものではなかった。" },
+  { label:"ドアを開けてみる", sub:"震える手で、ドアノブに触れる",
+    reaction:"もっと♡　もっと♡　……あ、すごい……♡",
+    epilogue:"意外なほどドアはあっさりと開いた。薄暗い部屋の中で、ベッドが激しく軋んでいる。「もっと♡　もっと♡」とねだるネスくんは、今までの配信や通話で聞いたどの声よりも甘く可愛いものだった。スパチャ常連の紳士にしがみつき、頬を真っ赤にして、夢中で求め続けている。一瞬、こちらと目が合った気がしたのに、ネスはすぐに男の首に腕を回して、もっと激しくしてと甘えた。止めに入れないほどに二人の影はぴったりと重なり合って、朝まで離れることはなかった。君はただ、開いたドアの前で立ち尽くすことしかできなかった。" },
+  { label:"翌朝会いに行く", sub:"一睡もできないまま、ホテルの前で待つ",
+    reaction:"昨日、すごく激しかった♡　今晩もいい？",
+    epilogue:"一睡もできないまま迎えた翌朝、ホテルのロビーで幸せそうに長い口付けを交わす二人を見つけた。シャツは少し乱れ、首筋にはうっすらと赤い痕。「昨日、すごく激しかった♡　今晩もいい？」と甘えるネスに、スパチャ常連の紳士はもちろんと頷いて腰を抱き寄せる。ネスは嬉しそうにその胸へもたれかかり、君に気づくこともなく、男と二人で朝の街の中へ消えて行った。昨夜あのドアの向こうで何があったのかを、全部知っているのは君だけだった。" }
+];
+
 
 /* special ending after three clears in a row without a failure (any mode) */
 var STREAK_LINE = "ねえ、もう君と離れたくない。もっと、俺のことめちゃくちゃにして♡";
@@ -1120,6 +1135,11 @@ function chooseSpecial(kind, opt){
 }
 
 function nextTurn(){
+  if (S.pendingNtrResult){
+    var np = S.pendingNtrResult;
+    S.pendingNtrResult = null;
+    return finalizeResult(np.kind, np.forceNormal, null, np.choice);
+  }
   if (S.pendingStreakResult){
     var p = S.pendingStreakResult;
     S.pendingStreakResult = null;
@@ -1152,6 +1172,15 @@ function updateStreakNote(){
   } else el.hidden = true;
 }
 
+/* hidden NTR ending: affection stays very low to the end,
+   or repeated landmines drive it to 0 */
+function isNtrED(kind){
+  var ratio = S.affection / S.goal;
+  return kind !== "clear" &&
+         ((kind === "timeup" && ratio <= 0.3) ||
+          (kind === "left" && S.badCount >= 2));
+}
+
 function showResult(kind, forceNormal){
   if (kind === "clear"){
     clearStreak++;
@@ -1161,8 +1190,70 @@ function showResult(kind, forceNormal){
     }
   } else {
     clearStreak = 0;
+    /* long mode gets the crueller NTR scene with three choices;
+       short / normal keep the original NTR ending untouched */
+    if (isNtrED(kind) && S.mode === "long")
+      return renderLongNtrScene(kind, forceNormal);
   }
   finalizeResult(kind, forceNormal, null);
+}
+
+/* long-mode hidden NTR ending: the line is said to someone else,
+   then the player picks how to face the hotel door */
+function renderLongNtrScene(kind, forceNormal){
+  S.finished = true;
+  S.continuePerfect = false;
+  updateHUD();
+  showScreen("game");
+  $("reactionArea").hidden = true;
+  $("choiceArea").hidden = false;
+  $("speakerTag").textContent = "隠しNTRエンディング……";
+  $("moodText").textContent = "ドアの向こうで……";
+  var bubble = $("bubble");
+  bubble.className = "bubble action";
+  bubble.textContent = "「" + LONG_NTR_LINE + "」";
+  $("bubbleSub").textContent =
+    "その言葉は、君に向けたものじゃなかった。じっくり口説いたはずなのに、ネスの心は君に向かなかった。" +
+    "頬を染めたネスは、コメント欄でずっと名前を呼ばれていたスパチャ常連の紳士の腕にしがみつき、" +
+    "そのままホテルの部屋へ消えていく。ドアが閉まる直前、甘い口付けの音が聞こえた。" +
+    "やがて閉じたドアの向こうから、ネスの甘く切ない喘ぎと、ベッドの軋む音が一晩中響き続けた。" +
+    "男の名前を呼んで「もっと♡」とねだる声が、君の耳に焼き付いていく。……どうする？";
+  var choices = $("choices");
+  choices.innerHTML = "";
+  choices.className = "choices";
+  LONG_NTR_CHOICES.forEach(function(choice){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "choice act";
+    var h = document.createElement("span"); h.className = "heart"; h.textContent = "♥";
+    var t = document.createElement("b"); t.textContent = choice.label;
+    var s = document.createElement("span"); s.textContent = choice.sub;
+    b.appendChild(h); b.appendChild(t); b.appendChild(s);
+    b.addEventListener("click", function(){ chooseLongNtr(kind, forceNormal, choice); });
+    choices.appendChild(b);
+  });
+  var visual = $("visual");
+  visual.classList.remove("shake"); void visual.offsetWidth; visual.classList.add("shake");
+  var first = choices.querySelector("button");
+  if (first) first.focus({ preventScroll:true });
+}
+
+function chooseLongNtr(kind, forceNormal, choice){
+  logHistory("隠しNTRエンディング（じっくり）「" + LONG_NTR_LINE + "」→ " + choice.label);
+  $("choiceArea").hidden = true;
+  $("reactionArea").hidden = false;
+  $("bubble").className = "bubble";
+  $("bubble").textContent = "「" + choice.reaction + "」";
+  $("bubbleSub").textContent = choice.label === "翌朝会いに行く"
+    ? "翌朝、ネスはスパチャ常連の紳士に甘えながら、そう言った。君に向けた言葉ではなかった。"
+    : "ドアの向こうから、ネスの甘い声が聞こえてくる。君に向けた声ではなかった。";
+  $("yourLine").textContent = choice.label;
+  $("deltaBadge").hidden = true;
+  $("comboText").textContent = "隠しNTRエンディング……";
+  $("secretNote").hidden = true;
+  $("altBtn").hidden = true;
+  $("nextBtn").textContent = "その後の結末を見る";
+  S.pendingNtrResult = { kind:kind, forceNormal:forceNormal, choice:choice };
+  $("nextBtn").focus({ preventScroll:true });
 }
 
 /* three clears in a row: Ness begs, the player picks how the night goes */
@@ -1215,7 +1306,7 @@ function chooseStreak(kind, forceNormal, choice){
   $("nextBtn").focus({ preventScroll:true });
 }
 
-function finalizeResult(kind, forceNormal, streakChoice){
+function finalizeResult(kind, forceNormal, streakChoice, ntrChoice){
   S.finished = true;
   var used = S.turn + 1;
   var ratio = S.affection / S.goal;
@@ -1223,11 +1314,7 @@ function finalizeResult(kind, forceNormal, streakChoice){
 
   var hiddenED = kind === "clear" && !forceNormal && S.allOptimal &&
                  S.qAnswered >= S.qTotal && S.qTotal > 0;
-  /* hidden NTR ending: affection stays very low to the end,
-     or repeated landmines drive it to 0 */
-  var ntrED = kind !== "clear" &&
-              ((kind === "timeup" && ratio <= 0.3) ||
-               (kind === "left" && S.badCount >= 2));
+  var ntrED = isNtrED(kind);
   if (hiddenED){
     rank = "SS";
     kicker = "隠しエンディング ♡♡";
@@ -1252,11 +1339,19 @@ function finalizeResult(kind, forceNormal, streakChoice){
   } else if (ntrED){
     rank = "NTR";
     kicker = "隠しNTRエンディング……";
-    line = "「……じゃあ俺、こっちの人と行くね。君は、もう帰って？」";
-    desc = "好感度が低すぎて、ネスの心は君から離れてしまった。そこへ、コメント欄でずっと名前を呼ばれていたスパチャ常連の紳士が" +
-           "「よければ、この後うちで飲み直さない？」と声をかける。ネスは頬を染めて微笑んだ。「え、いいの？嬉しい♡」" +
-           "君の目の前で、ネスはその人の隣に座り直し、楽しそうに笑っている。振り返りもせずに。" +
-           "……口説き文句、練習してきてね。";
+    if (ntrChoice){
+      /* long mode only: the line was said to the gentleman, not to you */
+      line = "「" + LONG_NTR_LINE + "」";
+      desc = "じっくり口説いたはずなのに、ネスの心は君に向かなかった。「" + LONG_NTR_LINE + "」——その言葉をネスが囁いた相手は、君ではなくスパチャ常連の紳士だった。" +
+             "ネスはその腕にしがみついてホテルの部屋へ消えていき、閉じたドアの向こうから甘く切ない喘ぎが一晩中聞こえていた。" +
+             "君は「" + ntrChoice.label + "」ことを選んだ。……口説き文句、練習してきてね。";
+    } else {
+      line = "「……じゃあ俺、こっちの人と行くね。君は、もう帰って？」";
+      desc = "好感度が低すぎて、ネスの心は君から離れてしまった。そこへ、コメント欄でずっと名前を呼ばれていたスパチャ常連の紳士が" +
+             "「よければ、この後うちで飲み直さない？」と声をかける。ネスは頬を染めて微笑んだ。「え、いいの？嬉しい♡」" +
+             "君の目の前で、ネスはその人の隣に座り直し、楽しそうに笑っている。振り返りもせずに。" +
+             "……口説き文句、練習してきてね。";
+    }
   } else if (kind === "left"){
     kicker = "口説き失敗……";
     line = "「……もう切るね。今日の配信は、ここまで」";
@@ -1294,6 +1389,7 @@ function finalizeResult(kind, forceNormal, streakChoice){
   $("resultLine").textContent = line;
   $("resultDesc").textContent = desc;
   var epilogue = streakChoice ? streakChoice.epilogue
+    : ntrChoice ? ntrChoice.epilogue
     : (kind === "clear")
     ? NIGHT_EPILOGUES[Math.floor(Math.random() * NIGHT_EPILOGUES.length)]
     : ntrED ? NTR_EPILOGUES[Math.floor(Math.random() * NTR_EPILOGUES.length)] : "";
@@ -1307,6 +1403,7 @@ function finalizeResult(kind, forceNormal, streakChoice){
   $("moodText").textContent = streakChoice ? "もう君と離れたくない♡" :
     hiddenED ? "一生一緒に確定演出♡" :
     kind === "clear" ? (S.mode === "long" ? "早く来てよ♡" : "ベッドに来ていいよ♡") :
+    ntrChoice ? "他の人の腕の中で喘いでる……" :
     ntrED ? "他の人の隣で笑ってる……" : stageOf(ratio)[0];
   $("retryBtn").textContent = ntrED ? "ネスを取り返しに行く" : "もう一度、ネスを口説く♡";
 
@@ -1329,7 +1426,8 @@ function finalizeResult(kind, forceNormal, streakChoice){
     "好感度 " + S.affection + "/" + S.goal + "・" + used + "ターン使用・大正解" + S.bestCount +
     "回・気分一致" + S.matchCount + "/" + S.actionCount + "・隠れドキドキ度" + S.dokidoki +
     "・連続成功" + (streakChoice ? 3 : clearStreak) + "/3" +
-    (streakChoice ? "\n君の応え:「" + streakChoice.label + "」" : "");
+    (streakChoice ? "\n君の応え:「" + streakChoice.label + "」" : "") +
+    (ntrChoice ? "\n君の選択:「" + ntrChoice.label + "」" : "");
   $("copiedMsg").textContent = "";
   updateStreakNote();
   showScreen("result");
