@@ -77,8 +77,14 @@
   /* ---------- content panel ---------- */
   .panel{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:28px 28px 30px;min-height:560px}
   .ver{position:absolute;top:14px;right:18px;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--sub);opacity:.75}
-  h1{font-family:"Shippori Mincho B1",serif;font-size:clamp(28px,4.6vw,40px);line-height:1.25;margin:0 0 10px;font-weight:800}
+  .title-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin:0 0 10px}
+  h1{font-family:"Shippori Mincho B1",serif;font-size:clamp(28px,4.6vw,40px);line-height:1.25;margin:0;font-weight:800}
   h1 .pink{color:var(--accent)}
+  .hidden-ed-badge{
+    flex:none;font-size:12px;font-weight:900;letter-spacing:.08em;line-height:1;
+    color:var(--gold);background:var(--panel2);border:1.5px solid var(--gold);
+    border-radius:999px;padding:7px 12px;white-space:nowrap;
+  }
   .lead{color:var(--sub);line-height:1.85;margin:0 0 20px;font-size:15.5px}
   .lead strong{color:var(--ink)}
   .how{display:grid;gap:10px;margin:0 0 22px;padding:0;list-style:none}
@@ -217,6 +223,9 @@
     .v-bottom{left:16px;right:16px;bottom:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
     .hearts{margin-top:0;font-size:18px}
     .panel{min-height:0;padding:22px 18px 24px}
+    .title-row{gap:8px 10px}
+    h1{font-size:clamp(23px,6.8vw,28px)}
+    .hidden-ed-badge{font-size:11px;padding:6px 10px}
     .modes{grid-template-columns:1fr}
     .mode{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
     .mode b{margin:0}
@@ -293,7 +302,7 @@
       <div class="v-name">榊ネス</div>
       <div class="burst" id="burst"></div>
       <div class="v-bottom">
-        <span class="mood-chip"><span class="mood-dot" id="moodDot"></span><span id="moodText">榊、神だし？</span></span>
+        <span class="mood-chip"><span class="mood-dot" id="moodDot"></span><span id="moodText">榊、神だし？舐めんなし</span></span>
         <div class="hearts" id="hearts" aria-hidden="true"><span>♥</span><span>♥</span><span>♥</span><span>♥</span><span>♥</span></div>
       </div>
     </aside>
@@ -303,9 +312,12 @@
 
       <!-- title -->
       <div id="screen-title">
-        <span class="ver">ver.1.3</span>
-        <h1>榊ネス<span class="pink">口説き</span>ゲーム</h1>
-        <p class="lead">配信が終わった深夜、ふたりだけの時間。コメント欄では見せない素の「俺」が、君の前でだけ崩れる瞬間を狙って。決められたターン数のうちに好感度を稼いで、ネスに<strong>「ベッドに来ていいよ♡」</strong>と言わせたら勝ち。言葉で落とすか、大胆な行動で落とすかは君次第。</p>
+        <span class="ver">ver.0.7</span>
+        <div class="title-row">
+          <h1>榊ネス<span class="pink">口説き</span>ゲーム</h1>
+          <span class="hidden-ed-badge">隠しEDあり</span>
+        </div>
+        <p class="lead">配信が終わった深夜、ふたりだけの時間。コメント欄では見せない素の「俺」が、君の前でだけ崩れる瞬間を狙って。決められたターン数のうちに好感度を稼いで、ネスに<strong>本気の誘い</strong>を言わせたら勝ち。その言葉は「ベッドに来ていいよ♡」かもしれないし、もっと甘いひと言かもしれない——どんなセリフで落ちるかは、その夜のお楽しみ。言葉で落とすか、大胆な行動で落とすかは君次第。</p>
         <ul class="how">
           <li><span class="n">1</span><span><strong>ネスの質問に答える。</strong>選択肢から選ぶと、答え次第で好感度がぐんと上がったり、少し下がったり。</span></li>
           <li><span class="n">2</span><span><strong>合間にドキドキタイム。</strong>「ねえ、俺に何がしたい？」では押し倒す・キス・抱きしめるなどの行動を、「ねえ、俺に何をしてほしい？正直に言って」ではネスにしてほしいことを選べる。その時ネスが密かに抱えている気分と一致すれば大チャンス。ただし気分は毎回完全ランダムで、事前には分からない。たまに、ネスから思わぬおねだりが来ることも……？</span></li>
@@ -360,7 +372,7 @@
           </div>
           <p class="secret-note" id="secretNote" hidden></p>
           <button type="button" class="btn-primary" id="nextBtn">次へ</button>
-          <button type="button" class="btn-ghost" id="altBtn" hidden style="width:100%;margin-top:10px">このままベッドへ♡</button>
+          <button type="button" class="btn-ghost" id="altBtn" hidden style="width:100%;margin-top:10px">このままネスに応える♡</button>
         </div>
 
         <details class="history" id="historyBox" hidden>
@@ -524,7 +536,7 @@ var QUESTIONS = [
     ["大胆な方が、口説けるでしょ",9,"口説かれてる自覚は、あるよ。赤保留くらい熱い。"],
     ["そうかな、自覚ない",4,"自覚ないのが、一番大胆だと思うよ。"],
     ["君を落とすためなら、何でもする",-2,"何でもは、怖いかな。"],
-    ["大胆な俺に、惚れた？",-7,"惚れてない。……まだ、ね。榊、神だし？"] ]},
+    ["大胆な俺に、惚れた？",-7,"惚れてない。……まだ、ね。榊、神だし？舐めんなし"] ]},
   { q:"好きって、どういう気持ちだと思う？", o:[
     ["相手の幸せを、自分のことみたいに思うこと",14,"……いい答え。君は、そういう人なんだね。"],
     ["一緒にいると安心して、離れると寂しいこと",9,"安心と寂しさか。分かる気がする。"],
@@ -617,7 +629,7 @@ var QUESTIONS = [
     ["プレゼント企画",-2,"物で釣るのは、ちょっと違うかな。"],
     ["何もしなくていい。適当で",-7,"適当って。記念日、大事にしたいんだけどな。"] ]},
   { q:"推し活してること、周りの人に言ってる？", o:[
-    ["言ってる。君の配信、勧めまくってる",14,"勧めてくれてるの？布教ありがとう。榊、神だし？"],
+    ["言ってる。君の配信、勧めまくってる",14,"勧めてくれてるの？布教ありがとう。榊、神だし？舐めんなし"],
     ["仲のいい人にだけ言ってる",9,"秘密を共有してくれてるんだ。嬉しいな。"],
     ["聞かれたら言う",4,"聞かれたら、ね。もっと堂々としてほしいな。"],
     ["恥ずかしいから言ってない",-2,"恥ずかしいの？俺のこと、隠したい存在？"],
@@ -739,13 +751,76 @@ var NIGHT_EPILOGUES = [
   "その夜は一睡も眠れなかった。……理由は、聞かないでほしい。",
   "ネスくんが……いや、続きはふたりだけの秘密。",
   "朝、目覚めたら隣でネスが「おはよう」と微笑んでいた。",
-  "ネスが耳元で「榊、神だし？」と囁いた。……反論できなかった。",
+  "ネスが耳元で「榊、神だし？舐めんなし」と囁いた。……反論できなかった。",
   "窓の外が白むまで、ふたりの時間は続いた。",
   "配信者の顔が、素の「俺」に変わる瞬間を、何度も見た夜だった。",
   "確定演出よりも、脳汁が出た夜だったらしい。",
   "その夜のことは、リスナーの誰にも内緒である。",
   "朝、ネスが淹れてくれたコーヒーは、いつもより甘かった。",
   "「また来ていいよ♡」——朝、そう言われた。"
+];
+/* success lines: one is picked at random on a clear, and the description
+   and the night epilogue change to match the line Ness says */
+var SUCCESS_PATTERNS = [
+  { line:"……ベッドに来ていいよ♡", mood:"ベッドに来ていいよ♡",
+    desc:"頬を染めたネスが、ベッドの端をぽんぽんと叩いて君を誘う。配信では絶対に見せない、素の「俺」の顔だ。",
+    epilogues:["その夜は、激しい夜を過ごした。",
+               "「また来ていいよ♡」——朝、そう言われた。"] },
+  { line:"……ね、今日は帰らないで一緒にいない？", mood:"今日は帰らないで…♡",
+    desc:"袖を掴んだまま、上目遣いで君を引き止める。帰したくない気持ちが、言葉より先に漏れてしまっている。",
+    epilogues:["結局その夜は帰らず、朝までネスの隣で過ごした。",
+               "窓の外が白むまで、ふたりの時間は続いた。"] },
+  { line:"配信は終わりね。今からは二人だけの時間", mood:"今からは二人だけの時間♡",
+    desc:"スマホの画面を伏せて、ネスは配信者の顔を脱いだ。コメント欄の誰にも見せない時間を、君だけにくれるらしい。",
+    epilogues:["その夜のことは、リスナーの誰にも内緒である。",
+               "甘くて濃密な夜を過ごした。配信のアーカイブが終わるのも、気づかないくらいに。"] },
+  { line:"今日は帰さないよ。……いいよね？", mood:"今日は帰さないよ♡",
+    desc:"断る隙もないくらい近くで、でも最後だけ確認するように見つめてくる。答えはもう決まっているのに、君の口から聞きたいみたい。",
+    epilogues:["帰るタイミングを失ったまま、その夜はふたりで過ごした。",
+               "朝、目覚めたら隣でネスが「おはよう」と微笑んでいた。"] },
+  { line:"ねえ、俺の隣、空いてるよ。……ずっと、ね", mood:"俺の隣にいて♡",
+    desc:"隣の席を空けて待っていたくせに、素直に言えなくて視線だけが泳ぐ。「ずっと」のひと言に、本気が滲んでいる。",
+    epilogues:["その夜、ネスの隣の席は朝まで君のものだった。",
+               "朝、ネスが淹れてくれたコーヒーは、いつもより甘かった。"] },
+  { line:"……もう、素の俺でいい？君の前でだけ、崩れたい", mood:"君の前でだけ崩れたい♡",
+    desc:"ライバーの余裕は、もうどこにもない。崩れていく素顔を、君にだけ預けたいと言っている。",
+    epilogues:["配信者の顔が、素の「俺」に変わる瞬間を、何度も見た夜だった。",
+               "ネスくんが……いや、続きはふたりだけの秘密。"] },
+  { line:"ねえ、抱きしめて。……その先も、君に任せる♡", mood:"その先も君に任せる♡",
+    desc:"自分から君の腕の中に収まって、安心したように息を吐く。任せると言ったくせに、離れる気はまったくないらしい。",
+    epilogues:["甘くて濃密な夜を過ごした。ネスは何度も君の名前を呼んだ。",
+               "ネスが耳元で「榊、神だし？舐めんなし」と囁いた。……反論できなかった。"] },
+  { line:"今夜は君と眠りたい。……寝るだけじゃ、終わらせないけど♡", mood:"寝るだけじゃ終わらせない♡",
+    desc:"眠そうに目を擦りながら、悪戯っぽく笑う。眠りたいのは本当で、それだけじゃないのも本当みたい。",
+    epilogues:["その夜は一睡も眠れなかった。……理由は、聞かないでほしい。",
+               "確定演出よりも、脳汁が出た夜だったらしい。"] }
+];
+/* long mode clears get a more desperate set of success lines */
+var LONG_SUCCESS_PATTERNS = [
+  { line:"ねえもう我慢できないからっ……！早く来てよ♡", mood:"早く来てよ♡",
+    desc:"じっくり口説かれて、ネスの我慢はもう限界だったみたい。袖を掴んで、真っ赤な顔で君を引っ張る。",
+    epilogues:["その夜は、激しい夜を過ごした。",
+               "「また来ていいよ♡」——朝、そう言われた。"] },
+  { line:"……ね、今日は帰らないで。一緒にいないと、俺おかしくなっちゃう", mood:"帰らないで…もう限界♡",
+    desc:"長い時間をかけて口説かれたネスは、もう君なしの夜を想像できないらしい。両手で君の服を掴んで、離そうとしない。",
+    epilogues:["結局その夜は帰らず、朝までネスの隣で過ごした。",
+               "窓の外が白むまで、ふたりの時間は続いた。"] },
+  { line:"配信は終わり。ねえ、今からは俺だけ見てて？俺も君だけ見るから", mood:"俺だけ見てて♡",
+    desc:"スマホを伏せて、ネスは君の目だけを見つめる。何万人に見られる配信者の顔は、もうどこにもなかった。",
+    epilogues:["その夜のことは、リスナーの誰にも内緒である。",
+               "配信者の顔が、素の「俺」に変わる瞬間を、何度も見た夜だった。"] },
+  { line:"もう無理、我慢の限界。……抱きしめて、そのまま離さないで♡", mood:"離さないで♡",
+    desc:"じっくり焦らされた分、ネスの甘え方は容赦がない。君の腕の中で、安心とドキドキに震えている。",
+    epilogues:["甘くて濃密な夜を過ごした。ネスは何度も君の名前を呼んだ。",
+               "朝、目覚めたら隣でネスが「おはよう」と微笑んでいた。"] },
+  { line:"ねえ、ベッド行こ？……君が来てくれないと、俺眠れない", mood:"ベッド行こ？♡",
+    desc:"眠れない理由が君だと言い切って、ネスは悪戯っぽく笑う。寝るだけの夜にする気は、最初からなさそうだ。",
+    epilogues:["その夜は一睡も眠れなかった。……理由は、聞かないでほしい。",
+               "確定演出よりも、脳汁が出た夜だったらしい。"] },
+  { line:"こんなに口説かれたら、もう戻れないよ。……責任、取ってね♡", mood:"責任取ってね♡",
+    desc:"じっくり口説き落とされたネスは、もう開き直っている。責任を取らせる気まんまんで、君に寄りかかってくる。",
+    epilogues:["朝、ネスが淹れてくれたコーヒーは、いつもより甘かった。",
+               "ネスが耳元で「榊、神だし？舐めんなし」と囁いた。……反論できなかった。"] }
 ];
 /* one random bitter line after the hidden NTR ending */
 var NTR_EPILOGUES = [
@@ -1313,6 +1388,7 @@ function finalizeResult(kind, forceNormal, streakChoice, ntrChoice){
   var used = S.turn + 1;
   var ratio = S.affection / S.goal;
   var kicker, line, desc, rank = null;
+  var successPattern = null;
 
   var hiddenED = kind === "clear" && !forceNormal && S.allOptimal &&
                  S.qAnswered >= S.qTotal && S.qTotal > 0;
@@ -1330,11 +1406,11 @@ function finalizeResult(kind, forceNormal, streakChoice, ntrChoice){
     var isLong = S.mode === "long";
     rank = left >= 3 ? "S" : left >= 1 ? "A" : "B";
     kicker = isLong ? "じっくり口説き成功 ♡" : "口説き成功 ♡";
-    line = isLong ? "「ねえもう我慢できないからっ……！早く来てよ♡」"
-                  : "「……ベッドに来ていいよ♡」";
-    desc = used + "ターン目で、ネスの心を射止めた。" +
-      (isLong ? "じっくり口説かれて、ネスの我慢はもう限界だったみたい。袖を掴んで、真っ赤な顔で君を引っ張る。" :
-       rank === "S" ? "余裕の最速クリア。ネスはすっかり君の虜だ。" :
+    var patterns = isLong ? LONG_SUCCESS_PATTERNS : SUCCESS_PATTERNS;
+    successPattern = patterns[Math.floor(Math.random() * patterns.length)];
+    line = "「" + successPattern.line + "」";
+    desc = used + "ターン目で、ネスの心を射止めた。" + successPattern.desc +
+      (rank === "S" ? "余裕の最速クリア。ネスはすっかり君の虜だ。" :
        rank === "A" ? "鮮やかな口説きだった。ネスの頬は真っ赤だ。" :
                       "ギリギリの攻防を制した。今夜は、ふたりの夜。");
     burstHearts(16);
@@ -1392,6 +1468,8 @@ function finalizeResult(kind, forceNormal, streakChoice, ntrChoice){
   $("resultDesc").textContent = desc;
   var epilogue = streakChoice ? streakChoice.epilogue
     : ntrChoice ? ntrChoice.epilogue
+    : successPattern
+    ? successPattern.epilogues[Math.floor(Math.random() * successPattern.epilogues.length)]
     : (kind === "clear")
     ? NIGHT_EPILOGUES[Math.floor(Math.random() * NIGHT_EPILOGUES.length)]
     : ntrED ? NTR_EPILOGUES[Math.floor(Math.random() * NTR_EPILOGUES.length)] : "";
@@ -1404,7 +1482,7 @@ function finalizeResult(kind, forceNormal, streakChoice, ntrChoice){
                       rank && rank.length > 1 ? "27px" : "34px";
   $("moodText").textContent = streakChoice ? "もう君と離れたくない♡" :
     hiddenED ? "一生一緒に確定演出♡" :
-    kind === "clear" ? (S.mode === "long" ? "早く来てよ♡" : "ベッドに来ていいよ♡") :
+    kind === "clear" ? (successPattern ? successPattern.mood : "ベッドに来ていいよ♡") :
     ntrChoice ? "他の人の腕の中で喘いでる……" :
     ntrED ? "他の人の隣で笑ってる……" : stageOf(ratio)[0];
   $("retryBtn").textContent = ntrED ? "ネスを取り返しに行く" : "もう一度、ネスを口説く♡";
@@ -1449,7 +1527,7 @@ $("retryBtn").addEventListener("click", startGame);
 $("nextBtn").addEventListener("click", nextTurn);
 $("altBtn").addEventListener("click", function(){ showResult("clear", true); });
 function backToTitle(){
-  $("moodText").textContent = "榊、神だし？";
+  $("moodText").textContent = "榊、神だし？舐めんなし";
   $("moodDot").style.background = "#8fb6e8";
   var hearts = $("hearts").children;
   for (var i = 0; i < hearts.length; i++) hearts[i].className = "";
