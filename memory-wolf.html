@@ -152,6 +152,12 @@
   .badge{ display:inline-block; font-size:11px; font-weight:900; border-radius:999px; padding:2px 9px; margin-left:6px; vertical-align:2px; }
   .badge.wolf{ background:var(--red); color:#2b0f08; }
   .badge.hang{ background:var(--gold); color:#2a2008; }
+  .reveal{ margin:6px 0 4px; }
+  .reveal-item{ padding:16px 4px; border-top:1px solid rgba(185,190,222,.16); }
+  .reveal-item:first-child{ border-top:none; padding-top:6px; }
+  .reveal-item.wolf{ background:rgba(232,196,118,.09); border:1px solid var(--line); border-radius:16px; padding:16px 18px; margin-top:10px; }
+  .reveal-name{ font-weight:900; margin-bottom:6px; word-break:break-all; }
+  .reveal-text{ font-family:"Shippori Mincho B1",serif; font-size:16.5px; line-height:1.9; white-space:pre-wrap; word-break:break-word; }
 
   details.tlist{ margin-top:14px; }
   details.tlist summary{ cursor:pointer; color:var(--sub); font-weight:700; min-height:44px; display:flex; align-items:center; font-size:14px; }
@@ -187,7 +193,7 @@
       <li><b>全員</b>がお題コードから、名前と思い出を書いて「エントリーコード」を司会に送る。一人称や喋り方はいつもと変えてOK。名前がバレる固有名詞は伏せて。</li>
       <li><b>司会</b>が全員分を集めて「発表コード」を作り、チャットに貼る。全員が開くと、ランダムに選ばれた1つの思い出だけが表示される。</li>
       <li>制限時間（10〜15分）で相談する。<span class="rule-wolf">思い出の持ち主＝人狼だけは嘘をついてOK</span>。それ以外の村人は嘘をつかないこと。</li>
-      <li>時間が来たら<b>全員</b>が「誰の思い出か」を選んで投票コードを司会に送る。最得票の人が吊られ、それが人狼なら村人の勝ち、違えば人狼の勝ち。同票1位が複数いたら、その中からくじ引きで1人が吊られます。</li>
+      <li>時間が来たら<b>全員</b>が「誰の思い出か」を選んで投票コードを司会に送る。最得票の人が吊られ、それが人狼なら村人の勝ち、違えば人狼の勝ち。同票1位が複数いたら、その中からくじ引きで1人が吊られます。最後に、全員が書いた思い出も発表されます。</li>
     </ol>
     <p>コードは見ただけでは中身が読めない形になっていますが、解析すれば読めてしまいます。発表までは中身を見ない、という約束で遊んでください。</p>
   </details>
@@ -270,7 +276,7 @@
   <section class="panel" id="p3">
     <span class="who">司会用 → 全員用</span>
     <h2>発表と相談</h2>
-    <p class="desc"><b>司会</b>は全員のエントリーコードを集めて貼り、発表コードを作ってチャットに貼ります。選ばれる思い出はランダムで、司会にも誰のものか分かりません。<b>全員</b>は発表コードを開いて、思い出とタイマーを確認してください。</p>
+    <p class="desc"><b>司会</b>は全員のエントリーコードを集めて貼り、発表コードを作ってチャットに貼ります。選ばれる思い出はランダムで、司会にも誰のものか分かりません。集めたエントリーコードは、最後に全員の思い出を発表するときにも使うので残しておいてください。<b>全員</b>は発表コードを開いて、思い出とタイマーを確認してください。</p>
 
     <label class="f" for="collectEntries">エントリーコード（司会用）<span class="opt">1行に1人分、まとめて貼ってOK</span></label>
     <textarea class="code" id="collectEntries" rows="5" placeholder="OM-ENTRY-… を全員分貼り付け"></textarea>
@@ -342,11 +348,13 @@
   <section class="panel" id="p5">
     <span class="who">司会用</span>
     <h2>結果発表</h2>
-    <p class="desc">発表コードと、全員の投票コードを貼って集計します。最得票の人が吊られ、人狼だったかどうかが明かされます。</p>
+    <p class="desc">発表コードと全員の投票コードを貼って集計します。最得票の人が吊られ、人狼だったかどうかが明かされ、最後に全員が書いた思い出も発表されます。</p>
     <label class="f" for="resultShowCode">発表コード</label>
     <textarea class="code" id="resultShowCode" rows="3" placeholder="OM-SHOW-… を貼り付け"></textarea>
     <label class="f" for="collectVotes">投票コード<span class="opt">1行に1人分、まとめて貼ってOK</span></label>
     <textarea class="code" id="collectVotes" rows="5" placeholder="OM-VOTE-… を全員分貼り付け"></textarea>
+    <label class="f" for="resultEntries">エントリーコード<span class="opt">全員の思い出発表用。STEP 3で集めたものを貼ってください（同じ画面で発表コードを作った場合は自動で入っています）</span></label>
+    <textarea class="code" id="resultEntries" rows="4" placeholder="OM-ENTRY-… を全員分貼り付け"></textarea>
     <div class="err" id="resultErr"></div>
     <div class="btnrow"><button class="btn primary" id="tallyBtn" type="button">集計して結果を発表する</button></div>
     <div id="resultArea" style="display:none">
@@ -360,6 +368,9 @@
       <div class="tally" id="tallyList"></div>
       <label class="f">投票の内訳</label>
       <div class="chips" id="voteDetail"></div>
+      <label class="f">全員の思い出発表</label>
+      <div class="reveal" id="revealList"></div>
+      <div class="note" id="revealNote" style="display:none"></div>
       <div class="btnrow">
         <button class="btn" id="copyResultBtn" type="button">結果をコピーする</button>
         <button class="btn ghost" id="againBtn" type="button">もう1回遊ぶ（STEP 1へ）</button>
@@ -531,8 +542,8 @@
   });
 
   /* STEP 3 : collect */
-  function parseEntries(){
-    var codes = extractCodes($("collectEntries").value, "OM-ENTRY-");
+  function parseEntriesFrom(text){
+    var codes = extractCodes(text, "OM-ENTRY-");
     var entries = [], bad = 0;
     codes.forEach(function(c){
       try{ var d = decode(c, "OM-ENTRY-"); if(d.type==="entry" && d.name && d.answer) entries.push(d); else bad++; }
@@ -540,6 +551,7 @@
     });
     return { entries:entries, bad:bad };
   }
+  function parseEntries(){ return parseEntriesFrom($("collectEntries").value); }
   function validateEntries(entries){
     if(entries.length < 3) return "エントリーが" + entries.length + "人分です。3人以上集まってから発表してください。";
     if(entries.length > 10) return "エントリーが多すぎます（最大10人まで）。";
@@ -576,6 +588,7 @@
     $("openShowCode").value = code;
     $("voteShowCode").value = code;
     $("resultShowCode").value = code;
+    $("resultEntries").value = $("collectEntries").value;
   });
 
   /* STEP 3 : open + timer */
@@ -736,12 +749,40 @@
       return '<span class="chip">' + esc(v) + " → " + esc(votes[v]) + "</span>";
     }).join("");
     var missing = d.names.filter(function(n){ return !votes[n]; });
+    var entryText = $("resultEntries").value.trim() || $("collectEntries").value;
+    var revealByName = {};
+    parseEntriesFrom(entryText).entries.forEach(function(e){
+      if(e.sid === d.sid && d.names.indexOf(e.name) >= 0 && !revealByName[e.name]) revealByName[e.name] = e.answer;
+    });
+    var revealOrder = d.names.filter(function(n){ return n !== d.wolf; }).concat([d.wolf]);
+    var revealed = revealOrder.filter(function(n){ return revealByName[n]; });
+    var unrevealed = d.names.filter(function(n){ return !revealByName[n]; });
+    $("revealList").innerHTML = revealed.map(function(n){
+      return '<div class="reveal-item' + (n===d.wolf ? " wolf" : "") + '">' +
+        '<div class="reveal-name">' + esc(n) + " さん" +
+        (n===d.wolf ? '<span class="badge wolf">人狼・発表された思い出</span>' : "") +
+        (n===hanged ? '<span class="badge hang">吊られた</span>' : "") +
+        '</div><div class="reveal-text">' + esc(revealByName[n]) + "</div></div>";
+    }).join("");
+    var revealNote = $("revealNote");
+    if(!revealed.length){
+      revealNote.textContent = "エントリーコードを上の欄に貼って、もう一度集計すると、全員が書いた思い出がここに発表されます。";
+      revealNote.style.display = "block";
+    } else if(unrevealed.length){
+      revealNote.textContent = unrevealed.join("、") + " さんのエントリーコードがまだ入っていないため、その分の思い出は表示されていません。貼り足して、もう一度集計してください。";
+      revealNote.style.display = "block";
+    } else {
+      revealNote.style.display = "none";
+    }
     state.resultText =
       "【思い出人狼 結果】\nお題：" + THEMES[d.theme].t + "\n思い出：" + d.memory + "\n" +
       "人狼：" + d.wolf + " さん／吊られた人：" + hanged + " さん（" + max + "票）" + (tieNote ? " ※" + tieNote : "") + "\n" +
       (villageWin ? "村人の勝ち！" : "人狼の勝ち！") + "\n" +
       "得票：" + sorted.map(function(n){ return n + " " + tally[n] + "票"; }).join("、") +
-      (missing.length ? "\n（未投票：" + missing.join("、") + "）" : "");
+      (missing.length ? "\n（未投票：" + missing.join("、") + "）" : "") +
+      (revealed.length ? "\n\n【全員の思い出】\n" + revealed.map(function(n){
+        return "■ " + n + " さん" + (n===d.wolf ? "（人狼・発表された思い出）" : "") + "\n" + revealByName[n];
+      }).join("\n\n") : "");
     $("resultArea").style.display = "block";
     $("resultArea").scrollIntoView({ behavior:"smooth", block:"start" });
   });
