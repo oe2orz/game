@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>ギルザレンⅢ世口説きゲーム</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#e6e2ee; --panel:#f6f4fa; --panel2:#ece8f4; --ink:#241a33; --sub:#5d5170;
+    --line:#cdc4de; --accent:#9e1b32; --accent2:#c22a44; --gold:#96702a; --good:#1e7d5a; --bad:#b03a4b;
+    --choice:#ffffff; --choice-hover:#fbf0f2; --bubble:#ffffff;
+    --shadow:0 18px 44px rgba(36,20,60,.18);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d0817; --panel:#17102a; --panel2:#1f1738; --ink:#efe9f8; --sub:#b3a6cc;
+      --line:#362a55; --accent:#e04a63; --accent2:#f0738c; --gold:#d9a84e; --good:#4cc79a; --bad:#f07d8c;
+      --choice:#1e1638; --choice-hover:#2a1c44; --bubble:#1e1638;
+      --shadow:0 18px 44px rgba(0,0,0,.5);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",sans-serif;
+    background:
+      radial-gradient(900px 500px at 88% -10%, rgba(120,70,180,.32), transparent 60%),
+      radial-gradient(700px 500px at -10% 110%, rgba(158,27,50,.26), transparent 60%),
+      var(--bg);
+    min-height:100dvh;
+    padding:20px 16px calc(28px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  button{font:inherit; cursor:pointer; min-height:48px}
+  button:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+  .wrap{max-width:1060px;margin:0 auto}
+  .layout{display:grid;grid-template-columns:330px 1fr;gap:18px;align-items:start}
+
+  /* visual */
+  .visual{
+    position:relative; border-radius:22px; overflow:hidden; min-height:600px;
+    background:linear-gradient(180deg,#120826 0%,#241040 48%,#170a2e 78%,#0c0518 100%);
+    box-shadow:var(--shadow); color:#f2eafc;
+  }
+  .visual svg.scene{position:absolute;inset:0;width:100%;height:100%}
+  .v-name{
+    position:absolute; top:26px; right:22px; writing-mode:vertical-rl;
+    font-family:"Shippori Mincho B1",serif; font-size:31px; font-weight:800; letter-spacing:.22em;
+    text-shadow:0 2px 14px rgba(0,0,0,.65);
+  }
+  .v-sub{position:absolute;top:26px;left:24px;font-size:12px;letter-spacing:.34em;color:#cdbce8}
+  .v-bottom{position:absolute;left:22px;right:22px;bottom:20px}
+  .mood-chip{
+    display:inline-flex;align-items:center;gap:8px;background:rgba(14,6,30,.68);
+    border:1px solid rgba(220,195,245,.35);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;
+    backdrop-filter:blur(4px);
+  }
+  .mood-dot{width:9px;height:9px;border-radius:50%;background:#e04a63;flex:none}
+  .hearts{margin-top:12px;font-size:22px;letter-spacing:6px;color:rgba(255,255,255,.22)}
+  .hearts .on{color:#f0526e;text-shadow:0 0 12px rgba(240,82,110,.85)}
+  .burst{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .burst span{position:absolute;bottom:16%;color:#f0738c;font-size:20px;animation:rise 1.5s ease-out forwards;opacity:0}
+  @keyframes rise{0%{transform:translateY(0) scale(.6);opacity:0}18%{opacity:1}100%{transform:translateY(-240px) scale(1.25) rotate(14deg);opacity:0}}
+  .visual.shake{animation:shake .45s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}55%{transform:translateX(5px)}80%{transform:translateX(-3px)}}
+  @media (prefers-reduced-motion: reduce){
+    .burst span,.visual.shake{animation:none}
+    *{transition:none !important}
+  }
+
+  /* panel */
+  .panel{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:28px 28px 30px;min-height:600px}
+  .ver{position:absolute;top:14px;right:18px;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--sub);opacity:.75}
+  .title-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin:0 0 10px}
+  h1{font-family:"Shippori Mincho B1",serif;font-size:clamp(27px,4.4vw,39px);line-height:1.3;margin:0;font-weight:800}
+  h1 .red{color:var(--accent)}
+  .badge{
+    flex:none;font-size:12px;font-weight:900;letter-spacing:.08em;line-height:1;
+    color:var(--gold);background:var(--panel2);border:1.5px solid var(--gold);
+    border-radius:999px;padding:7px 12px;white-space:nowrap;
+  }
+  .badge.hard{color:#fff;background:var(--accent);border-color:var(--accent)}
+  .lead{color:var(--sub);line-height:1.85;margin:0 0 20px;font-size:15.5px}
+  .lead strong{color:var(--ink)}
+  .how{display:grid;gap:10px;margin:0 0 22px;padding:0;list-style:none}
+  .how li{display:flex;gap:12px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:13px 15px;line-height:1.65;font-size:14.5px}
+  .how .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-weight:900;display:grid;place-items:center;font-size:13px;margin-top:1px}
+  .mode-label{font-weight:900;margin:0 0 10px;font-size:15px}
+  .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+  .mode{
+    text-align:left;background:var(--choice);color:var(--ink);border:2px solid var(--line);
+    border-radius:16px;padding:14px 14px 12px;transition:border-color .15s, background .15s;
+  }
+  .mode:hover{border-color:var(--accent)}
+  .mode[aria-pressed="true"]{border-color:var(--accent);background:var(--choice-hover)}
+  .mode b{display:block;font-size:16px;margin-bottom:3px}
+  .mode span{display:block;color:var(--sub);font-size:12.5px;line-height:1.55}
+  .mode .goal{color:var(--accent);font-weight:900}
+  .mode:disabled{cursor:not-allowed;opacity:.55;background:var(--panel2)}
+  .mode:disabled:hover{border-color:var(--line)}
+  .mode .coming{display:inline-block;margin-top:6px;color:var(--gold);font-weight:900;letter-spacing:.06em;font-size:12px;border:1.5px solid var(--gold);border-radius:999px;padding:3px 10px}
+  .btn-primary{
+    width:100%;border:none;border-radius:16px;padding:16px;
+    background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;
+    font-size:17px;font-weight:900;letter-spacing:.04em;
+    box-shadow:0 10px 24px rgba(158,27,50,.35);
+  }
+  .btn-primary:hover{filter:brightness(1.07)}
+  .btn-ghost{
+    border:2px solid var(--line);background:var(--choice);color:var(--ink);
+    border-radius:14px;padding:12px 16px;font-weight:700;
+  }
+  .btn-ghost:hover{border-color:var(--accent)}
+  .note{color:var(--sub);font-size:12.5px;line-height:1.7;margin:14px 0 0}
+
+  /* game */
+  .hud{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:18px}
+  .turn{font-family:"Shippori Mincho B1",serif;font-size:22px;font-weight:800;white-space:nowrap}
+  .turn small{font-size:13px;color:var(--sub);font-family:inherit}
+  .meters{flex:1;min-width:200px;display:grid;gap:8px}
+  .meter-label{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:var(--sub)}
+  .meter-label .val{color:var(--ink)}
+  .meter{height:12px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
+  .meter-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .5s ease}
+  .meter-fill.guard{background:linear-gradient(90deg,#6b5a8f,#9a7fc4)}
+  .meter-fill.guard.danger{background:linear-gradient(90deg,#b03a4b,#e04a63)}
+  .stage{font-size:12.5px;font-weight:900;color:var(--gold);border:1.5px solid var(--gold);border-radius:999px;padding:6px 12px;white-space:nowrap}
+  .speaker{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .face{
+    width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;
+    background:radial-gradient(circle at 35% 30%,#4a2a6e,#1c0f38);color:#f2eafc;
+    font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:18px;
+    border:2px solid var(--gold);
+  }
+  .speaker b{font-size:16px}
+  .speaker .tag{font-size:12px;color:var(--sub);border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:var(--panel2)}
+  .bubble{
+    background:var(--bubble);border:1px solid var(--line);border-radius:18px 18px 18px 6px;
+    padding:18px 20px;font-family:"Shippori Mincho B1",serif;font-size:18.5px;line-height:1.8;font-weight:700;
+  }
+  .bubble-sub{color:var(--sub);font-size:13.5px;line-height:1.7;margin:10px 2px 16px}
+  .choices{display:grid;gap:10px}
+  .choice{
+    text-align:left;background:var(--choice);color:var(--ink);border:2px solid var(--line);
+    border-radius:16px;padding:15px 18px;font-size:15.5px;line-height:1.65;font-weight:500;
+    transition:border-color .15s, background .15s, transform .15s;
+  }
+  .choice:hover{border-color:var(--accent);background:var(--choice-hover)}
+  .your-line{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 16px;line-height:1.65;font-size:14.5px;margin-bottom:12px}
+  .your-line small{display:block;color:var(--sub);font-size:11.5px;font-weight:900;letter-spacing:.08em;margin-bottom:2px}
+  .delta-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+  .delta{font-weight:900;font-size:14px;border-radius:999px;padding:6px 14px;border:1.5px solid}
+  .delta.up{color:var(--good);border-color:var(--good)}
+  .delta.down{color:var(--bad);border-color:var(--bad)}
+  .delta.flat{color:var(--sub);border-color:var(--line)}
+  .combo{font-weight:900;color:var(--gold);font-size:14px}
+  .history{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
+  .history summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--sub);min-height:36px;display:flex;align-items:center}
+  .history ul{margin:8px 0 0;padding-left:20px;color:var(--sub);font-size:13.5px;line-height:1.8}
+  .quit-row{margin-top:16px;text-align:right}
+  .quit-row button{background:none;border:none;color:var(--sub);font-size:13px;text-decoration:underline;min-height:36px;padding:6px 4px}
+
+  /* result */
+  .result-kicker{color:var(--sub);font-weight:900;letter-spacing:.24em;font-size:12.5px;margin:0 0 8px}
+  .rank{
+    font-family:"Shippori Mincho B1",serif;font-size:76px;font-weight:800;line-height:1;
+    color:var(--gold);text-shadow:0 4px 24px rgba(217,168,78,.35);margin:4px 0 10px;
+  }
+  .result-line{font-family:"Shippori Mincho B1",serif;font-size:clamp(21px,3.4vw,27px);font-weight:800;line-height:1.65;margin:0 0 14px}
+  .result-desc{color:var(--sub);line-height:1.9;font-size:15px;margin:0 0 20px;white-space:pre-line}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:22px}
+  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:13px 15px}
+  .stat small{display:block;color:var(--sub);font-size:11.5px;font-weight:900;letter-spacing:.06em;margin-bottom:3px}
+  .stat b{font-size:19px}
+  .result-btns{display:grid;gap:10px}
+  .result-btns .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .copied{color:var(--good);font-size:13.5px;font-weight:700;min-height:20px;margin:10px 0 0}
+
+  @media (max-width:820px){
+    .layout{grid-template-columns:1fr}
+    .visual{min-height:300px}
+    .v-name{font-size:26px}
+    .panel{min-height:0;padding:22px 18px 24px}
+    .modes{grid-template-columns:1fr}
+    .bubble{font-size:17px}
+    .result-btns .row{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="layout">
+
+    <aside class="visual" id="visual" aria-hidden="true">
+      <svg class="scene" viewBox="0 0 330 600" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#f6e8ff" stop-opacity=".85"/>
+            <stop offset="45%" stop-color="#c9a6e8" stop-opacity=".3"/>
+            <stop offset="100%" stop-color="#c9a6e8" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1d0f3a"/><stop offset="100%" stop-color="#0a0416"/>
+          </linearGradient>
+        </defs>
+        <g fill="#e3d5f7">
+          <circle cx="36" cy="64" r="1.8" opacity=".9"/><circle cx="92" cy="38" r="1.3" opacity=".7"/>
+          <circle cx="152" cy="80" r="1.6" opacity=".8"/><circle cx="214" cy="42" r="1.2" opacity=".6"/>
+          <circle cx="50" cy="146" r="1.4" opacity=".7"/><circle cx="288" cy="70" r="1.5" opacity=".8"/>
+          <circle cx="306" cy="150" r="1.2" opacity=".6"/><circle cx="180" cy="128" r="1.1" opacity=".5"/>
+          <circle cx="66" cy="224" r="1.2" opacity=".5"/><circle cx="262" cy="212" r="1.3" opacity=".6"/>
+        </g>
+        <circle cx="104" cy="122" r="92" fill="url(#moonGlow)"/>
+        <circle cx="104" cy="122" r="42" fill="#f3e9fb"/>
+        <circle cx="88" cy="108" r="7" fill="#ddc9ef" opacity=".8"/>
+        <circle cx="120" cy="138" r="5" fill="#ddc9ef" opacity=".7"/>
+        <!-- bats -->
+        <g fill="#0a0416" opacity=".85">
+          <path d="M216 96 q8-9 16 0 q8-9 16 0 q-8 3-11 9 q-5-5-10 0 q-3-6-11-9z"/>
+          <path d="M258 140 q6-7 12 0 q6-7 12 0 q-6 2-8 7 q-4-4-8 0 q-2-5-8-7z"/>
+          <path d="M40 268 q6-7 12 0 q6-7 12 0 q-6 2-8 7 q-4-4-8 0 q-2-5-8-7z"/>
+        </g>
+        <!-- castle -->
+        <g fill="#0d0520">
+          <rect x="118" y="330" width="96" height="170"/>
+          <rect x="96" y="380" width="34" height="120"/>
+          <rect x="202" y="380" width="34" height="120"/>
+          <polygon points="110,330 166,252 222,330"/>
+          <polygon points="90,380 113,322 136,380"/>
+          <polygon points="196,380 219,322 242,380"/>
+          <rect x="162" y="222" width="8" height="34"/>
+        </g>
+        <polygon points="170,222 196,230 170,240" fill="#9e1b32"/>
+        <g fill="#ffd98a" opacity=".92">
+          <rect x="158" y="356" width="14" height="22" rx="7"/>
+          <rect x="132" y="404" width="10" height="16" rx="5"/>
+          <rect x="190" y="404" width="10" height="16" rx="5"/>
+          <rect x="108" y="420" width="8" height="13" rx="4"/>
+          <rect x="214" y="420" width="8" height="13" rx="4"/>
+          <rect x="160" y="440" width="12" height="18" rx="6"/>
+        </g>
+        <!-- dead trees -->
+        <g stroke="#0d0520" stroke-width="5" stroke-linecap="round" fill="none">
+          <path d="M42 500 L48 420 M48 446 L26 420 M48 432 L72 406 M47 462 L24 448"/>
+          <path d="M292 500 L286 428 M287 452 L308 428 M287 440 L264 418"/>
+        </g>
+        <rect x="0" y="498" width="330" height="102" fill="url(#ground)"/>
+        <!-- rose -->
+        <g transform="translate(268 522)">
+          <path d="M0 34 C2 20 0 10 -4 0" stroke="#3f7d4e" stroke-width="3" fill="none"/>
+          <path d="M-2 22 q-14-2-16-14 q14 0 16 14z" fill="#3f7d4e"/>
+          <circle cx="-5" cy="-6" r="11" fill="#c22a44"/>
+          <circle cx="-5" cy="-6" r="6.5" fill="#9e1b32"/>
+          <path d="M-9-9 a5 5 0 1 1 7 6" stroke="#f0738c" stroke-width="2" fill="none"/>
+        </g>
+        <path d="M52 540 c-3-7-14-7-15 1 c-1 7 7 11 15 17 c8-6 16-10 15-17 c-1-8-12-8-15-1z" fill="#e04a63" opacity=".9"/>
+      </svg>
+      <div class="v-sub">CASTLE&nbsp;AT&nbsp;MIDNIGHT</div>
+      <div class="v-name">ギルザレンⅢ世</div>
+      <div class="burst" id="burst"></div>
+      <div class="v-bottom">
+        <span class="mood-chip"><span class="mood-dot" id="moodDot"></span><span id="moodText">あー今宵は、満月なり</span></span>
+        <div class="hearts" id="hearts" aria-hidden="true"><span>♥</span><span>♥</span><span>♥</span><span>♥</span><span>♥</span></div>
+      </div>
+    </aside>
+
+    <section class="panel">
+
+      <div id="screen-title">
+        <span class="ver">ver.1.2</span>
+        <div class="title-row">
+          <h1>ギルザレンⅢ世<span class="red">口説き</span>ゲーム</h1>
+          <span class="badge hard">お試し版</span>
+          <span class="badge">難易度：高</span>
+          <span class="badge">隠しEDあり</span>
+        </div>
+        <p class="lead">真夜中の城。4000歳のヴァンパイア、ギルザレンⅢ世は、尊大で高圧的に振る舞うくせに、根は気が弱く、急に近付かれるとパニクってしまう。ゆるい敬語に「ヴァンパイア」と「私」がブレる一人称、お世辞も媚びも同情も通用しない。夜明けまでの限られたターンで好感度を稼ぎ、<strong>「私の傍にいることを許します」</strong>と言わせたら勝ち。ただし警戒度が限界に達すれば、その時点で城門は閉ざされる。</p>
+        <ul class="how">
+          <li><span class="n">1</span><span><strong>ヴァンパイアの問いに答える。</strong>選択肢は4つ。刺さる答えはひとつだけ、ということも珍しくない。無難な答えでは目標に届かない。</span></li>
+          <li><span class="n">2</span><span><strong>警戒度に注意。</strong>夜が更けるごとに警戒度は少しずつ上がる。失言を重ねて100に達すると即終了。好感度がマイナスに沈んでも追い出される。</span></li>
+          <li><span class="n">3</span><span><strong>連続で刺せばコンボ。</strong>最良の答えを続けると好感度にボーナス。早いクリアほど高ランク。何度も「対等」に振る舞えた者だけが見られる結末もあるらしい。</span></li>
+        </ul>
+        <p class="mode-label">今夜の長さ（お試し版では「短い夜」のみプレイできます）</p>
+        <div class="modes" role="group" aria-label="モード選択">
+          <button type="button" class="mode" data-mode="short" aria-pressed="true">
+            <b>短い夜</b><span>10ターン</span><span class="goal">目標 好感度85</span>
+          </button>
+          <button type="button" class="mode" data-mode="normal" aria-pressed="false" disabled aria-disabled="true">
+            <b>通常の夜</b><span>14ターン</span><span class="goal">目標 好感度100</span><span class="coming">Coming Soon</span>
+          </button>
+          <button type="button" class="mode" data-mode="long" aria-pressed="false" disabled aria-disabled="true">
+            <b>長い夜</b><span>18ターン</span><span class="goal">目標 好感度125</span><span class="coming">Coming Soon</span>
+          </button>
+        </div>
+        <button type="button" class="btn-primary" id="startBtn">城門を叩く</button>
+        <p class="note">非公式のファンメイドゲームです。セリフや反応はすべてこのゲーム用に書いたもので、公式とは関係ありません。</p>
+      </div>
+
+      <div id="screen-game" hidden>
+        <div class="hud">
+          <span class="turn"><span id="turnNow">1</span><small> / <span id="turnTotal">14</span> ターン</small></span>
+          <div class="meters">
+            <div>
+              <div class="meter-label"><span>好感度</span><span class="val"><span id="affNow">5</span> / <span id="affGoal">100</span></span></div>
+              <div class="meter" role="progressbar" aria-label="好感度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="5" id="meterBar">
+                <div class="meter-fill" id="meterFill"></div>
+              </div>
+            </div>
+            <div>
+              <div class="meter-label"><span>警戒度（100で追放）</span><span class="val"><span id="guardNow">45</span> / 100</span></div>
+              <div class="meter" role="progressbar" aria-label="警戒度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="45" id="guardBar">
+                <div class="meter-fill guard" id="guardFill"></div>
+              </div>
+            </div>
+          </div>
+          <span class="stage" id="stageText">人間</span>
+        </div>
+
+        <div class="speaker">
+          <span class="face" aria-hidden="true">ギ</span>
+          <b>ギルザレンⅢ世</b><span class="tag" id="speakerTag">出迎え</span>
+        </div>
+        <div class="bubble" id="bubble" aria-live="polite"></div>
+        <p class="bubble-sub" id="bubbleSub"></p>
+
+        <div id="choiceArea">
+          <div class="choices" id="choices"></div>
+        </div>
+
+        <div id="reactionArea" hidden>
+          <div class="your-line"><small>君の答え</small><span id="yourLine"></span></div>
+          <div class="delta-row">
+            <span class="delta" id="deltaBadge"></span>
+            <span class="delta flat" id="guardBadge"></span>
+            <span class="combo" id="comboText"></span>
+          </div>
+          <button type="button" class="btn-primary" id="nextBtn">次へ</button>
+        </div>
+
+        <details class="history" id="historyBox" hidden>
+          <summary>これまでのやりとり</summary>
+          <ul id="historyList"></ul>
+        </details>
+        <div class="quit-row"><button type="button" id="quitBtn">タイトルに戻る</button></div>
+      </div>
+
+      <div id="screen-result" hidden>
+        <p class="result-kicker" id="resultKicker">結果</p>
+        <div class="rank" id="rankBadge" hidden>S</div>
+        <p class="result-line" id="resultLine"></p>
+        <p class="result-desc" id="resultDesc"></p>
+        <div class="stats" id="resultStats"></div>
+        <div class="result-btns">
+          <button type="button" class="btn-primary" id="retryBtn">もう一度、城門を叩く</button>
+          <div class="row">
+            <button type="button" class="btn-ghost" id="copyBtn">結果をコピー</button>
+            <button type="button" class="btn-ghost" id="toTitleBtn">タイトルに戻る</button>
+          </div>
+        </div>
+        <p class="copied" id="copiedMsg" aria-live="polite"></p>
+      </div>
+
+    </section>
+  </div>
+</main>
+
+<script>
+"use strict";
+function $(id){ return document.getElementById(id); }
+function shuffle(a){
+  var arr = a.slice();
+  for (var i = arr.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+
+/* choices: [text, 好感度, 警戒度, reaction, tag?]  tag "equal" = 対等な振る舞い */
+var PHASES = [
+[ /* 序盤：出迎え */
+ {tag:"出迎え", q:"あー今宵は、満月なり。今宵は、満月なり。……おや、人間じゃないですか。ヴァンパイアの城に何の用ですかな？",
+  sub:"威圧感のある見た目とは裏腹に、声は穏やかでゆるい。",
+  c:[
+   ["どちらでもない。貴方と話がしたくて来た", 10, -8, "おやおや、話ですか。命乞いでも供物でもなく……よもや、ですねぇ。まあまあ、座りなさい人間。VBでもどうぞ。", "equal"],
+   ["お会いできて光栄です、ギル様！ずっとファンでした！", 4, -2, "はぁ～、たまげたなぁ～。ありがたいですねぇ。……まあ、座って座って。"],
+   ["血ならいくらでもどうぞ！私の血、美味しいと思います！", 0, 5, "いやいや、人間の血は飲まないんですよヴァンパイア。VBで十分ですからねぇ。気持ちだけありがたく。"],
+   ["ヴァンパイアって実在するんですね！写真撮っていいですか？", -9, 13, "草を生やすな人間！……いや、写真はまあ、後でね？ 後で。"]
+  ]},
+ {tag:"出迎え", q:"近くに来て大丈夫ですか人間。ヴァンパイア、急に近付かれるとびっくりしちゃうんですよ。",
+  sub:"赤い瞳が、少し泳いでいる。威厳はどこへ行った。",
+  c:[
+   ["怖くないと言えば嘘になる。でも、逃げる理由にもならない", 10, -8, "おや、素直ですねぇ。ほんとかなぁ？……いや、心音は嘘ついてないですね。まいったまいった。", "equal"],
+   ["全然怖くないです！むしろドキドキしてます！", 3, 2, "ほんとかなぁ？ 心臓バクバク言ってますよ人間。……まあ、ヴァンパイアもちょっとドキドキしてますけどねぇ。"],
+   ["怖いです、すごく。だから帰ってもいいですか……", -6, 8, "帰るんですか。……帰らないんですか。どっちなんです人間。はー困っちゃうほんとヴァンパイア。"],
+   ["ギル様は優しいって知ってますから、怖くないです！", 1, 6, "優しい、ねぇ。誰に聞いたんですそれ。……まあ、否定はしませんけどねぇ。"]
+  ]},
+ {tag:"夜話", q:"ヴァンパイアの何がいいんですかな。見た目ですか、4000歳の貫禄ですか、それとも城ですかねぇ。",
+  sub:"どれを選んでも試されている気がする。",
+  c:[
+   ["どれも違う。4000年生きて、まだゆるく喋ってるところ", 10, -8, "ア～見抜かれておる見抜かれておる。……そこですか人間。まいったなぁ。", "equal"],
+   ["美貌です！この世のものとは思えないほど綺麗で……", 4, -2, "ありがたいですねぇ。でも見た目で来る人間は、大体すぐ飽きちゃうんですよ。"],
+   ["永遠の命です。私も眷属にしてください！", -4, 9, "いやいや、眷属はそんな軽いもんじゃないですよ。4000年は長いですからねぇ。"],
+   ["力です。最強の存在のそばにいたいんです", 2, 4, "ヴァンパイアは盾じゃないですよ人間。城の警備は600年やってますけどねぇ。"]
+  ]},
+ {tag:"夜話", q:"VB飲みますか人間。バーチャルブラッドです。血じゃないですよ、安心してくださいねぇ。",
+  sub:"缶が差し出された。プシュッ、といい音がする。",
+  c:[
+   ["いただく。……開ける音、いい音だ", 10, -8, "あぁ～VBの音～。分かってますねぇ人間。おいしいですよ、それ。"],
+   ["ありがとうございます！乾杯しましょう！", 5, -3, "乾杯ですか。いいですねぇ、付き合いましょう。"],
+   ["本当に血じゃないですよね……？ 匂いを嗅いでからにします", -5, 8, "ほんとかなぁ？って顔してますね人間。血じゃないですよ、ほら、成分表示。"],
+   ["一気飲みします！見ててください！", -2, 6, "いやいや一気はダメですよ。味わってください人間、VBは味わうものです。"]
+  ]},
+ {tag:"出迎え", q:"ヴァンパイアのこと、どう呼びますか人間。呼び方で大体分かりますからねぇ。",
+  sub:"名前の呼び方に、このヴァンパイアは意外とうるさそうだ。",
+  c:[
+   ["ギルザレン。……Ⅲ世まで付けるべきか？", 10, -8, "おや、呼び捨てですか。……いいですよ、Ⅲ世は長いでしょ。責任は取ってくださいね人間。", "equal"],
+   ["ギル様、とお呼びします", 5, -3, "ギル様、ねぇ。無難ですねぇ。悪くないですよ。"],
+   ["ギルくん！親しみを込めて！", -8, 12, "くん！？ ヴァンパイア4000歳ですよ人間。……まあ、慣れれば悪くないかもですけどねぇ。"],
+   ["ご主人様……", -3, 7, "いやいや、シモベはもういるんですよ。跪かれるとヴァンパイア困っちゃう。"]
+  ]},
+ {tag:"夜話", q:"人間の一生は短いですからねぇ。百年も経たずに……ヴァンパイアから見ると、ほんと一瞬ですよ。",
+  sub:"試すような、どこか寂しそうな問い。",
+  c:[
+   ["短いからこそ、一晩が本気になる。今夜の私がそうだ", 10, -8, "一晩が本気、ですか。……いい言葉ですねぇ人間。4000年にはない熱ですよ。"],
+   ["価値なんて分かりません。でも私はずっとギル様を想います", 4, -2, "ずっと、ねぇ。数十年でも、見せてくれるならありがたいですよ。"],
+   ["だから眷属にしてほしいんです。永遠にそばにいます", -4, 9, "またそれですか人間。永遠は長いですよ、ほんとに長いんですから。"],
+   ["儚いところが美しいって、よく言いますよね", 1, 5, "それ、どこかで聞いた言葉ですねぇ。自分の言葉でどうぞ人間。"]
+  ]}
+],
+[ /* 中盤：ゆるい夜話 */
+ {tag:"夜話", q:"4000年も生きると、別れが増えるんですよ。だからヴァンパイア、名前はあんまり覚えないようにしてるんですけどねぇ。",
+  sub:"VBの缶を回す指が、ほんの少し止まった。",
+  c:[
+   ["覚えなくていい。私が覚えている側になるから", 10, -8, "おやおや。……人間が先に逝くのに、ですか。まいったなぁ、そういうの弱いんですよヴァンパイア。"],
+   ["私の名前だけは覚えてください。お願いです", 5, -3, "覚えておきましょうかねぇ。気が向いたら、ですけど。……多分覚えますよ。"],
+   ["寂しいんですね、ギル様……", -6, 10, "同情はやめてください人間。……まあ、寂しくないと言えば嘘ですけどねぇ。ほんとかなぁ？"],
+   ["私が永遠にそばにいれば、別れはありません！", -2, 7, "永遠を軽く言わないでください人間。4000年は、ほんとに長いんですよ。"]
+  ]},
+ {tag:"夜話", q:"ヴァンパイア、急に近付かれるとパニクっちゃうんですよ。もしヴァンパイアが慌てて逃げたら、どうしますか人間。",
+  sub:"冗談めかしているが、距離感は真剣そのものだ。",
+  c:[
+   ["追いかけない。落ち着くまで待つ。それが約束", 10, -8, "おや、待ってくれるんですか。……ありがたいですねぇ。対等な約束、ですね。", "equal"],
+   ["ギル様なら止まってくれると信じてます！", 4, -1, "信じてくれるのは嬉しいですけどねぇ、根拠はないですよ人間。"],
+   ["逃げます！全力で！", 2, 3, "正直ですねぇ。……でも城からは逃げられませんよ？ 迷いますから。"],
+   ["近付きます！むしろ待ってました！", -5, 9, "いやいや、やめてください人間！ ヴァンパイア困っちゃうほんと！"]
+  ]},
+ {tag:"夜話", q:"城の蔵書室、見ますか人間。4000年分の本がありますよ。……あと配信のアーカイブも。",
+  sub:"案内してくれるらしい。少し機嫌がいい。",
+  c:[
+   ["貴方が一番読み返した本を。背表紙の擦れで分かるはず", 10, -8, "ア～見抜かれておる。背表紙で分かるんですか人間。案内しましょう、任せたまえ！"],
+   ["恋愛小説が読みたいです！", 4, -2, "恋愛小説ですか。棚はあっちですよ。ヴァンパイアもたまに読みますけどねぇ。"],
+   ["魔法の本！私も魔法使いたいです！", -2, 6, "魔法は人間には無理ですよ。……好奇心は買いますけどねぇ。"],
+   ["本は苦手で……ギル様の朗読が聞きたいです", 3, 2, "ヴァンパイアに朗読させるんですか。……一節だけですよ、一節だけ。"]
+  ]},
+ {tag:"夜話", q:"あー今宵は、満月なり。……人間はこういう時、何て言うんでしたっけねぇ。",
+  sub:"テラスに出た。月明かりが銀の髪を照らしている。",
+  c:[
+   ["「月が綺麗ですね」は、愛の告白だと言われている", 10, -8, "おやおや、告白ですか。……返事はまだ早いですよ人間。ほんとかなぁ？"],
+   ["本当に綺麗ですね。ギル様みたいに", 5, -3, "ヴァンパイアを月に喩えますか。悪くないですねぇ。"],
+   ["月よりギル様の方が綺麗です！", 2, 3, "比べないでください人間。月もヴァンパイアも、どっちもここにありますから。"],
+   ["満月って狼男が出るんでしたっけ？", -4, 7, "ア～興醒めしておる興醒めしておる。狼男は知り合いじゃないですよ。"]
+  ]},
+ {tag:"試練", q:"ヴァンパイアの前で嘘は通用しませんよ。心音で分かりますからねぇ。……で、人間。来た本当の理由は何ですかな。",
+  sub:"耳を澄ますような仕草。誤魔化しは効かない。",
+  c:[
+   ["寂しそうな貴方を、一人にしておけなかった。それだけ", 10, -8, "……心音、嘘ついてないですねぇ。困った人間ですねぇ、ほんと。", "equal"],
+   ["一目惚れです。本当に、本当に好きなんです", 5, -3, "嘘じゃないですねぇ。でも一目惚れは冷めるのも早いですよ人間。"],
+   ["特に理由はありません。なんとなくです", -7, 11, "嘘ですねぇ、心音跳ねましたよ。草を生やすな人間！……正直にどうぞ。"],
+   ["血を吸われたいからです！", -3, 8, "いやいや、血は飲まないんですよヴァンパイア。VBで十分です。"]
+  ]},
+ {tag:"夜話", q:"ヴァンパイアの演奏、聞きますか人間。ピアノです。聞き手がいるのは久しぶりですねぇ。",
+  sub:"蓋を開ける手つきが、どこか嬉しそうだ。",
+  c:[
+   ["聞きたい。終わったら、感想を正直に言う。それが条件", 10, -8, "条件付きですか、生意気ですねぇ人間。いいですよ、嘘の賛辞はいりませんから。", "equal"],
+   ["ぜひ！ギル様の演奏、夢みたいです！", 5, -3, "夢ですか。覚める前に聞かせましょうかねぇ。"],
+   ["私も弾けます！連弾しましょう！", 3, 1, "おや、弾けるんですか。後で聞かせてください人間。"],
+   ["ピアノより、ギル様の声が聞きたいです", 2, 4, "欲張りですねぇ人間。演奏の後で考えましょう。"]
+  ]}
+],
+[ /* 終盤：夜明け前 */
+ {tag:"深夜", q:"あーもう朝ですか！？……帰るなら今のうちですよ人間。どうしますかねぇ。",
+  sub:"引き止めるでもなく、送り出すでもなく。試されている。",
+  c:[
+   ["帰らない。夜明けの貴方を、見届けてから帰る", 10, -8, "日光に弱るヴァンパイアを見たいんですか。物好きですねぇ人間。……いいですよ、いてください。"],
+   ["もう少しだけ、ここにいさせてください", 5, -3, "もう少し、ねぇ。何時間かはヴァンパイアが決めますよ。座って座って。"],
+   ["分かりました、帰ります。おやすみなさい", -6, 6, "あっさりしてますねぇ人間。……いや、いいですよ。気をつけて帰ってくださいね。"],
+   ["帰りたくない！ずっとここに住みます！", -2, 7, "住むんですか！？ 城は下宿じゃないですよ人間。段階を踏んでください。"]
+  ]},
+ {tag:"深夜", q:"もしヴァンパイアが、人間を眷属にすると言ったらどうしますか。永遠の夜と引き換えに、太陽を失いますよ。",
+  sub:"今度は向こうから切り出してきた。真剣な顔だ。",
+  c:[
+   ["今は断る。人間としての私を、まず貴方に覚えてほしい", 10, -8, "断るんですか、永遠を前にして。……おやおや、面白い人間ですねぇ。", "equal"],
+   ["なります！永遠にギル様と一緒にいたいです！", 3, 2, "即答ですか。……その軽さが心配なんですよ人間。"],
+   ["怖いです……考えさせてください", 6, -4, "怖くて当然ですよ。考える時間、あげましょう。そっちが正しいです。"],
+   ["太陽なんて要りません！ギル様がいれば十分です！", -4, 8, "太陽を捨てる覚悟を軽く言わないでください人間。ほんとに長いんですよ、夜は。"]
+  ]},
+ {tag:"深夜", q:"ヴァンパイアは尊大で、気まぐれで、たまに凄みますよ。それでも傍にいたいんですか人間。",
+  sub:"自嘲するような笑み。答え方を間違えれば終わる。",
+  c:[
+   ["傲慢なところも含めて貴方だ。ただし、凄んだら文句を言う", 10, -8, "文句を言うんですか。……いいですねぇ、それでこそ対等ですよ人間。", "equal"],
+   ["全部含めて好きです。何をされても構いません", 2, 5, "何をされても、はダメですよ人間。もっと自分を持ってください。"],
+   ["ギル様は本当は優しいって知ってます", -5, 9, "知ったような口をききますねぇ。ヴァンパイアの凄み、まだ見てないでしょう。"],
+   ["傲慢なギル様が大好きです！もっと見下してください！", -3, 8, "媚びないでください人間。跪く姿が見たいわけじゃないんですよ。"]
+  ]},
+ {tag:"深夜", q:"最後の問いですよ人間。あなたにとって、ヴァンパイアは何ですかな。正直にどうぞ。",
+  sub:"夜明け前の静寂。心音が聞かれている。",
+  c:[
+   ["対等に話せる、たった一人の相手。……それ以上は、貴方が決めて", 10, -8, "ヴァンパイアが決めるんですか。では決めましょう。あなたは、私の傍にいることを許された人間です。", "equal"],
+   ["大好きな人です。世界で一番", 6, -4, "嘘じゃないですねぇ。でも一番はまだ早いですよ。証明してください人間。"],
+   ["ご主人様です。ずっとお仕えします", -6, 10, "最後までシモベ志望ですか。ヴァンパイアが欲しいのは、そういう人間じゃないんですよ。"],
+   ["分かりません。でも、離れたくないんです", 4, -1, "分からない、ですか。正直ですねぇ。答えは追々聞きましょうか。"]
+  ]},
+ {tag:"深夜", q:"ちょっと近付いてもいいですか人間。……ヴァンパイア、近付かれるのは苦手ですけど、自分からなら大丈夫かもですよ。",
+  sub:"一歩、距離が縮んだ。耳が少し赤い気がする。",
+  c:[
+   ["いい。ただし一歩だけ。約束を守れるか、見せて", 10, -8, "試すんですか、ヴァンパイアを。いいですよ、見せましょう。4000歳の自制心をねぇ。", "equal"],
+   ["どうぞ。いくらでも近付いてください", 1, 6, "いくらでも、はダメですよ人間。ヴァンパイアがパニクりますから。一歩で十分です。"],
+   ["怖いので、やめてください", 5, -3, "断る勇気ですねぇ。いいですよ、引きましょう。無理強いはしません。"],
+   ["もっと近付いて！ぎゅっとしてください！", -4, 8, "いやいややめてください人間！ ヴァンパイア困っちゃうほんと！"]
+  ]},
+ {tag:"深夜", q:"明日も来ますか人間。来るなら城門は開けておきますよ。来ないなら、それまでですけどねぇ。",
+  sub:"そっぽを向いているが、耳はこちらを向いている。",
+  c:[
+   ["来る。ただし貴方も、門の前まで迎えに来て", 10, -8, "迎えに来い、ですか。4000年で初めて言われましたよ。……考えておきましょうかねぇ。", "equal"],
+   ["来ます！毎日来ます！", 5, -3, "毎日ですか。人間の毎日は短いですけど、熱はありますねぇ。開けておきましょう。"],
+   ["来てもいいんですか……？ 本当に？", 3, 1, "二度言わせないでください人間。開けておく、と言ったでしょう。"],
+   ["予定を確認してから連絡します", -7, 9, "ヴァンパイアとの約束より予定ですか。……いいですよ、それまでですねぇ。"]
+  ]}
+]
+];
+
+var MODES = {
+  short:  {turns:10, goal:85,  label:"短い夜"},
+  normal: {turns:14, goal:100, label:"通常の夜"},
+  long:   {turns:18, goal:125, label:"長い夜"}
+};
+var STAGES = [
+  [0.00, "人間", "あー今宵は、満月なり"],
+  [0.25, "客人", "まあまあ、座りなさい人間"],
+  [0.45, "面白い人間", "おや、面白い人間ですねぇ"],
+  [0.65, "特別な客人", "今夜は帰したくないですねぇ"],
+  [0.85, "ケンゾク", "あなたの心音、心地いいですねぇ"],
+  [1.00, "傍にいることを許された人間", "私の傍にいてください。……お願いですよ"]
+];
+
+var mode = "short"; /* お試し版：短い夜のみ */
+var game = null;
+
+function stageOf(ratio){
+  var s = STAGES[0];
+  for (var i = 0; i < STAGES.length; i++){
+    if (ratio >= STAGES[i][0]) s = STAGES[i];
+  }
+  return s;
+}
+function showScreen(name){
+  ["title","game","result"].forEach(function(n){
+    $("screen-" + n).hidden = (n !== name);
+  });
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+function updateHUD(){
+  var ratio = clamp(game.aff / game.goal, 0, 1);
+  $("turnNow").textContent = Math.min(game.turn + 1, game.turns);
+  $("turnTotal").textContent = game.turns;
+  $("affNow").textContent = game.aff;
+  $("affGoal").textContent = game.goal;
+  $("meterFill").style.width = (ratio * 100) + "%";
+  $("meterBar").setAttribute("aria-valuenow", Math.round(ratio * 100));
+  $("guardNow").textContent = game.guard;
+  var gf = $("guardFill");
+  gf.style.width = clamp(game.guard, 0, 100) + "%";
+  gf.className = "meter-fill guard" + (game.guard >= 75 ? " danger" : "");
+  $("guardBar").setAttribute("aria-valuenow", clamp(game.guard, 0, 100));
+  var st = stageOf(ratio);
+  $("stageText").textContent = st[1];
+  $("moodText").textContent = st[2];
+  $("moodDot").style.background = game.guard >= 75 ? "#f0526e" : (ratio >= 0.65 ? "#d9a84e" : "#9a7fc4");
+  var hearts = $("hearts").children;
+  var on = Math.round(ratio * 5);
+  for (var i = 0; i < hearts.length; i++){
+    hearts[i].className = i < on ? "on" : "";
+  }
+}
+function burstHearts(n){
+  var box = $("burst");
+  box.innerHTML = "";
+  for (var i = 0; i < n; i++){
+    var s = document.createElement("span");
+    s.textContent = "♥";
+    s.style.left = (8 + Math.random() * 84) + "%";
+    s.style.animationDelay = (Math.random() * 0.35) + "s";
+    s.style.fontSize = (15 + Math.random() * 15) + "px";
+    box.appendChild(s);
+  }
+  setTimeout(function(){ box.innerHTML = ""; }, 2200);
+}
+function buildDeck(turns){
+  var per = Math.ceil(turns / 3);
+  var deck = [];
+  PHASES.forEach(function(phase){
+    deck = deck.concat(shuffle(phase).slice(0, per));
+  });
+  return deck.slice(0, turns);
+}
+function startGame(){
+  var m = MODES[mode];
+  game = {
+    turns: m.turns, goal: m.goal, turn: 0,
+    aff: 5, guard: 45, combo: 0, best: 0, equal: 0,
+    deck: buildDeck(m.turns), history: [], over: null
+  };
+  $("historyBox").hidden = true;
+  $("historyList").innerHTML = "";
+  $("copiedMsg").textContent = "";
+  showScreen("game");
+  renderTurn();
+}
+function renderTurn(){
+  var item = game.deck[game.turn];
+  updateHUD();
+  $("speakerTag").textContent = item.tag;
+  $("bubble").textContent = "「" + item.q + "」";
+  $("bubbleSub").textContent = item.sub;
+  $("reactionArea").hidden = true;
+  $("choiceArea").hidden = false;
+  var box = $("choices");
+  box.innerHTML = "";
+  shuffle(item.c).forEach(function(choice){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "choice";
+    b.textContent = choice[0];
+    b.addEventListener("click", function(){ choose(item, choice); });
+    box.appendChild(b);
+  });
+}
+function choose(item, choice){
+  var d = choice[1], g = choice[2] + 2; /* 夜が更ける分、警戒+2 */
+  var isBest = d >= 10;
+  var comboBonus = 0;
+  if (isBest){
+    game.combo += 1;
+    game.best += 1;
+    if (game.combo >= 2) comboBonus = 2;
+    if (choice[4] === "equal") game.equal += 1;
+  } else {
+    game.combo = 0;
+  }
+  game.aff += d + comboBonus;
+  game.guard = clamp(game.guard + g, 0, 100);
+  game.history.push("第" + (game.turn + 1) + "ターン：好感度" + (d + comboBonus >= 0 ? "+" : "") + (d + comboBonus) + "／警戒度" + (g >= 0 ? "+" : "") + g);
+  $("historyBox").hidden = false;
+  var li = document.createElement("li");
+  li.textContent = game.history[game.history.length - 1] + "「" + choice[0] + "」";
+  $("historyList").appendChild(li);
+
+  updateHUD();
+  $("speakerTag").textContent = "反応";
+  $("bubble").textContent = "「" + choice[3] + "」";
+  $("bubbleSub").textContent = "";
+  $("yourLine").textContent = choice[0];
+  var badge = $("deltaBadge");
+  var total = d + comboBonus;
+  badge.textContent = "好感度 " + (total >= 0 ? "+" : "") + total;
+  badge.className = "delta " + (total > 0 ? "up" : total < 0 ? "down" : "flat");
+  $("guardBadge").textContent = "警戒度 " + (g >= 0 ? "+" : "") + g;
+  $("comboText").textContent = comboBonus ? ("コンボ ×" + game.combo + "（ボーナス+2）") : (isBest && game.combo === 1 ? "刺さった……！" : "");
+  $("choiceArea").hidden = true;
+  $("reactionArea").hidden = false;
+
+  if (isBest) burstHearts(10);
+  if (d < 0){
+    var v = $("visual");
+    v.classList.remove("shake");
+    void v.offsetWidth;
+    v.classList.add("shake");
+  }
+  if (game.guard >= 100) game.over = "guard";
+  else if (game.aff <= -15) game.over = "cold";
+  else if (game.aff >= game.goal) game.over = "clear";
+  else if (game.turn + 1 >= game.turns) game.over = "end";
+  $("nextBtn").textContent = game.over ? "夜明けを迎える" : "次へ";
+}
+function nextTurn(){
+  if (game.over){ showResult(); return; }
+  game.turn += 1;
+  renderTurn();
+}
+function showResult(){
+  var kind = game.over;
+  var turnsUsed = game.turn + 1;
+  var rank = null, kicker = "結果", line = "", desc = "";
+  if (kind === "guard"){
+    kicker = "BAD END ― 城門が閉ざされる";
+    line = "「草を生やすな人間！……城門、閉めますよ」";
+    desc = "警戒度が限界に達した。重い城門が閉ざされ、君は夜の森に放り出された。\nお世辞、同情、媚び――4000歳のヴァンパイアには、すべて見透かされていた。";
+  } else if (kind === "cold"){
+    kicker = "BAD END ― 退屈";
+    line = "「ア～退屈しておる退屈しておる。……帰ってください人間」";
+    desc = "好感度が底を打った。ギルザレンⅢ世はVBの缶を置き、もうこちらを見ていない。\n4000年を退屈させる人間は、数え切れないほどいたのだ。";
+  } else if (kind === "clear" && game.equal >= 4){
+    rank = "★";
+    kicker = "隠しED ― 対等な伴侶";
+    line = "「跪かないでください。私の隣に立ってください。……それがあなたの居場所ですよ」";
+    desc = "君は一度も媚びず、同情せず、対等に言葉を交わし続けた。\n4000年、誰も隣に立たせなかったヴァンパイアが、初めて「隣」を許した。\nこれはシモベでも客人でもない。対等な伴侶だけが辿り着ける結末。";
+  } else if (kind === "clear"){
+    var left = game.turns - turnsUsed;
+    rank = left >= 3 ? "S" : left >= 1 ? "A" : "B";
+    kicker = "CLEAR ― 傍にいることを許された人間";
+    line = "「私の傍にいることを許します。……今夜は帰さないですよ」";
+    desc = "夜明け前に、ギルザレンⅢ世の心を射止めた。\n少し慌てながらも、冷たい指先が君の手を取る。4000年の孤独に、初めて温もりが触れた夜。";
+  } else if (game.aff >= game.goal * 0.7){
+    rank = "C";
+    kicker = "惜敗 ― また来てください";
+    line = "「悪くない夜でしたねぇ。また来てください人間。城門、開けておきますよ」";
+    desc = "あと少しで届いた。夜明けが、ふたりを引き離した。\nだが城門は開いている。次の夜こそ、射止めてみせよう。";
+  } else if (game.aff >= game.goal * 0.4){
+    rank = "D";
+    kicker = "未完 ― VBの対価";
+    line = "「VBは、おいしかったですねぇ。……それだけです。帰ってください」";
+    desc = "客としては迎えられたが、それ以上にはなれなかった。\nヴァンパイアの心は、無難な言葉では開かない。";
+  } else {
+    rank = "E";
+    kicker = "失敗 ― 人間";
+    line = "「人間風情が。……名前も覚える価値がなかったですねぇ」";
+    desc = "夜明けとともに、君の存在は4000年の記憶から消えた。\n媚びとお世辞は、この城では通用しない。";
+  }
+  $("resultKicker").textContent = kicker;
+  var rb = $("rankBadge");
+  rb.hidden = !rank;
+  rb.textContent = rank || "";
+  $("resultLine").textContent = line;
+  $("resultDesc").textContent = desc;
+  var stats = [
+    ["モード", MODES[mode].label],
+    ["好感度", game.aff + " / " + game.goal],
+    ["警戒度", game.guard + " / 100"],
+    ["使ったターン", turnsUsed + " / " + game.turns],
+    ["刺さった答え", game.best + " 回"],
+    ["対等な振る舞い", game.equal + " 回"]
+  ];
+  $("resultStats").innerHTML = stats.map(function(s){
+    return "<div class='stat'><small>" + s[0] + "</small><b>" + s[1] + "</b></div>";
+  }).join("");
+  game.resultText = "ギルザレンⅢ世口説きゲーム お試し版（" + MODES[mode].label + "）\n" +
+    kicker + (rank ? " ランク" + rank : "") + "\n" +
+    "好感度 " + game.aff + "/" + game.goal + "・警戒度 " + game.guard + "/100・" + turnsUsed + "ターン";
+  if (kind === "clear") burstHearts(18);
+  showScreen("result");
+}
+
+document.querySelectorAll(".mode").forEach(function(b){
+  b.addEventListener("click", function(){
+    if (b.disabled) return;
+    mode = b.getAttribute("data-mode");
+    document.querySelectorAll(".mode").forEach(function(x){
+      x.setAttribute("aria-pressed", x === b ? "true" : "false");
+    });
+  });
+});
+$("startBtn").addEventListener("click", startGame);
+$("nextBtn").addEventListener("click", nextTurn);
+$("retryBtn").addEventListener("click", startGame);
+$("quitBtn").addEventListener("click", function(){ showScreen("title"); });
+$("toTitleBtn").addEventListener("click", function(){ showScreen("title"); });
+$("copyBtn").addEventListener("click", function(){
+  var text = game && game.resultText ? game.resultText : "";
+  function done(){ $("copiedMsg").textContent = "コピーしました。チャットに貼って自慢してね。"; }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+  } else { fallback(); }
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); done(); }
+    catch (e) { $("copiedMsg").textContent = text; }
+    document.body.removeChild(ta);
+  }
+});
+</script>
+</body>
+</html>

@@ -373,7 +373,7 @@
    短期決戦のみ・難易度低め。通常の夜とじっくりは Coming Soon。
    固定の質問15種・気分で好感度が変わる煽り/誘い込み10種・選択肢5つ。
    1プレイでは固定質問6問と煽り/誘い込み2回が出る（全8ターン）。
-   煽り/誘い込みは前半と後半に1回ずつ、出現ターンも内容も毎回ランダム。 */
+   煽り/誘い込みは前半・後半に1回ずつ、出現ターンも内容も毎回ランダム。 */
 var TURNS = 8, GOAL = 62, CHOICES = 5;
 
 var RIVALS = [
@@ -661,12 +661,12 @@ function logHistory(text){
 
 /* ================= game flow ================= */
 function startGame(){
-  /* 煽り・誘い込みは前半（2〜4ターン目）と後半（5〜8ターン目）に
+  /* 煽り・誘い込みは前半（2〜4ターン目）・後半（5〜7ターン目）に
      1回ずつ、出現ターンは毎回ランダム */
   var pattern=[];
   for (var i=0;i<TURNS;i++) pattern.push("q");
   pattern[pick([1,2,3])] = "r";
-  pattern[pick([4,5,6,7])] = "r";
+  pattern[pick([4,5,6])] = "r";
   G = {
     totalTurns:TURNS, goal:GOAL, pattern:pattern,
     turn:0, affection:22, danger:20,
