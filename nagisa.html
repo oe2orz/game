@@ -1,0 +1,1714 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>渚トラウト口説きゲーム</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#dceef2; --panel:#f4fbfc; --panel2:#e2f1f4; --ink:#12303c; --sub:#4a6b76;
+    --line:#b9d6dd; --accent:#e2603f; --accent2:#f07d54; --gold:#b07d1e; --good:#177a5b; --bad:#c23a4b;
+    --choice:#ffffff; --choice-hover:#fdf0ea; --bubble:#ffffff;
+    --shadow:0 18px 44px rgba(10,50,66,.18);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#06141d; --panel:#0c2230; --panel2:#12303f; --ink:#e8f4f6; --sub:#9dbec7;
+      --line:#1f4353; --accent:#f07d54; --accent2:#ff9a70; --gold:#e0aa4e; --good:#4cc79a; --bad:#f07d8c;
+      --choice:#102b3a; --choice-hover:#17394b; --bubble:#102b3a;
+      --shadow:0 18px 44px rgba(0,0,0,.5);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; color:var(--ink);
+    font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",sans-serif;
+    background:
+      radial-gradient(900px 500px at 88% -10%, rgba(46,140,160,.35), transparent 60%),
+      radial-gradient(700px 500px at -10% 110%, rgba(226,96,63,.25), transparent 60%),
+      var(--bg);
+    min-height:100dvh;
+    padding:20px 16px calc(28px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  button{font:inherit; cursor:pointer; min-height:48px}
+  button:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+  .wrap{max-width:1060px;margin:0 auto}
+  .layout{display:grid;grid-template-columns:330px 1fr;gap:18px;align-items:start}
+  .visual{
+    position:relative; border-radius:22px; overflow:hidden; min-height:600px;
+    background:linear-gradient(180deg,#071c2c 0%,#0b3049 46%,#0e4258 72%,#082233 100%);
+    box-shadow:var(--shadow); color:#eaf6f8;
+  }
+  .visual svg.scene{position:absolute;inset:0;width:100%;height:100%}
+  .v-name{
+    position:absolute; top:26px; right:22px; writing-mode:vertical-rl;
+    font-family:"Zen Maru Gothic",sans-serif; font-size:31px; font-weight:900; letter-spacing:.22em;
+    text-shadow:0 2px 14px rgba(0,0,0,.65);
+  }
+  .v-sub{position:absolute;top:26px;left:24px;font-size:12px;letter-spacing:.34em;color:#a8d2dc}
+  .v-bottom{position:absolute;left:22px;right:22px;bottom:20px}
+  .mood-chip{
+    display:inline-flex;align-items:center;gap:8px;background:rgba(5,24,36,.68);
+    border:1px solid rgba(168,210,220,.4);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;
+    backdrop-filter:blur(4px);
+  }
+  .mood-dot{width:9px;height:9px;border-radius:50%;background:#f07d54;flex:none}
+  .hearts{margin-top:12px;font-size:22px;letter-spacing:6px;color:rgba(255,255,255,.22)}
+  .hearts .on{color:#ff8a5c;text-shadow:0 0 12px rgba(255,138,92,.85)}
+  .burst{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .burst span{position:absolute;bottom:16%;color:#ff9a70;font-size:20px;animation:rise 1.5s ease-out forwards;opacity:0}
+  @keyframes rise{0%{transform:translateY(0) scale(.6);opacity:0}18%{opacity:1}100%{transform:translateY(-240px) scale(1.25) rotate(14deg);opacity:0}}
+  .visual.shake{animation:shake .45s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}55%{transform:translateX(5px)}80%{transform:translateX(-3px)}}
+  @media (prefers-reduced-motion: reduce){
+    .burst span,.visual.shake{animation:none}
+    *{transition:none !important}
+  }
+  .panel{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:28px 28px 30px;min-height:600px}
+  .ver{position:absolute;top:14px;right:18px;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--sub);opacity:.75}
+  .title-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin:0 0 10px}
+  h1{font-family:"Zen Maru Gothic",sans-serif;font-size:clamp(27px,4.4vw,39px);line-height:1.3;margin:0;font-weight:900}
+  h1 .red{color:var(--accent)}
+  .badge{
+    flex:none;font-size:12px;font-weight:900;letter-spacing:.08em;line-height:1;
+    color:var(--gold);background:var(--panel2);border:1.5px solid var(--gold);
+    border-radius:999px;padding:7px 12px;white-space:nowrap;
+  }
+  .badge.trial{color:#fff;background:var(--accent);border-color:var(--accent)}
+  .lead{color:var(--sub);line-height:1.85;margin:0 0 20px;font-size:15.5px}
+  .lead strong{color:var(--ink)}
+  .how{display:grid;gap:10px;margin:0 0 22px;padding:0;list-style:none}
+  .how li{display:flex;gap:12px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:13px 15px;line-height:1.65;font-size:14.5px}
+  .how .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-weight:900;display:grid;place-items:center;font-size:13px;margin-top:1px}
+  .mode-label{font-weight:900;margin:0 0 10px;font-size:15px}
+  .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+  .mode{
+    text-align:left;background:var(--choice);color:var(--ink);border:2px solid var(--line);
+    border-radius:16px;padding:14px 14px 12px;transition:border-color .15s, background .15s;
+  }
+  .mode:hover{border-color:var(--accent)}
+  .mode[aria-pressed="true"]{border-color:var(--accent);background:var(--choice-hover)}
+  .mode b{display:block;font-size:16px;margin-bottom:3px}
+  .mode span{display:block;color:var(--sub);font-size:12.5px;line-height:1.55}
+  .mode .goal{color:var(--accent);font-weight:900}
+  .mode:disabled{cursor:not-allowed;opacity:.55;background:var(--panel2)}
+  .mode:disabled:hover{border-color:var(--line)}
+  .mode .coming{display:inline-block;margin-top:6px;color:var(--gold);font-weight:900;letter-spacing:.06em;font-size:12px;border:1.5px solid var(--gold);border-radius:999px;padding:3px 10px}
+  .povs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+  .pov{
+    text-align:left;background:var(--choice);color:var(--ink);border:2px solid var(--line);
+    border-radius:16px;padding:14px 14px 12px;transition:border-color .15s, background .15s;
+  }
+  .pov:hover{border-color:var(--accent)}
+  .pov[aria-pressed="true"]{border-color:var(--accent);background:var(--choice-hover)}
+  .pov b{display:block;font-size:16px;margin-bottom:3px}
+  .pov span{display:block;color:var(--sub);font-size:12.5px;line-height:1.55}
+  .btn-primary{
+    width:100%;border:none;border-radius:16px;padding:16px;
+    background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;
+    font-size:17px;font-weight:900;letter-spacing:.04em;
+    box-shadow:0 10px 24px rgba(226,96,63,.35);
+  }
+  .btn-primary:hover{filter:brightness(1.07)}
+  .btn-ghost{
+    border:2px solid var(--line);background:var(--choice);color:var(--ink);
+    border-radius:14px;padding:12px 16px;font-weight:700;
+  }
+  .btn-ghost:hover{border-color:var(--accent)}
+  .note{color:var(--sub);font-size:12.5px;line-height:1.7;margin:14px 0 0}
+  .hud{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:18px}
+  .turn{font-family:"Zen Maru Gothic",sans-serif;font-size:22px;font-weight:900;white-space:nowrap}
+  .turn small{font-size:13px;color:var(--sub);font-family:inherit}
+  .meters{flex:1;min-width:200px;display:grid;gap:8px}
+  .meter-label{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:var(--sub)}
+  .meter-label .val{color:var(--ink)}
+  .meter{height:12px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
+  .meter-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .5s ease}
+  .meter-fill.sleep{background:linear-gradient(90deg,#3a7ca5,#7ab8d9)}
+  .meter-fill.sleep.danger{background:linear-gradient(90deg,#2c5f7c,#e2603f)}
+  .stage{font-size:12.5px;font-weight:900;color:var(--gold);border:1.5px solid var(--gold);border-radius:999px;padding:6px 12px;white-space:nowrap}
+  .speaker{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .face{
+    width:42px;height:42px;border-radius:50%;flex:none;display:grid;place-items:center;
+    background:radial-gradient(circle at 35% 30%,#1d6a86,#0a2e42);color:#eaf6f8;
+    font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:18px;
+    border:2px solid var(--gold);
+  }
+  .speaker b{font-size:16px}
+  .speaker .tag{font-size:12px;color:var(--sub);border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:var(--panel2)}
+  .bubble{
+    background:var(--bubble);border:1px solid var(--line);border-radius:18px 18px 18px 6px;
+    padding:18px 20px;font-family:"Zen Maru Gothic",sans-serif;font-size:18.5px;line-height:1.8;font-weight:700;
+  }
+  .bubble-sub{color:var(--sub);font-size:13.5px;line-height:1.7;margin:10px 2px 16px}
+  .bubble-sub.action{font-weight:500}
+  .bubble-sub.action::before{content:"― ";color:var(--accent);font-weight:900}
+  .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .choice{
+    text-align:left;background:var(--choice);color:var(--ink);border:2px solid var(--line);
+    border-radius:16px;padding:15px 18px;font-size:15.5px;line-height:1.65;font-weight:500;
+    transition:border-color .15s, background .15s, transform .15s;
+  }
+  .choice:hover{border-color:var(--accent);background:var(--choice-hover)}
+  .your-line{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 16px;line-height:1.65;font-size:14.5px;margin-bottom:12px}
+  .your-line small{display:block;color:var(--sub);font-size:11.5px;font-weight:900;letter-spacing:.08em;margin-bottom:2px}
+  .delta-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+  .delta{font-weight:900;font-size:14px;border-radius:999px;padding:6px 14px;border:1.5px solid}
+  .delta.up{color:var(--good);border-color:var(--good)}
+  .delta.down{color:var(--bad);border-color:var(--bad)}
+  .delta.flat{color:var(--sub);border-color:var(--line)}
+  .combo{font-weight:900;color:var(--gold);font-size:14px}
+  .history{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}
+  .history summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--sub);min-height:36px;display:flex;align-items:center}
+  .history ul{margin:8px 0 0;padding-left:20px;color:var(--sub);font-size:13.5px;line-height:1.8}
+  .quit-row{margin-top:16px;text-align:right}
+  .quit-row button{background:none;border:none;color:var(--sub);font-size:13px;text-decoration:underline;min-height:36px;padding:6px 4px}
+  .result-kicker{color:var(--sub);font-weight:900;letter-spacing:.24em;font-size:12.5px;margin:0 0 8px}
+  .rank{
+    font-family:"Zen Maru Gothic",sans-serif;font-size:76px;font-weight:900;line-height:1;
+    color:var(--gold);text-shadow:0 4px 24px rgba(224,170,78,.35);margin:4px 0 10px;
+  }
+  .result-line{font-family:"Zen Maru Gothic",sans-serif;font-size:clamp(21px,3.4vw,27px);font-weight:900;line-height:1.65;margin:0 0 14px}
+  .result-desc{color:var(--sub);line-height:1.9;font-size:15px;margin:0 0 20px;white-space:pre-line}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:22px}
+  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:13px 15px}
+  .stat small{display:block;color:var(--sub);font-size:11.5px;font-weight:900;letter-spacing:.06em;margin-bottom:3px}
+  .stat b{font-size:19px}
+  .result-btns{display:grid;gap:10px}
+  .result-btns .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .copied{color:var(--good);font-size:13.5px;font-weight:700;min-height:20px;margin:10px 0 0}
+  .pov .diff{display:block;color:var(--accent);font-weight:900;font-size:13px;margin-bottom:3px}
+  .pov .goal{display:block;color:var(--gold);font-weight:700}
+  .bubble.event{border:2px solid var(--gold);background:var(--panel2)}
+  .choices.event{grid-template-columns:repeat(3,minmax(0,1fr))}
+  @media (max-width:820px){
+    .layout{grid-template-columns:1fr}
+    .visual{min-height:300px}
+    .v-name{font-size:26px}
+    .panel{min-height:0;padding:22px 18px 24px}
+    .modes{grid-template-columns:1fr}
+    .bubble{font-size:17px}
+    .result-btns .row{grid-template-columns:1fr}
+  }
+  @media (max-width:560px){
+    .choices,.choices.event{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="layout">
+    <aside class="visual" id="visual" aria-hidden="true">
+      <svg class="scene" viewBox="0 0 330 600" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fdf6e0" stop-opacity=".9"/>
+            <stop offset="45%" stop-color="#f2d492" stop-opacity=".3"/>
+            <stop offset="100%" stop-color="#f2d492" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#0e4a63"/><stop offset="100%" stop-color="#06202f"/>
+          </linearGradient>
+        </defs>
+        <g fill="#cfe9ef">
+          <circle cx="36" cy="60" r="1.8" opacity=".9"/><circle cx="96" cy="36" r="1.3" opacity=".7"/>
+          <circle cx="160" cy="74" r="1.6" opacity=".8"/><circle cx="226" cy="40" r="1.2" opacity=".6"/>
+          <circle cx="52" cy="140" r="1.4" opacity=".7"/><circle cx="292" cy="66" r="1.5" opacity=".8"/>
+          <circle cx="306" cy="146" r="1.2" opacity=".6"/><circle cx="196" cy="120" r="1.1" opacity=".5"/>
+        </g>
+        <circle cx="92" cy="112" r="88" fill="url(#moonGlow)"/>
+        <circle cx="92" cy="112" r="38" fill="#fdf3d8"/>
+        <circle cx="78" cy="100" r="6" fill="#ecd9ac" opacity=".8"/>
+        <circle cx="106" cy="126" r="4.5" fill="#ecd9ac" opacity=".7"/>
+        <path d="M0 210 Q165 268 330 196" stroke="#0a2e42" stroke-width="2.5" fill="none"/>
+        <g>
+          <circle cx="34" cy="226" r="5" fill="#ffd98a"/><circle cx="82" cy="240" r="5" fill="#ff9a70"/>
+          <circle cx="132" cy="247" r="5" fill="#ffd98a"/><circle cx="182" cy="244" r="5" fill="#ff9a70"/>
+          <circle cx="232" cy="233" r="5" fill="#ffd98a"/><circle cx="282" cy="216" r="5" fill="#ff9a70"/>
+        </g>
+        <g fill="#051824">
+          <rect x="196" y="318" width="112" height="118"/>
+          <polygon points="188,318 252,272 316,318"/>
+          <rect x="246" y="252" width="7" height="26"/>
+        </g>
+        <g fill="#ffd98a" opacity=".95">
+          <rect x="212" y="344" width="30" height="38" rx="4"/>
+          <rect x="258" y="344" width="30" height="38" rx="4"/>
+          <rect x="240" y="396" width="22" height="40" rx="3" opacity=".75"/>
+        </g>
+        <rect x="0" y="434" width="330" height="166" fill="url(#sea)"/>
+        <g stroke="#9fd4e2" stroke-width="2.5" stroke-linecap="round" fill="none" opacity=".75">
+          <path d="M16 466 q14-8 28 0 q14 8 28 0"/>
+          <path d="M120 490 q14-8 28 0 q14 8 28 0"/>
+          <path d="M30 522 q14-8 28 0 q14 8 28 0"/>
+          <path d="M196 540 q14-8 28 0 q14 8 28 0"/>
+          <path d="M240 478 q14-8 28 0 q14 8 28 0"/>
+        </g>
+        <path d="M78 438 L106 438 L98 560 L86 560 Z" fill="#f2d492" opacity=".28"/>
+        <g transform="translate(118 404) rotate(-24)">
+          <path d="M-34 0 Q0-20 38-4 Q44 0 38 4 Q0 20 -34 0Z" fill="#e8845c"/>
+          <polygon points="-32,0 -50,-13 -46,0 -50,13" fill="#c95f3a"/>
+          <path d="M-6-13 Q6-24 16-12 Q4-8 -6-13Z" fill="#c95f3a"/>
+          <circle cx="26" cy="-3" r="3" fill="#12303c"/>
+          <g fill="#fdf3d8" opacity=".85">
+            <circle cx="-12" cy="-3" r="2.4"/><circle cx="2" cy="4" r="2.4"/>
+            <circle cx="10" cy="-6" r="2"/><circle cx="-20" cy="5" r="2"/>
+          </g>
+        </g>
+        <g fill="#cfe9ef" opacity=".9">
+          <circle cx="86" cy="440" r="3"/><circle cx="104" cy="448" r="2.4"/><circle cx="70" cy="450" r="2"/>
+        </g>
+        <g transform="translate(52 540)" stroke="#cfe9ef" stroke-width="2.5" fill="none">
+          <path d="M-13-26 Q-13-2 0-2 Q13-2 13-26 Z"/>
+          <path d="M0-2 L0 16 M-10 20 L10 20"/>
+        </g>
+        <path d="M41 522 Q52 516 63 522 Q62 536 52 537 Q42 536 41 522Z" fill="#b03a4b" opacity=".9"/>
+        <path d="M272 548 c-3-7-14-7-15 1 c-1 7 7 11 15 17 c8-6 16-10 15-17 c-1-8-12-8-15-1z" fill="#ff8a5c" opacity=".9"/>
+      </svg>
+      <div class="v-sub">SPECIALE&nbsp;AFTER&nbsp;HOURS</div>
+      <div class="v-name">渚トラウト</div>
+      <div class="burst" id="burst"></div>
+      <div class="v-bottom">
+        <span class="mood-chip"><span class="mood-dot" id="moodDot"></span><span id="moodText">Ciao! 今日はこのまま寝ちゃおっかな〜</span></span>
+        <div class="hearts" id="hearts" aria-hidden="true"><span>♥</span><span>♥</span><span>♥</span><span>♥</span><span>♥</span></div>
+      </div>
+    </aside>
+
+    <section class="panel">
+      <div id="screen-title">
+        <span class="ver">ver.2.2</span>
+        <div class="title-row">
+          <h1>渚トラウト<span class="red">口説き</span>ゲーム</h1>
+          <span class="badge trial">お試し版</span>
+          <span class="badge">隠しEDあり</span>
+        </div>
+        <p class="lead">閉店後のカフェレストラン「Speciale」。シェフの渚トラウトは、歌ってラップするお酒大好きお兄さん。のんびりダウナーな口調でよく笑い、よく叫び、涙脆くて、放っておくとそのまま寝てしまう。カウンターでサシ飲みしながら好感度を稼ぎ、<strong>「隣、空いてるよ」</strong>と言わせたら勝ち。ただし眠気が限界に達すれば、お兄さんはカウンターで寝落ちしてしまう。</p>
+        <ul class="how">
+          <li><span class="n">1</span><span><strong>お兄さんの問いに答える。</strong>選択肢は6つ。刺さる答えはひとつだけ、惜しい答えも混ざっている、ということも珍しくない。無難な答えでは目標に届かない。</span></li>
+          <li><span class="n">2</span><span><strong>眠気に注意。</strong>夜が更けるごとに眠気は必ず少しずつ上がる。刺さる答えなら上がり方はゆるやかだが、退屈な答えだと一気に跳ね上がる。100に達すると寝落ちで終了。好感度がマイナスに沈んでも帰されてしまう。</span></li>
+          <li><span class="n">3</span><span><strong>連続で刺せばコンボ。</strong>最良の答えを続けると好感度にボーナス。早いクリアほど高ランク。いつも「お兄さん」でいる彼に、甘えさせてあげた者だけが見られる結末もあるらしい。</span></li>
+          <li><span class="n">4</span><span><strong>合間に気まぐれイベント。</strong>時々、お兄さんが気分で選んでほしいと言い出す。刺さる答えはその夜の気分次第でランダムに変わり、理屈では読めない。当たれば好感度アップ＆眠気ダウン、外れても眠気が少し上がるだけ。男の子視点では、好感度が高まるとキスの特別イベントが起きたり、ベッドやお兄さんの家へ誘われることもあるらしい。</span></li>
+        </ul>
+        <p class="mode-label">あなたの視点は？（難易度も変わるよ。女の子視点はやさしいお兄さん、男の子視点はエッチなお兄さんになる）</p>
+        <div class="povs" role="group" aria-label="視点選択">
+          <button type="button" class="pov" data-pov="girl" aria-pressed="true">
+            <b>女の子視点</b><span class="diff">難易度 ★☆☆ やさしい</span><span>「私」で答える夜</span><span class="goal">目標 好感度80（短い夜）・眠気25から・気まぐれイベント1回</span>
+          </button>
+          <button type="button" class="pov" data-pov="boy" aria-pressed="false">
+            <b>男の子視点</b><span class="diff">難易度 ★★★ むずかしい</span><span>「俺」で答える夜 ― お兄さんが色っぽく絡んでくる</span><span class="goal">目標 好感度87（短い夜）・眠気35から・気まぐれイベント2回</span>
+          </button>
+        </div>
+        <p class="mode-label">今夜の長さ（お試し版では「短い夜」のみプレイできます）</p>
+        <div class="modes" role="group" aria-label="モード選択">
+          <button type="button" class="mode" data-mode="short" aria-pressed="true">
+            <b>短い夜</b><span>10ターン</span><span class="goal" data-base="85">目標 好感度80</span>
+          </button>
+          <button type="button" class="mode" data-mode="normal" aria-pressed="false" disabled aria-disabled="true">
+            <b>通常の夜</b><span>14ターン</span><span class="goal" data-base="100">目標 好感度95</span><span class="coming">Coming Soon</span>
+          </button>
+          <button type="button" class="mode" data-mode="long" aria-pressed="false" disabled aria-disabled="true">
+            <b>長い夜</b><span>18ターン</span><span class="goal" data-base="125">目標 好感度120</span><span class="coming">Coming Soon</span>
+          </button>
+        </div>
+        <button type="button" class="btn-primary" id="startBtn">カウンターに座る</button>
+        <p class="note">非公式のファンメイドゲームです。セリフや反応はすべてこのゲーム用に書いたもので、公式とは関係ありません。</p>
+      </div>
+
+      <div id="screen-game" hidden>
+        <div class="hud">
+          <span class="turn"><span id="turnNow">1</span><small> / <span id="turnTotal">14</span> ターン</small></span>
+          <div class="meters">
+            <div>
+              <div class="meter-label"><span>好感度</span><span class="val"><span id="affNow">5</span> / <span id="affGoal">100</span></span></div>
+              <div class="meter" role="progressbar" aria-label="好感度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="5" id="meterBar">
+                <div class="meter-fill" id="meterFill"></div>
+              </div>
+            </div>
+            <div>
+              <div class="meter-label"><span>眠気（100で寝落ち）</span><span class="val"><span id="sleepNow">30</span> / 100</span></div>
+              <div class="meter" role="progressbar" aria-label="眠気" aria-valuemin="0" aria-valuemax="100" aria-valuenow="30" id="sleepBar">
+                <div class="meter-fill sleep" id="sleepFill"></div>
+              </div>
+            </div>
+          </div>
+          <span class="stage" id="stageText">いくラ〜</span>
+        </div>
+        <div class="speaker">
+          <span class="face" aria-hidden="true">渚</span>
+          <b>渚トラウト</b><span class="tag" id="speakerTag">出迎え</span>
+        </div>
+        <div class="bubble" id="bubble" aria-live="polite"></div>
+        <p class="bubble-sub" id="bubbleSub"></p>
+        <div id="choiceArea">
+          <div class="choices" id="choices"></div>
+        </div>
+        <div id="reactionArea" hidden>
+          <div class="your-line"><small>君の答え</small><span id="yourLine"></span></div>
+          <div class="delta-row">
+            <span class="delta" id="deltaBadge"></span>
+            <span class="delta flat" id="sleepBadge"></span>
+            <span class="combo" id="comboText"></span>
+          </div>
+          <button type="button" class="btn-primary" id="nextBtn">次へ</button>
+        </div>
+        <details class="history" id="historyBox" hidden>
+          <summary>これまでのやりとり</summary>
+          <ul id="historyList"></ul>
+        </details>
+        <div class="quit-row"><button type="button" id="quitBtn">タイトルに戻る</button></div>
+      </div>
+
+      <div id="screen-result" hidden>
+        <p class="result-kicker" id="resultKicker">結果</p>
+        <div class="rank" id="rankBadge" hidden>S</div>
+        <p class="result-line" id="resultLine"></p>
+        <p class="result-desc" id="resultDesc"></p>
+        <div class="stats" id="resultStats"></div>
+        <div class="result-btns">
+          <button type="button" class="btn-primary" id="retryBtn">もう一度、カウンターに座る</button>
+          <div class="row">
+            <button type="button" class="btn-ghost" id="copyBtn">結果をコピー</button>
+            <button type="button" class="btn-ghost" id="toTitleBtn">モード選択に戻る</button>
+          </div>
+        </div>
+        <p class="copied" id="copiedMsg" aria-live="polite"></p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+"use strict";
+function $(id){ return document.getElementById(id); }
+function shuffle(a){
+  var arr = a.slice();
+  for (var i = arr.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+
+/* choices: [text, 好感度, 眠気, reaction, action, tag?]  action = 反応の一行行動描写 / tag "amae" = お兄さんに甘えさせた */
+var PHASES = [
+[ /* 序盤：カウンター */
+ {tag:"出迎え", q:"Ciao! ……あれ、もう閉店しちゃったんだよねぇ。まあいっか、座って座って。何飲む？ 俺のおごりとさせていただこう。",
+  sub:"のんびりした声。カウンターの向こうでグラスを磨いている。",
+  c:[
+   ["お兄さんと同じものを。乾杯まで付き合うよ", 10, -8, "おっほ、同じもの？ じゃあ俺の好きなやつ出しちゃうよ〜。……乾杯まで、ね。いいじゃん。", "グラスを持って、君と乾杯した。"],
+   ["おすすめをお願いします！", 5, -3, "おすすめねぇ。じゃあとっておき出しちゃおっかな〜。外したらごめんね？", "棚からとっておきのボトルを取り出し、得意げにラベルを見せた。"],
+   ["一番高いやつで！", -4, 7, "待って待って、閉店後だよ？ 財布狙われてる？ ……冗談だよね？ ね？", "財布を守るように、両手で胸の前で×を作った。"],
+   ["お兄さんの気分で選んで。外れても文句は言わない", 8, -5, "いいねぇいいねぇ！お兄さんに任せてくれるんだ。じゃあ今夜の俺の気分、全開でいっちゃうよ～", "ボトルの並ぶ棚を見渡し、楽しそうに一本を抜き取った。"],
+   ["乾杯の写真、撮っていい？ SNSに載せたい", -3, 8, "待って待って、閉店後だよ？ ここは秘密の時間にしよ？ ……ね？", "スマホに向かって、秘密だよと言うように人差し指を口元に当てた。"],
+   ["水で大丈夫です……", -2, 9, "水ぅ？ 俺と飲む気ない感じ？ ……まあ、無理には勧めないけどさぁ。ちょっと寂しいじゃん。", "水のグラスを置き、少しだけ肩を落とした。"]
+  ]},
+ {tag:"出迎え", q:"呼び方は自由でいいよ～。トラぴでもトラウトでも渚でも、お兄さんでも。……君は、俺のことどう呼びたい？",
+  sub:"嫌な呼ばれ方はない、と公言しているらしい。試されている気がする。",
+  c:[
+   ["トラウト。……お兄さん、は二人きりの時だけ", 10, -8, "待って、それずるくない？ 二人きりの時だけって……今がその時じゃん。おっほ。", "帽子のつばに触れ、照れたように目を逸らした。"],
+   ["トラウトお兄さん！", 5, -3, "お兄さん呼び、いいねぇ。んじゃお兄さんに全部任せてもらおっかな", "胸を張って、頼れるお兄さんの顔をした。"],
+   ["おじさん！", -9, 12, "まっずい！ おじさんはNGだって言ってるじゃん！ 25歳だよ俺！？ 四捨五入するなぁ！", "両手を振って、全力で首を横に振った。"],
+   ["トラウトって呼ぶ。……たまに、お兄さんって呼んでもいい？", 8, -5, "いいよ、たまにね。……でも、その「たまに」が一番効くんだよなぁ。", "グラスを回しながら、嬉しそうに頷いた。"],
+   ["トラちゃん！", -6, 9, "トラちゃんぇ？ 25歳のお兄さんにそれは……まあ、君だけ特別に許すけどさぁ。", "帽子を少し傾け、困ったように笑った。"],
+   ["渚トラウト様……", -3, 7, "様ぁ？ 距離感じるなぁ。もっと気軽でいいのに。俺、そういうの苦手なんだよねぇ。", "両手をひらひら振り、距離を縮めるように身を乗り出した。"]
+  ]},
+ {tag:"夜話", q:"こう見えても俺ってシェフなんだよねぇ。これから賄いを作るんだけど何食べたい？ 気分が乗らない日は寝ちゃったりするんだけど、今日はノリに乗ってる。",
+  sub:"エプロンの紐を結び直した。今日はやる気らしい。",
+  c:[
+   ["お兄さんが一番作り慣れたやつ。手つきを見ていたい", 10, -8, "手つき見たいの？ 変なの〜。……まあ、見てていいよ。俺の料理、見てるだけでお腹空くと思うけどね？", "包丁を手に取り、慣れた手つきで食材を並べ始めた。"],
+   ["オムライス！", 5, -3, "オムライスね、任せて。ケチャップで何か書いちゃおっかな〜。", "フライパンを温めながら、ケチャップのボトルをくるりと回した。"],
+   ["高級フレンチのフルコースで", -4, 8, "待って、閉店後だよ？ 賄いだよ？ ……期待値上げすぎじゃん。", "エプロンのポケットを叩き、苦笑いした。"],
+   ["今日お兄さんが食べたいもの、一緒に食べたい", 8, -5, "一緒にって響きがいいよねぇ。んじゃ、張り切って作っちゃおっかな〜。", "冷蔵庫を開け、張り切って食材を取り出した。"],
+   ["写真映えするやつでお願いします！", -4, 8, "味より見た目ぇ？ ……まあ、映える自信はあるけどさぁ。ちょっと寂しいじゃん。", "皿の盛り付けを整える真似をして、少し寂しそうに笑った。"],
+   ["何でもいいです", -6, 11, "何でもいい、は一番困るやつぅ。……まあ、俺の気分で決めちゃうけどさぁ。", "食材を前に腕を組み、うーんと唸った。"]
+  ]},
+ {tag:"夜話", q:"歌ってラップするお兄さん、って言ってるんだけどさぁ。リクエストある？ 酒入ってるから今なら何でも歌っちゃうかも。",
+  sub:"グラスを傾けながら、鼻歌を歌っている。",
+  c:[
+   ["お兄さんが一番好きな曲を。好きなものを歌う顔が見たい", 10, -8, "おっほ、核心突いてくるじゃん。……じゃあ本気で歌うね。聞いてて。", "グラスを置き、姿勢を正して君を見つめた。"],
+   ["ラップ聞きたい！ 即興で！", 6, -4, "Let's Go! 即興ラップいくよ〜。韻踏めなかったら笑ってね？", "指でリズムを取り、体を揺らし始めた。"],
+   ["有名な曲なら何でも", 1, 6, "何でも、ねぇ。……じゃあ適当に歌っちゃうよ？ それでいいの？", "選曲に迷うように、天井を見上げた。"],
+   ["前に歌ってたあの曲、もう一度聞きたいな", 7, -4, "覚えててくれたんだ。……嬉しいなぁ。じゃあ心を込めて歌うね。", "覚えていてくれたことが嬉しいのか、目を細めて笑った。"],
+   ["知ってる曲、全部メドレーで！", -2, 7, "全部ぇ？ 夜が明けちゃうよ〜。……まあ、君が聞いてくれるなら歌うけどさぁ。", "指折り曲数を数え、途中で笑い出した。"],
+   ["歌はいいので、もっと飲みましょう", -3, 8, "えぇ〜、歌う気満々だったのにぃ。……まあ、飲むのも好きだけどさぁ。", "歌いかけた口を閉じ、グラスを持ち直した。"]
+  ]},
+ {tag:"夜話", q:"酒＝血液、音楽＝心臓、って言ってるんだけどさぁ。君はお酒、強い方？",
+  sub:"ボトルが何本か並んでいる。付き合い方は大事だ。",
+  c:[
+   ["強くない。だから、お兄さんが止めてくれるペースで飲む", 10, -8, "待って、それ信頼されすぎじゃん。……いいよ、俺が見てる。潰れたら送ってくから。", "君のグラスの水位を確かめ、そっと水も用意した。", "amae"],
+   ["強いです！ どんどんいきましょう！", 4, -2, "おっほ、頼もしいじゃん。でも無理はしないでね？ お兄さんとの約束。", "自分のグラスを掲げ、君のグラスに軽く合わせた。"],
+   ["一気飲み対決しましょう！", -5, 9, "まっずい、それはやめとこ？ 酒は味わうものだよ〜。俺の血液だし。", "ボトルを遠ざけ、両手で「待って」と制した。"],
+   ["ほどほどに。お兄さんと話せなくなるのは嫌だから", 8, -5, "へえ～、いい心がけじゃん。俺も君と話せなくなるのは嫌だなぁ。ってことで乾杯♪", "二人のグラスに控えめに注ぎ、グラスを持って乾杯した。"],
+   ["飲めないけど、酔ったふりは得意です", -6, 10, "まっずい、それ一番危ないやつじゃん！ ふりはやめとこ？ ね？", "身を引いて、驚いたように君を見た。"],
+   ["お酒は苦手で……見てるだけで", 0, 8, "見てるだけかぁ。……まあ、隣にいてくれるならそれでもいいけどね？", "隣の席を示し、そこにいてくれればいいと笑った。"]
+  ]},
+ {tag:"出迎え", q:"今日ちょっとだるいな……って思いながら店開けたんだけどさぁ。君が来て、ちょっと目が覚めたかも。",
+  sub:"あくびを噛み殺している。眠気との戦いが始まっている。",
+  c:[
+   ["じゃあ、もっと目を覚まさせてあげる。朝まで付き合って", 10, -8, "朝までぇ？ おっほ、言うじゃん。……いいよ、付き合う。寝たら起こしてね？", "眠そうな目をこすり、背筋を伸ばした。"],
+   ["無理しないでくださいね", 4, -1, "優しいねぇ。でも大丈夫、君と話してると楽しいから。", "あくびを噛み殺し、笑って首を振った。"],
+   ["眠いなら寝てください。帰ります", -6, 10, "え、帰っちゃうの？ ……引き止めないけどさぁ。ちょっと寂しいじゃん。", "立ち上がりかけた君を見て、名残惜しそうにグラスを置いた。"],
+   ["目が覚める話、たくさん用意してきたよ", 8, -5, "おっほ、本当に？ じゃあ聞かせて聞かせて。寝てる場合じゃないじゃん。", "カウンターに身を乗り出し、耳を澄ませた。"],
+   ["エナジードリンク買ってきましょうか？", -4, 6, "酒と混ぜるなぁ。明日の俺が死んじゃうよ〜。……気持ちは嬉しいけどね？", "両手で大きく×を作り、明日の自分を案じた。"],
+   ["コーヒー淹れましょうか？", 3, 2, "お、淹れてくれるの？ じゃあお願いしちゃおっかな〜。砂糖多めで。", "カップを差し出し、砂糖を入れる仕草をした。"]
+  ]}
+],
+[ /* 中盤：夜話 */
+ {tag:"夜話", q:"家にぬいぐるみ大量にあってさぁ、一緒に寝てるんだよね。……笑う？",
+  sub:"181cmのお兄さんの告白。反応をうかがっている。",
+  c:[
+   ["笑わない。むしろ、どの子が一番古いか教えて", 10, -8, "待って、聞いてくれるの？ 一番長くいるのはドンキで買った犬の子でさぁ……あ、語っちゃった。", "指折りぬいぐるみを思い浮かべ、楽しそうに語り始めた。", "amae"],
+   ["かわいいですね！", 5, -3, "かわいい、かぁ。まあ、否定はしないけどね？ 俺の癒しだから。", "照れたように帽子のつばを下げた。"],
+   ["え、大人なのに？", -8, 12, "まっずい！ 大人でもぬいぐるみは癒しだよ！？ ……ちょっと傷ついたじゃん。", "胸を押さえ、傷ついたと大げさに仰け反った。"],
+   ["名前、全部覚えたい。今度紹介して", 8, -5, "全部ぇ？ 大量にいるよ？ ……でも、紹介したいなぁ。君になら。", "両手を広げ、大量のぬいぐるみがいる様子を表した。"],
+   ["一個ください！", -4, 9, "待って待って、それはダメ。あの子たちは家族だからさぁ。……代わりに俺がいるじゃん？", "ぬいぐるみを守るように両腕で抱える真似をした。"],
+   ["私もぬいぐるみになりたいです", 2, 4, "おっほ、それはそれで困るなぁ。抱きしめちゃうよ？ いいの？", "両腕を広げ、抱きしめる真似をして笑った。"]
+  ]},
+ {tag:"夜話", q:"俺、めちゃめちゃ涙脆いんだよね昔っから。映画とか、登場人物に感情移入しちゃってさぁ。",
+  sub:"グラスを見つめる目が、少し潤んでいる気がする。",
+  c:[
+   ["泣いてもいいよ。お兄さんが泣くところ、誰にも言わない", 10, -8, "……待って、それは反則じゃん。お兄さんなのに、甘えちゃいそうになる。", "グラスを置き、目を潤ませて静かに笑った。", "amae"],
+   ["感受性が豊かなんですね", 5, -3, "豊か、ねぇ。まあ、共感力は高い方かも。君のことも、なんとなく分かるよ？", "君の表情を覗き込み、頷いた。"],
+   ["男の人が泣くのはちょっと……", -9, 13, "えぇ〜、そう言う？ ……まあ、人それぞれだけどさぁ。ちょっと距離感じちゃった。", "グラスを手元に引き寄せ、少し距離を置いた。"],
+   ["泣けるって、ちゃんと心が動いてる証拠だと思う", 8, -5, "……いいこと言うじゃん。そう言われると、涙脆いのも悪くない気がしてくるなぁ。", "静かに頷き、グラスを両手で包んだ。"],
+   ["泣いたら奢ってくださいね", -5, 9, "涙に値段付けるなぁ。……まあ、泣いたら奢っちゃうかもだけどさぁ。", "涙を拭う真似をしながら、財布を探す素振りをした。"],
+   ["私もよく泣きます！ 一緒に泣きましょう！", 6, -4, "一緒に泣くの？ なんだか変な二人だねぇ。……でも、なんか悪くはないかも？", "ティッシュを二枚取り出し、一枚を君に差し出した。"]
+  ]},
+ {tag:"夜話", q:"音楽にハマったきっかけはボカロでさぁ。ハチPの「マトリョシカ」から入った古参なんだよね、俺。",
+  sub:"インターネット古参お兄さんの目が輝いている。",
+  c:[
+   ["「裏表ラバーズ」も通った口？ 音MADの話も聞きたい", 10, -8, "待って待って、話が合うじゃん！ 音MADまで分かるの？ Let's Go、語ろう語ろう！", "身を乗り出し、目を輝かせて早口になった。"],
+   ["ボカロいいですよね！", 5, -3, "いいよねぇ。歌枠でもよく歌うよ。リクエストしてくれたら嬉しいなぁ。", "マイクを持つ真似をして、楽しそうに頷いた。"],
+   ["ボカロはあんまり……", -2, 7, "あ、そうなんだ。……まあ、好みは人それぞれだよねぇ。うん。", "肩を落とし、グラスを静かに回した。"],
+   ["ボカロの歌枠、古参曲多めでお願いしたいな", 7, -4, "おっほ、分かってるじゃん。古参曲、張り切って歌っちゃうよ〜。", "指を鳴らし、古参曲のイントロを口ずさんだ。"],
+   ["ボカロって、機械の声ですよね？", -3, 8, "待って、言い方ぁ。あの声にも心があるんだよ〜。……分かってほしいなぁ。", "胸に手を当て、ボカロへの愛を訴えた。"],
+   ["最近の曲の方が好きです", 1, 5, "最近のもいいけどさぁ、俺の青春はあの頃なんだよねぇ。分かってほしいなぁ。", "懐かしそうに遠くを見て、グラスを傾けた。"]
+  ]},
+ {tag:"夜話", q:"帽子のトラハ、知ってる？ 挨拶は「ぼんじゅ～る」なんだよね。……俺じゃないよ？ トラハが喋ってるんだよ？",
+  sub:"帽子を指さして、真顔で言っている。",
+  c:[
+   ["ぼんじゅ～る、トラハ。……お兄さんにも、ぼんじゅ～る", 10, -8, "おっほ、トラハと会話成立してるじゃん！ ……俺にも言ってくれるんだ。嬉しいなぁ。", "帽子を少し傾け、挨拶を返すように頷いた。"],
+   ["かわいい帽子ですね！", 5, -3, "でしょ？ トラハは本体って言われてるけど、俺が本体だからね？ たぶん。", "トラハを撫で、得意げに胸を張った。"],
+   ["中の人、いますよね？", -7, 11, "待って、それ言っちゃダメなやつ！ トラハに中の人とかいないよー、いるわけないよー。……消えてもらわなきゃいけないなぁ。", "トラハを両手で押さえ、慌てて首を振った。"],
+   ["トラハ、今日もお洒落だね", 7, -4, "お、いいねいいね～。トラハもすっごい喜んでるじゃん。……ねぇ、俺も褒めてくれたりしない？だめ？", "トラハを誇らしげに見せたあと、眉尻を下げながら躊躇いがちに頭を差し出した。"],
+   ["帽子、取ってみていいですか？", -6, 11, "まっずい！ トラハは本体なんだから、取ったら大変なことになるよ！？", "トラハを両手で守り、後ずさりした。"],
+   ["フランス語話せるんですか？", 2, 4, "ぼんじゅ～るしか話せないけどね？ Ciao! も言えるよ。挨拶だけ国際派。", "優雅に会釈する真似をして、笑った。"]
+  ]},
+ {tag:"夜話", q:"各地の料理仲間と交流してたら、方言が混ざっちゃってさぁ。方言キメラって言われてるんだよね。",
+  sub:"言葉の端々に、色んな地方の色が混じっている。",
+  c:[
+   ["その混ざり方がお兄さんらしくて好き。直さないで", 10, -8, "待って、それ言われたの初めてかも。……直さないよ。君がそう言うなら。", "照れたように首筋を掻き、目を細めた。", "amae"],
+   ["エセ関西弁、かわいいです", 4, -2, "エセって言うなぁ。……まあ、自覚はあるけどね？ 吸収しちゃうんだよねぇ。", "身振り大きく、方言混じりに話し始めた。"],
+   ["標準語で喋ってください", -6, 10, "えぇ〜、堅いなぁ。俺はこの喋り方で生きてるんだけどなぁ。", "背筋を伸ばして堅い声を真似し、すぐに笑った。"],
+   ["方言が混ざるくらい、人と関わってきたってことだよね", 8, -5, "……そう言われると、キメラも悪くない気がするなぁ。ありがとう。", "グラスを掲げ、静かに感謝するように頷いた。"],
+   ["方言、全部言い当ててみせます", -4, 7, "クイズじゃないよぉ。……まあ、当てられたらちょっと嬉しいかもだけどさぁ。", "両手を広げ、方言クイズを受けて立つ構えをした。"],
+   ["私の方言も移してあげます", 6, -4, "おっほ、移してくれるの？ じゃあ俺、またキメラが進化しちゃうじゃん。", "君の言葉を真似して、楽しそうに繰り返した。"]
+  ]},
+ {tag:"夜話", q:"ゲームはAPEXが一番やっててさぁ、最高ランクはマスター。……意外？",
+  sub:"のんびりした見た目とのギャップを楽しんでいる。",
+  c:[
+   ["意外じゃない。集中した時のお兄さん、目が違うもん", 10, -8, "待って、見てたの？ ……まあ、勝負事は本気出すタイプなんだよね、俺。", "真剣な目つきを見せ、すぐにのんびり笑った。"],
+   ["すごい！ キャリーしてください！", 5, -3, "いいよ〜、お兄さんが守ってあげる。……たまに叫ぶけど許してね？", "君を守るように前に立ち、構える真似をした。"],
+   ["ゲームはあんまり……", -1, 7, "あ、そうなんだ。……まあ、無理にとは言わないけど、ちょっと残念だなぁ。", "肩を落とし、コントローラーを置く真似をした。"],
+   ["マスターまで行く根気、料理にも出てるよね", 8, -5, "やっばぁ、俺思いきり見抜かれてるじゃん。……そう、こう見えて結構粘る男なんだよねぇ。え？八ヶ月？あー……何のことかなぁ", "包丁を持つ手を止めたまま、照れ隠しのように帽子のつばを下げて、ちらりと君を見た。"],
+   ["チーターじゃないですよね？", -5, 10, "待って、疑うなぁ！ 実力だよ実力！ ……ちょっと傷ついたじゃん。", "両手を上げ、無実を訴えるように首を振った。"],
+   ["私の方が強いですよ？", 6, -4, "おっほ、言うじゃん！ じゃあ勝負しようか。負けたら奢りね？", "グラスを置き、勝負の構えで君を見た。"]
+  ]}
+],
+[ /* 終盤：夜明け前 */
+ {tag:"深夜", q:"ふぁ……今日はこのまま寝ちゃおっかな〜。……なんてね。君がいるのに寝るわけないじゃん。",
+  sub:"目がとろんとしてきた。ここが正念場だ。",
+  c:[
+   ["寝てもいいよ。膝、貸すから。起きたら続きを話そう", 10, -8, "待って待って、膝枕は反則じゃん……。お兄さんなのに、甘えちゃうよ？ 本当にいいの？", "カウンターに頬杖をつき、とろんとした目で君を見た。", "amae"],
+   ["寝ないでください！ まだ話したいです！", 5, -3, "おっほ、引き止めてくれるんだ。じゃあ頑張って起きてるねぇ。", "眠い目をこすりながら、頷いて起き上がった。"],
+   ["じゃあ私も帰りますね", -6, 10, "え、帰るの？ ……まあ、夜も遅いしねぇ。気をつけて帰ってね。", "名残惜しそうに手を振り、グラスを片付け始めた。"],
+   ["あと少しだけ起きてて。話したいこと、まだあるの", 8, -5, "……そう言われたら、起きちゃうじゃん。いいよ、聞く聞く。", "身を乗り出し、話の続きを待つように頷いた。"],
+   ["寝たら顔に落書きしますね", -6, -4, "まっずい、それは寝れないじゃん逆に！ ……目、覚めちゃったよぉ。", "顔を両手で守り、慌てて目を見開いた。"],
+   ["顔洗ってきてください", 2, 4, "手厳しいなぁ。……まあ、確かに眠いけどさぁ。もうちょっと優しくして？", "顔を洗う真似をして、苦笑いした。"]
+  ]},
+ {tag:"深夜", q:"俺さぁ、いつも「お兄さん」やってるけど、たまに疲れるんだよね。……こんなこと言うの、君が初めてかも。",
+  sub:"グラスを置いて、少しだけ素の顔を見せた。",
+  c:[
+   ["今日はお兄さんじゃなくていい。ただのトラウトでいて", 10, -8, "……待って、それ言われたら泣いちゃうじゃん。……ありがとう。本当に。", "グラスを置き、目を潤ませて静かに笑った。", "amae"],
+   ["無理しないでくださいね", 5, -3, "うん、ありがとう。君の前だと、ちょっと素になれる気がするなぁ。", "肩の力を抜き、カウンターに寄りかかった。"],
+   ["お兄さんはお兄さんですよ！ しっかりして！", -7, 11, "まっずい、そう言われると余計疲れちゃうなぁ。……まあ、期待に応えるけどさぁ。", "背筋を伸ばし、お兄さんの顔を作り直した。"],
+   ["疲れた日は、ここで何もしなくていいよ", 8, -5, "何もしない、かぁ。……贅沢だなぁ、それ。君の隣で、ぼーっとしちゃおっかな。", "隣の席に座る真似をして、ぼんやり天井を見上げた。"],
+   ["じゃあ私の相談も聞いてください！", -5, 10, "今言うぅ？ ……まあ、聞くけどさぁ。お兄さん、頑張っちゃうよ。", "相談を聞く構えで頷き、グラスを置いた。"],
+   ["私がお姉さんになります！", 6, -4, "おっほ、頼もしいじゃん。じゃあ今日は甘えちゃおっかな〜。", "両手を合わせて、頼る真似をして笑った。"]
+  ]},
+ {tag:"深夜", q:"明日も来る？ 来るなら、君の席空けとくよ。……来ないなら、それまでだけどねぇ。",
+  sub:"そっぽを向いているが、耳はこちらを向いている。",
+  c:[
+   ["来る。だからお兄さんも、閉店後まで起きてて", 10, -8, "待って、それ約束だよ？ 俺、約束は守る男だからね。……起きてる。絶対。", "小指を差し出し、約束するように頷いた。"],
+   ["来ます！ 毎日来ます！", 5, -3, "毎日ぃ？ おっほ、常連さん認定しちゃうよ？ 席、空けとくね。", "君の席に「予約席」と書く真似をした。"],
+   ["予定を確認してから連絡します", -7, 10, "予定かぁ。……まあ、仕方ないよねぇ。気が向いたら来てね。", "グラスを回しながら、少し寂しそうに頷いた。"],
+   ["来るよ。席が空いてるって信じて来る", 8, -5, "信じて来て。……空けとくから。約束だよ？", "君の席を軽く叩き、空けておくと示した。"],
+   ["明日は別の店に行くかも", -4, 8, "えぇ〜、俺が待ってんのに酷いじゃん。……まあ、たまにはいいけどさぁ。戻ってきてね？", "頬を膨らませ、拗ねたようにそっぽを向いた。"],
+   ["来てもいいんですか……？ 本当に？", 3, 2, "二度言わせないでよ〜。空けとくって言ったじゃん。", "君の席を示し、笑って首を振った。"]
+  ]},
+ {tag:"深夜", q:"ちょっと隣、座ってもいい？ カウンターの向こうからじゃ、遠いんだよねぇ。",
+  sub:"グラスを持って、カウンターを回り込もうとしている。",
+  c:[
+   ["いいよ。ただし、肩が触れる距離まで。それ以上はお兄さんが決めて", 10, -8, "待って待って、俺もう主導権握られてない？……いいよ、その距離で。なぁんかさぁ、ドキドキしない？", "隣に座り、肩が触れるか触れないかのところで止めた数秒間じっと見つめられた。"],
+   ["どうぞどうぞ！", 4, -2, "おっほ、即答じゃん。じゃあ失礼して……近いねぇ。", "グラスを持って隣に座り、距離の近さに笑った。"],
+   ["え、近いのはちょっと……", 3, 1, "あ、ごめんごめん。無理はしないよ。カウンター越しで話そうか。", "両手を上げて一歩下がり、カウンター越しに戻った。"],
+   ["座って。グラス、こっちに置いたから", 7, -4, "おっほ、用意周到じゃん。じゃあ失礼して……近いねぇ、やっぱり。", "用意されたグラスの隣に座り、近さに目を細めた。"],
+   ["隣は荷物置いてるので、向かいにどうぞ", -5, 9, "荷物に負けた、俺。……まあ、向かいでも顔は見えるけどさぁ。", "荷物を見つめ、敗北したように肩を落とした。"],
+   ["もっと近付いて！ ぎゅっとして！", -4, 8, "待って待って、急すぎるじゃん！ 段階踏もうよ〜。俺、そういうの弱いんだから。", "両手を振って慌て、少しだけ距離を取った。"]
+  ]},
+ {tag:"深夜", q:"最後の質問。なんで俺なの？ 歌うまお兄さんなんて、他にもいるじゃん。",
+  sub:"真剣な目で見つめている。誤魔化しは効かない。",
+  c:[
+   ["のんびりしてるのに、本気なところ。……それがトラウトだから", 10, -8, "……待って、それは泣くやつじゃん。分かってくれてるんだね、俺のこと。", "目元を拭い、真っ直ぐ君を見つめた。", "amae"],
+   ["歌声に惚れました", 6, -4, "歌声かぁ。嬉しいなぁ。じゃあ君のためだけに歌うね、今度。", "マイクを持つ真似をして、君だけに歌うと頷いた。"],
+   ["顔がタイプです！", 3, 2, "顔ぉ？ まあ、ありがとう。でも中身も見てほしいなぁ。", "顔を両手で囲み、照れたように笑った。"],
+   ["笑って、叫んで、泣いて。感情が全部まっすぐなところ", 8, -5, "待って、それは照れるじゃん。……まっすぐ、かぁ。君の前では特にね。", "頬を掻き、照れを隠すようにグラスを持った。"],
+   ["有名だからです！ 自慢できますし", -6, 11, "自慢の材料かぁ。……まあ、嬉しくないわけじゃないけどさぁ。寂しいじゃん。", "サインを書く真似をして、寂しそうに笑った。"],
+   ["なんとなくです", -8, 12, "なんとなくかぁ。……まあ、正直なのはいいけどさぁ。ちょっと寂しいじゃん。", "グラスを回し、少し寂しそうに目を伏せた。"]
+  ]},
+ {tag:"深夜", q:"もう一杯だけ、付き合ってくれる？ これが最後。……本当に最後だよ？",
+  sub:"ボトルを手に、名残惜しそうにしている。",
+  c:[
+   ["付き合う。その代わり、帰りは送って。約束", 10, -8, "おっほ、約束増えたじゃん。いいよ、送る。……君となら、夜道も悪くないなぁ。", "ボトルを手に取り、帰り道を指さして頷いた。"],
+   ["もちろん！ 乾杯しましょう！", 5, -3, "Let's Go! 最後の一杯、乾杯〜。今夜は楽しかったなぁ。", "グラスを高く掲げ、君のグラスに合わせた。"],
+   ["もう帰ります。おやすみなさい", -5, 8, "あっさりしてるなぁ。……まあ、気をつけて帰ってね。また来てよ？", "名残惜しそうに手を振り、店の明かりに手をかけた。"],
+   ["付き合う。最後の一杯は、ゆっくり飲もう", 8, -5, "ゆっくりね。……名残惜しいなぁ、今夜が終わるの。", "ゆっくりグラスを傾け、名残惜しそうに君を見た。"],
+   ["じゃあボトルごとください", -3, 7, "待って、持って帰る気ぃ？ 一緒に飲むための一杯だよ〜。", "ボトルを抱え込むように守り、首を振った。"],
+   ["朝まで飲みましょう！", 2, 5, "朝までぇ？ 俺、寝ちゃうよ？ ……まあ、君が起こしてくれるならいいけどさぁ。", "眠そうに目をこすりながら、ボトルを持ち直した。"]
+  ]}
+]
+];
+
+/* 視点で変わる選択肢（渚トラウトの台詞・反応は共通。キーは元の選択肢文） */
+var POV_CHOICES = {
+ "お兄さんと同じものを。乾杯まで付き合うよ": ["お兄さんと同じものを。グラス、合わせて？", "俺も同じやつで。乾杯まで付き合うよ"],
+ "お兄さんの気分で選んで。外れても文句は言わない": ["お兄さんの気分で選んで。外れても、笑って飲むから", "お兄さんの気分で選んでくれ。外れても文句は言わない"],
+ "トラウト。……お兄さん、は二人きりの時だけ": ["トラウト。……お兄さん、は二人きりの時だけね", "トラウト。……お兄さん、は二人きりの時だけな"],
+ "トラウトお兄さん！": ["トラウトお兄さん！ って呼ぶね", "トラウトお兄さん！ って呼ぶよ"],
+ "お兄さんが一番作り慣れたやつ。手つきを見ていたい": ["お兄さんが一番作り慣れたやつ。手つき、見てていい？", "お兄さんがいちばん作り慣れたやつは？横で作るの見ていたい"],
+ "今日お兄さんが食べたいもの、一緒に食べたい": ["今日お兄さんが食べたいもの、私も一緒に食べたいな", "今日お兄さんが食べたいものを俺にあーんしてくれない？"],
+ "お兄さんが一番好きな曲を。好きなものを歌う顔が見たい": ["お兄さんが一番好きな曲を。歌う顔、近くで見たい", "お兄さんが一番好きな曲を。好きなものを歌っているときの顔を見せて。"],
+ "前に歌ってたあの曲、もう一度聞きたいな": ["前に歌ってたあの曲、もう一度聞きたいな", "前に歌ってたあの曲、もう一度聞かせて欲しい"],
+ "強くない。だから、お兄さんが止めてくれるペースで飲む": ["強くないの。だから、お兄さんが止めてくれるペースで飲むね", "強くないんだ。だから、お兄さんが止めてくれるペースで飲む"],
+ "ほどほどに。お兄さんと話せなくなるのは嫌だから": ["ほどほどに。お兄さんと話せなくなるのは嫌だもん", "ほどほどにしようかな。お兄さんと話せなくなるのは嫌だから"],
+ "じゃあ、もっと目を覚まさせてあげる。朝まで付き合って": ["じゃあ、もっと目を覚まさせてあげる。朝まで付き合って？", "じゃあ、目を覚まさせてやるから朝まで付き合ってくれ"],
+ "目が覚める話、たくさん用意してきたよ": ["目が覚める話、たくさん用意してきたよ", "目が覚める話、たくさん用意してきた"],
+ "笑わない。むしろ、どの子が一番古いか教えて": ["笑わないよ。むしろ、どの子が一番古いか教えて？", "笑わない。むしろ、どの子が一番古いか教えてくれ"],
+ "名前、全部覚えたい。今度紹介して": ["名前、全部覚えたい。今度紹介してね", "名前、全部覚えたい。今度紹介してくれ"],
+ "私もぬいぐるみになりたいです": ["私もぬいぐるみになりたいな", "俺もぬいぐるみになりたい"],
+ "泣いてもいいよ。お兄さんが泣くところ、誰にも言わない": ["泣いてもいいよ。お兄さんが泣くところ、誰にも言わないから", "泣いてもいい。お兄さんが泣くところ、誰にも言わない"],
+ "泣けるって、ちゃんと心が動いてる証拠だと思う": ["泣けるって、ちゃんと心が動いてる証拠だと思うな", "泣けるって、ちゃんと心が動いてる証拠だと思う"],
+ "私もよく泣きます！ 一緒に泣きましょう！": ["私もよく泣くの。一緒に泣こ？", "俺もよく泣く。一緒に泣こう"],
+ "「裏表ラバーズ」も通った口？ 音MADの話も聞きたい": ["「裏表ラバーズ」も通った口？ 音MADの話も聞きたいな", "「裏表ラバーズ」も通った口だろ？ 音MADの話も聞きたい"],
+ "ボカロの歌枠、古参曲多めでお願いしたいな": ["ボカロの歌枠、古参曲多めでお願いしたいな", "ボカロの歌枠、古参曲多めで頼む"],
+ "ぼんじゅ～る、トラハ。……お兄さんにも、ぼんじゅ～る": ["ぼんじゅ～る、トラハ。……お兄さんにも言っていい？ ぼんじゅ～る", "ぼんじゅ～る、トラハ。……お兄さんにも、ぼんじゅ～るだ"],
+ "トラハ、今日もお洒落だね": ["トラハ、今日もお洒落だね", "トラハ、今日もお洒落だな"],
+ "その混ざり方がお兄さんらしくて好き。直さないで": ["その混ざり方がお兄さんらしくて好き。直さないでね", "その混ざり方がお兄さんらしくて好きだ。直さないでくれ"],
+ "方言が混ざるくらい、人と関わってきたってことだよね": ["方言が混ざるくらい、人と関わってきたってことだよね", "方言が混ざるくらい、人と関わってきたってことだよな"],
+ "私の方言も移してあげます": ["私の方言も移してあげる", "俺の方言も移してやるよ"],
+ "意外じゃない。集中した時のお兄さん、目が違うもん": ["意外じゃないよ。集中した時のお兄さん、目が違うもん", "意外じゃない。集中した時のお兄さん、目が違うからな"],
+ "すごい！ キャリーしてください！": ["すごい！ キャリーして？", "すごいな！ キャリーしてくれ"],
+ "私の方が強いですよ？": ["私の方が強いかもよ？", "俺の方が強いけどな？"],
+ "寝てもいいよ。膝、貸すから。起きたら続きを話そう": ["寝てもいいよ。膝、貸すから。起きたら続きを話そう？", "寝てもいい。膝、貸してやるから。起きたら続きを話そう"],
+ "あと少しだけ起きてて。話したいこと、まだあるの": ["あと少しだけ起きてて。話したいこと、まだあるの", "あと少しだけ起きててくれ。話したいこと、まだあるんだ"],
+ "今日はお兄さんじゃなくていい。ただのトラウトでいて": ["今日はお兄さんじゃなくていいよ。ただのトラウトでいて", "今日はお兄さんじゃなくていい。ただのトラウトでいてくれ"],
+ "疲れた日は、ここで何もしなくていいよ": ["疲れた日は、ここで何もしなくていいよ", "疲れた日は、ここで何もしなくていい"],
+ "私がお姉さんになります！": ["私がお姉さんになる！", "俺がお兄さん役やるよ！"],
+ "来る。だからお兄さんも、閉店後まで起きてて": ["来るよ。だからお兄さんも、閉店後まで起きててね", "来る。だからお兄さんも、閉店後まで起きててくれ"],
+ "来るよ。席が空いてるって信じて来る": ["来るよ。席が空いてるって信じて来るから", "来る。席が空いてるって信じて来る"],
+ "いいよ。ただし、肩が触れる距離まで。それ以上はお兄さんが決めて": ["いいよ。ただし、肩が触れる距離まで。それ以上はお兄さんが決めてね", "いいよ。ただし、肩が触れる距離まで。それ以上はお兄さんが決めてくれ"],
+ "座って。グラス、こっちに置いたから": ["座って。グラス、こっちに置いたから", "座ってくれ。グラス、こっちに置いたから"],
+ "もっと近付いて！ ぎゅっとして！": ["もっと近付いて！ ぎゅってして？", "もっと近付いてくれ！ ぎゅっとしよう"],
+ "のんびりしてるのに、本気なところ。……それがトラウトだから": ["のんびりしてるのに、本気なところ。……それがトラウトだからだよ", "のんびりしてるのに、本気なところ。……それがトラウトだからだ"],
+ "笑って、叫んで、泣いて。感情が全部まっすぐなところ": ["笑って、叫んで、泣いて。感情が全部まっすぐなところが好き", "笑って、叫んで、泣いて。感情が全部まっすぐなところが好きだ"],
+ "付き合う。その代わり、帰りは送って。約束": ["付き合う。その代わり、帰りは送ってね。約束だよ", "付き合う。その代わり、帰りは送ってくれ。約束だ"],
+ "付き合う。最後の一杯は、ゆっくり飲もう": ["付き合うよ。最後の一杯は、ゆっくり飲もうね", "付き合う。最後の一杯は、ゆっくり飲もう"],
+ "コーヒー淹れましょうか？": ["コーヒー淹れましょうか？", "俺がコーヒー淹れようか？"],
+ "エナジードリンク買ってきましょうか？": ["エナジードリンク買ってきましょうか？", "エナジードリンク買ってくる？"],
+ "眠いなら寝てください。帰ります": ["眠いなら寝てください。帰ります", "眠いなら寝ていいよ。帰るから"],
+ "無理しないでくださいね": ["無理しないでくださいね", "無理すんなよ"],
+ "高級フレンチのフルコースで": ["高級フレンチのフルコースで", "高級フレンチのフルコースください"],
+ "写真映えするやつでお願いします！": ["写真映えするやつでお願いします！", "飯テロに向いてそうなやつで！"],
+ "何でもいいです": ["何でもいいです", "なんでもいい"],
+ "ラップ聞きたい！ 即興で！": ["ラップ聞きたい！ 即興で！", "得意なラップを即興で聞かせて。"],
+ "有名な曲なら何でも": ["有名な曲なら何でも", "有名で知っている曲なら何でもいい"],
+ "知ってる曲、全部メドレーで！": ["知ってる曲、全部メドレーで！", "知ってる曲、全部メドレーにしてくれない？"],
+ "歌はいいので、もっと飲みましょう": ["歌はいいので、もっと飲みましょう", "歌はいらないから、もっと飲もうぜ"],
+ "一番高いやつで！": ["一番高いやつで！", "一番高いやつ！"],
+ "強いです！ どんどんいきましょう！": ["強いです！ どんどんいきましょう！", "強いに決まってる！どんどんいくぞ！"],
+ "一気飲み対決しましょう！": ["一気飲み対決しましょう！", "一気飲み対決をするしかない！"],
+ "飲めないけど、酔ったふりは得意です": ["飲めないけど、酔ったふりは得意です", "飲めないけど、酔ったふりができる！"],
+ "お酒は苦手で……見てるだけで": ["お酒は苦手で……見てるだけで", "お酒は苦手で……見てるだけでいい？"],
+ "かわいい帽子ですね！": ["かわいい帽子ですね！", "かわいい帽子だな！"],
+ "中の人、いますよね？": ["中の人、いますよね？", "中の人いない？"],
+ "帽子、取ってみていいですか？": ["帽子、取ってみていいですか？", "帽子、取ってみていい？"],
+ "フランス語話せるんですか？": ["フランス語話せるんですか？", "フランス語話せるんだ？"],
+ "ボカロいいですよね！": ["ボカロいいですよね！", "ボカロいいよね！"],
+ "エセ関西弁、かわいいです": ["エセ関西弁、かわいいです", "エセ関西弁、かわいいやん"],
+ "標準語で喋ってください": ["標準語で喋ってください", "標準語で喋ってよ"],
+ "ボカロはあんまり……": ["ボカロはあんまり……", "ボカロはちょっと苦手"],
+ "最近の曲の方が好きです": ["最近の曲の方が好きです", "最近の曲の方が好き"],
+ "「私は人間じゃないから」をリクエストしていいってこと？": ["「私は人間じゃないから」をリクエストしていいってこと？", "「私は人間じゃないから」をリクエストしていいってこと？"],
+ "チーターじゃないですよね？": ["チーターじゃないですよね？", "チーターだったりする？"]
+};
+
+/* 男の子視点だけ：エッチなお兄さんになる（女の子視点の台詞はそのまま） */
+var BOY_Q = {
+ "Ciao! ……あれ、もう閉店しちゃったんだよねぇ。まあいっか、座って座って。何飲む？ 俺のおごりとさせていただこう。":
+  ["Ciao! ……あれ、もう閉店しちゃったんだよねぇ。でも君なら特別。こっち、もっと近くに座って？ 何飲む？ 俺のおごりとさせていただこう。",
+   "シャツの袖をまくり、グラスを磨く手つきがやけに色っぽい。カウンター越しでも距離が近い気がする。"],
+ "呼び方は自由でいいよ～。トラぴでもトラウトでも渚でも、お兄さんでも。……君は、俺のことどう呼びたい？":
+  ["呼び方は自由でいいよ～。トラぴでもトラウトでも渚でも、お兄さんでも。……君は、俺のことどう呼びたい？ 耳元で呼ばれたら、ちょっとドキッとしちゃうかもね？",
+   "試すような笑みで身を乗り出している。水色の髪の隙間から形のいい耳がこちらを向けられている。"],
+ "こう見えても俺ってシェフなんだよねぇ。これから賄いを作るんだけど何食べたい？ 気分が乗らない日は寝ちゃったりするんだけど、今日はノリに乗ってる。":
+  ["こう見えても俺ってシェフなんだよねぇ。これから賄い作るんだけど何食べたい？ 味見は……俺が口元まで運んであげよっか。",
+   "エプロンの紐を結び直した。スプーンを持つ指先まで、やけに色っぽくて喉がごくりと鳴った。"],
+ "歌ってラップするお兄さん、って言ってるんだけどさぁ。リクエストある？ 酒入ってるから今なら何でも歌っちゃうかも。":
+  ["歌ってラップするお兄さん、って言ってるんだけどさぁ。リクエストある？ 君のためだけに、耳元で歌ってもいいよ？ 酒入ってるから今の俺、ちょっといつもと違う声出ちゃうかも。",
+   "グラスを傾けながら、楽しそうに鼻歌を歌っている。視線が絡み合うと離すのに躊躇いが生まれる。"],
+ "酒＝血液、音楽＝心臓、って言ってるんだけどさぁ。君はお酒、強い方？":
+  ["酒＝血液、音楽＝心臓、って言ってるんだけどさぁ。君はお酒、強い方？ 酔ったら……俺が家まで連れ込んじゃうけど、その覚悟はできてる？",
+   "ボトルが何本か並んでいる。飲みすぎには注意しなければ。酒に強いお兄さんの笑みが少し意地悪にも見える。"],
+ "今日ちょっとだるいな……って思いながら店開けたんだけどさぁ。君が来て、ちょっと目が覚めたかも。":
+  ["今日ちょっとだるいな……って思いながら店開けたんだけどさぁ。君が来て、ちょっと目が覚めたかも。……ねえ、もうちょっと近くで話そ？",
+   "あくびを噛み殺しながら、隣の席をぽんぽんと叩いた。眠気との戦いが始まっているようだ。"],
+ "家にぬいぐるみ大量にあってさぁ、一緒に寝てるんだよね。……笑う？":
+  ["家にぬいぐるみ大量にあってさぁ、一緒に寝てるんだよね。……笑う？ それとも、一緒に寝る側に来る？",
+   "181cmのお兄さんの告白。悪戯っぽく目を細めて、反応をうかがっている。"],
+ "俺、めちゃめちゃ涙脆いんだよね昔っから。映画とか、登場人物に感情移入しちゃってさぁ。":
+  ["俺、めちゃめちゃ涙脆いんだよね昔っから。映画とか、登場人物に感情移入しちゃってさぁ。……慰めてくれるなら、君の胸貸してほしいなぁ。",
+   "グラスを見つめる目が、少し潤んでいる。甘えるような視線がこちらを向いた。"],
+ "音楽にハマったきっかけはボカロでさぁ。ハチPの「マトリョシカ」から入った古参なんだよね、俺。":
+  ["音楽にハマったきっかけはボカロでさぁ。ハチPの「マトリョシカ」から入った古参なんだよね、俺。君の好きな曲、俺の声で耳元で歌ったらどうなるかなぁ。",
+   "インターネット古参お兄さんの目が輝いている。距離が、少しずつ詰まってくる。"],
+ "帽子のトラハ、知ってる？ 挨拶は「ぼんじゅ～る」なんだよね。……俺じゃないよ？ トラハが喋ってるんだよ？":
+  ["帽子のトラハ、知ってる？ 挨拶は「ぼんじゅ～る」なんだよね。……俺じゃないよ？ トラハが喋ってるんだよ？ ……ねぇ、俺も褒めてほしいなぁ。頭、撫でてくれる？",
+   "帽子を指さして真顔で言ったあと、眉尻を下げて頭を差し出してきた。"],
+ "各地の料理仲間と交流してたら、方言が混ざっちゃってさぁ。方言キメラって言われてるんだよね。":
+  ["各地の料理仲間と交流してたら、方言が混ざっちゃってさぁ。方言キメラって言われてるんだよね。君の言葉も移っちゃうかも。……俺、好きな人の口癖すぐ真似しちゃうんだよねぇ。",
+   "言葉の端々に、色んな地方の色が混じっている。声を落とすと、やけに色っぽく見えてドキドキする。"],
+ "ゲームはAPEXが一番やっててさぁ、最高ランクはマスター。……意外？":
+  ["ゲームはAPEXが一番やっててさぁ、最高ランクはマスター。……意外？ 勝ったら、ご褒美ちょうだいね？",
+   "のんびりした見た目とのギャップを楽しんでいる。勝負の目が、少し熱い。"],
+ "ふぁ……今日はこのまま寝ちゃおっかな〜。……なんてね。君がいるのに寝るわけないじゃん。":
+  ["ふぁ……今日はこのまま寝ちゃおっかな〜。……なんてね。君がいるのに寝るわけないじゃん。寝落ちしたら、君の隣で寝ちゃうかもね？",
+   "目がとろんとしてきた。シャツの襟元が少し緩んでいる。ここが正念場だ。"],
+ "俺さぁ、いつも「お兄さん」やってるけど、たまに疲れるんだよね。……こんなこと言うの、君が初めてかも。":
+  ["俺さぁ、いつも「お兄さん」やってるけど、たまに疲れるんだよね。……こんなこと言うの、君が初めてかも。君の前でだけ、素になっちゃうんだよねぇ。",
+   "グラスを置いて、少しだけ素の顔を見せた。肩が触れる距離まで寄ってきている。"],
+ "明日も来る？ 来るなら、君の席空けとくよ。……来ないなら、それまでだけどねぇ。":
+  ["明日も来る？ 来るなら、君の席空けとくよ。……俺の隣、君専用にしちゃうから。来ないなら、それまでだけどねぇ。",
+   "そっぽを向いているが、耳はこちらを向いている。袖を掴む指先が、少しだけ離れない。"],
+ "ちょっと隣、座ってもいい？ カウンターの向こうからじゃ、遠いんだよねぇ。":
+  ["ちょっと隣、座ってもいい？ カウンターの向こうからじゃ、君に触れられないんだよねぇ。……嫌なら言って？",
+   "グラスを持って、カウンターを回り込もうとしている。視線が熱い。"],
+ "最後の質問。なんで俺なの？ 歌うまお兄さんなんて、他にもいるじゃん。":
+  ["最後の質問。なんで俺なの？ 歌うまお兄さんなんて、他にもいるじゃん。……俺のどこに、そんなに惹かれちゃったの？",
+   "真剣な目で見つめながら、少し身を乗り出している。誤魔化しは効かない。"],
+ "もう一杯だけ、付き合ってくれる？ これが最後。……本当に最後だよ？":
+  ["もう一杯だけ、付き合ってくれる？ これが最後。……本当に最後だよ？ 帰したくないなぁ、本当は。",
+   "ボトルを手に、名残惜しそうにしている。耳元で低く笑う声が近い。"]
+};
+var BOY_R = {
+ "お兄さんと同じものを。乾杯まで付き合うよ":
+  ["おっほ、同じもの？ じゃあ君の唇に残る味、俺とお揃いだねぇ。……なんて、冗談だよ？ 半分だけ。",
+   "グラスを君の口元の近くまで運び、悪戯っぽく笑ってから自分の唇へ戻した。"],
+ "お兄さんの気分で選んで。外れても文句は言わない":
+  ["いいねぇいいねぇ！お兄さんに任せてくれるんだ。じゃあ今夜の俺の気分、全部君に注いじゃうよ～",
+   "ボトルを選び、グラスに注ぐ手つきをわざとゆっくりにした。"],
+ "トラウト。……お兄さん、は二人きりの時だけ":
+  ["待って、それずるくない？ 二人きりの時だけ「お兄さん」って……だったら今、耳元で呼んでみてよ。ほら。",
+   "煽るように身を乗り出し、少し赤くなった耳を君の方へ傾けて待っている。何だか可愛い。"],
+ "トラウトって呼ぶ。……たまに、お兄さんって呼んでもいい？":
+  ["いいよ、たまにね。……でも、その「たまに」が一番効くんだよなぁ。呼ぶときは、近くで呼んで？",
+   "耳を傾け、呼んでほしいと目で訴えた。"],
+ "お兄さんが一番作り慣れたやつ。手つきを見ていたい":
+  ["手つき見たいの？ 変なの〜。……じゃあ近くで見てて。袖まくった腕、見惚れても知らないよ？",
+   "袖を肘までまくり、血管の浮いた腕で包丁を握った。"],
+ "今日お兄さんが食べたいもの、一緒に食べたい":
+  ["一緒にって響きがいいよねぇ。んじゃ、張り切って作っちゃう。味見は俺のスプーンから、ね？",
+   "スプーンを君の口元へ運び、悪戯っぽく笑った。"],
+ "お兄さんが一番好きな曲を。好きなものを歌う顔が見たい":
+  ["おっほ、核心突いてくるじゃん。……じゃあ特等席で聞いて。俺の声、君だけに届けるから。",
+   "椅子を君の隣へ引き寄せ、低く甘い声で歌い始めた。"],
+ "前に歌ってたあの曲、もう一度聞きたいな":
+  ["覚えててくれたんだ。……嬉しいなぁ。じゃあ君の耳だけに届く声で歌うね。",
+   "声量を落とし、身を寄せて歌い始めた。"],
+ "強くない。だから、お兄さんが止めてくれるペースで飲む":
+  ["待って、それ信頼されすぎじゃん。……いいよ、俺が見てる。酔って甘えてきても、ちゃんと受け止めるから。",
+   "君のグラスにそっと手を添え、飲む速さをゆっくりにさせた。"],
+ "ほどほどに。お兄さんと話せなくなるのは嫌だから":
+  ["へえ～、いい心がけじゃん。俺も君と話せなくなるのは嫌だなぁ。……酔った君も見てみたいけどね？",
+   "グラスを合わせ、視線を絡めたまま乾杯した。"],
+ "じゃあ、もっと目を覚まさせてあげる。朝まで付き合って":
+  ["朝までぇ？ ははっ、言うじゃん。……いいよ、付き合ってあげる。朝まで俺を独り占めするだけの覚悟、ある？",
+   "眠そうにしたまま笑って、君の手の甲に指を軽く這わせた。"],
+ "眠いなら寝てください。帰ります":
+  ["え、帰っちゃうの？ ……引き止めないけどさぁ。君の席、冷めちゃうよ？",
+   "立ち上がりかけた君を見て、名残惜しそうにグラスを置いた。袖に伸ばしかけた手を、そっと引っ込めた。"],
+ "写真映えするやつでお願いします！":
+  ["飯テロ向きぇ？ 俺の料理は味で勝負したいんだけどなぁ。……まあ、湯気と音でお腹を鳴らす自信はあるけどね？",
+   "フライパンに食材を入れ、ジュッと音を立てて香りを立たせた。悪戯っぽく君のお腹を見た。"],
+ "目が覚める話、たくさん用意してきたよ":
+  ["おっほ、本当に？ じゃあ聞かせて聞かせて。君の声、眠気より効くかもねぇ。",
+   "カウンターに身を乗り出し、顔の距離を詰めた。"],
+ "笑わない。むしろ、どの子が一番古いか教えて":
+  ["待って、聞いてくれるの？ 一番長くいるのはドンキで買った犬の子でさぁ……君もその列に並んじゃう？ 俺のベッド、結構広いよ？",
+   "指折りぬいぐるみを思い浮かべたあと、悪戯っぽく目を細めて君を見た。"],
+ "名前、全部覚えたい。今度紹介して":
+  ["全部ぇ？ 大量にいるよ？ ……でも、紹介したいなぁ。俺の部屋に来る口実にしちゃう？",
+   "両手を広げ、大量のぬいぐるみがいる様子を表したあと、悪戯っぽく笑った。"],
+ "私もぬいぐるみになりたいです":
+  ["おっほ、それはそれで困るなぁ。毎晩抱きしめちゃうよ？ 本当にいいの？",
+   "両腕を広げ、抱き寄せる真似をして目を細めた。"],
+ "泣いてもいいよ。お兄さんが泣くところ、誰にも言わない":
+  ["……待って、それは反則じゃん。じゃあ泣くときは君の胸、借りちゃうよ？ 覚悟してて。",
+   "グラスを置き、君のシャツの胸元に額を寄せる寸前で止めた。"],
+ "泣けるって、ちゃんと心が動いてる証拠だと思う":
+  ["……いいこと言うじゃん。じゃあ心が動く音、聞いてみる？ こっち来て。",
+   "自分の胸元を示し、少しだけシャツの襟を緩めた。"],
+ "「裏表ラバーズ」も通った口？ 音MADの話も聞きたい":
+  ["待って待って、話が合うじゃん！ 音MADまで分かるの？ 君と語るの、癖になっちゃいそう。夜が明けるまで付き合ってよ。",
+   "身を乗り出し、膝が触れる距離で早口になった。"],
+ "ボカロの歌枠、古参曲多めでお願いしたいな":
+  ["おっほ、分かってるじゃん。古参曲、張り切って歌っちゃうよ〜。惚れ直しても知らないよ？",
+   "指を鳴らし、君を見つめたままイントロを口ずさんだ。"],
+ "ぼんじゅ～る、トラハ。……お兄さんにも、ぼんじゅ～る":
+  ["おっほ、トラハと会話成立してるじゃん！ ……俺にも言ってくれたね。ご褒美に、もっと近くに来ていいよ？",
+   "帽子を少し傾け、隣の席をぽんぽんと叩いた。"],
+ "トラハ、今日もお洒落だね":
+  ["お、いいねいいね～。トラハもすっごい喜んでるじゃん。……ねぇ、俺も褒めてくれたりしない？ 頭、撫でてくれたらもっと喜んじゃうけど。だめ？",
+   "トラハを誇らしげに見せたあと、眉尻を下げて頭を差し出し、君の手に頬を寄せかけた。"],
+ "その混ざり方がお兄さんらしくて好き。直さないで":
+  ["待って、それ言われたの初めてかも。……じゃあ君の耳元で、この喋り方のまま囁いちゃおっかな。",
+   "声を落として身を寄せ、耳元で笑い声を漏らした。"],
+ "方言が混ざるくらい、人と関わってきたってことだよね":
+  ["……そう言われると、キメラも悪くない気がするなぁ。ありがとう。君の言葉も、俺に移してよ。全部覚えちゃうから。",
+   "グラスを掲げ、君の口元をじっと見た。"],
+ "意外じゃない。集中した時のお兄さん、目が違うもん":
+  ["待って、見てたの？ ……じゃあ勝負の時だけじゃなくて、今の俺の目も見てて。君だけ見てるから。",
+   "真剣な目つきのまま、視線を外さずに微笑んだ。"],
+ "マスターまで行く根気、料理にも出てるよね":
+  ["やっばぁ、俺思いきり見抜かれてるじゃん。……そう、こう見えて結構粘る男なんだよねぇ。え？八ヶ月？あー……何のことかなぁ。……粘る男を口説くには、覚悟がいるよ？",
+   "包丁を持つ手を止めたまま、帽子のつばを下げて、熱い視線で君を見た。"],
+ "寝てもいいよ。膝、貸すから。起きたら続きを話そう":
+  ["待って待って、膝枕は反則じゃん……。じゃあ本当に寝ちゃうよ？ 起きたら、君の顔が一番近くにあるんだよねぇ。",
+   "カウンターに頬杖をつき、とろんとした目で君の膝を見た。"],
+ "あと少しだけ起きてて。話したいこと、まだあるの":
+  ["……そう言われたら、起きちゃうじゃん。いいよ、聞く聞く。君の話、全部俺だけに聞かせて？",
+   "身を乗り出し、膝を触れさせて頷いた。"],
+ "今日はお兄さんじゃなくていい。ただのトラウトでいて":
+  ["……待って、それ言われたら泣いちゃうじゃん。じゃあ今夜はお兄さんじゃなくて、ただの男として隣にいていい？",
+   "グラスを置き、肩が触れる距離まで寄って静かに笑った。"],
+ "疲れた日は、ここで何もしなくていいよ":
+  ["何もしない、かぁ。……贅沢だなぁ、それ。君の隣で、ぼーっとしちゃおっかな。肩、貸してくれる？",
+   "隣に座り、頭を預ける寸前で君の顔を覗き込んだ。"],
+ "私がお姉さんになります！":
+  ["おっほ、頼もしいじゃん。じゃあ今日は甘えちゃおっかな〜。……でも、主導権は俺が握るよ？",
+   "両手を合わせて頼る真似をしたあと、悪戯っぽく君の顎に指を添えた。"],
+ "来る。だからお兄さんも、閉店後まで起きてて":
+  ["待って、それ約束だよ？ 破ったら……俺が迎えに行っちゃうからね。覚悟してて。",
+   "小指を絡め、そのまま少しだけ指を離さなかった。"],
+ "来るよ。席が空いてるって信じて来る":
+  ["信じて来て。……空けとくから。約束だよ？ 破ったら、俺が拗ねちゃうからね。",
+   "君の席を軽く叩き、指先で君の袖を軽く引いた。"],
+ "いいよ。ただし、肩が触れる距離まで。それ以上はお兄さんが決めて":
+  ["待って待って、俺もう主導権握られてない？……いいよ、その距離で。なぁんかさぁ、ドキドキしない？ ……もっと近付いても、俺は逃げないよ？",
+   "隣に座り、肩を触れさせたまま耳元で低く笑った。指先が君の手の甲を掠めた。"],
+ "座って。グラス、こっちに置いたから":
+  ["おっほ、用意周到じゃん。じゃあ失礼して……近いねぇ、やっぱり。ドキドキしてるの、バレてるよ？",
+   "用意されたグラスの隣に座り、肩を触れさせて耳元で笑った。"],
+ "もっと近付いて！ ぎゅっとして！":
+  ["待って待って、急すぎるじゃん！ ……でも、嫌いじゃないよ？ 段階踏んで、俺から近付かせて。",
+   "慌てたあと、君の手首をそっと掴んで距離を測った。"],
+ "のんびりしてるのに、本気なところ。……それがトラウトだから":
+  ["……待って、それは泣くやつじゃん。じゃあ本気の俺、君だけに見せちゃおっかな。……覚悟しててね？",
+   "目元を拭い、顎に指を添える寸前で止めて見つめた。"],
+ "笑って、叫んで、泣いて。感情が全部まっすぐなところ":
+  ["待って、それは照れるじゃん。……まっすぐ、かぁ。君への気持ちも、まっすぐでいいのかなぁ。",
+   "頬を掻き、視線を逸らさずにグラスを持った。"],
+ "付き合う。その代わり、帰りは送って。約束":
+  ["おっほ、約束増えたじゃん。いいよ、送る。……夜道で手を繋いでも、文句言わないでね？",
+   "ボトルを置き、君の手を取る真似をして微笑んだ。"],
+ "付き合う。最後の一杯は、ゆっくり飲もう":
+  ["ゆっくりね。……名残惜しいなぁ、今夜が終わるの。終わらせたくないって言ったら、どうする？",
+   "ゆっくりグラスを傾け、唇に触れる直前で君を見た。"]
+};
+/* 男の子視点だけ増える選択肢（キーは元の問い。反応はこのまま使う） */
+var BOY_EXTRA = {
+ "今日ちょっとだるいな……って思いながら店開けたんだけどさぁ。君が来て、ちょっと目が覚めたかも。":
+  [["いいよ、奥の誰にも見られない場所に行こう。", 10, -8,
+    "……待って、それ本気で言ってる？ 奥は誰にも見られないよ？ ……いいよ、行こう。眠気、吹き飛んじゃったじゃん。",
+    "眠そうな目を見開き、君の袖を掴んで奥へ誘うように立ち上がった。耳が少し赤い。"]],
+ "こう見えても俺ってシェフなんだよねぇ。これから賄いを作るんだけど何食べたい？ 気分が乗らない日は寝ちゃったりするんだけど、今日はノリに乗ってる。":
+  [["その綺麗な手ごと食べていい？", 10, -8,
+    "待って待って、手はダメだよ？ ……でも、綺麗って言われたのは嬉しいなぁ。代わりに味見、あーんしてあげるから我慢して？",
+    "スプーンを持つ手を君の口元へ運び、指先が唇に触れる寸前で止めて悪戯っぽく笑った。"]],
+ "呼び方は自由でいいよ～。トラぴでもトラウトでも渚でも、お兄さんでも。……君は、俺のことどう呼びたい？":
+  [["俺のトラウトって呼んでもいい？", 10, -8,
+    "……俺の、トラウト？ 待って、それ独占欲強すぎない？ ……いいよ、君だけ特別。耳元で呼んでみて？",
+    "試すような笑みが崩れ、少し赤くなった耳を君の方へ傾けた。指先が君の袖を掴んでいる。"]],
+ "歌ってラップするお兄さん、って言ってるんだけどさぁ。リクエストある？ 酒入ってるから今なら何でも歌っちゃうかも。":
+  [["「威風堂々」を、オリジナルラップ抜きで歌ってくれない？", 10, -8,
+    "……待って、それ分かって言ってるよね？ ラップ抜きだと、冒頭から俺が喘ぐことになるんだけど。……いいよ、君のためだけに歌う。耳、貸して？",
+    "グラスを置き、耳元へ身を寄せた。覚悟を決めたように息を吸い、低い声で歌い始めた。"]],
+ "Ciao! ……あれ、もう閉店しちゃったんだよねぇ。まあいっか、座って座って。何飲む？ 俺のおごりとさせていただこう。":
+  [["今日は飲むよりもお兄さんにのまれていたいな", 10, -8,
+    "……のまれていたい、って。待って、それ俺が何してもいいってこと？ ……いいよ、今夜はグラスじゃなくて君を味わっちゃおっかな。",
+    "磨いていたグラスを置き、君の顎に指を添えて顔を近付けた。熱い息が唇にかかる。"]],
+ "酒＝血液、音楽＝心臓、って言ってるんだけどさぁ。君はお酒、強い方？":
+  [["お兄さんこそ。酔った俺を連れ込んだあとの覚悟できてる？", 10, -8,
+    "……もう、してるけど",
+    "言い終わる前に君の手を引かれ、奥のベッドへもつれ込むように倒れ込んだ。シャツの襟元が緩み、熱い息が首筋にかかる。"]],
+ "帽子のトラハ、知ってる？ 挨拶は「ぼんじゅ～る」なんだよね。……俺じゃないよ？ トラハが喋ってるんだよ？":
+  [["撫でるのは頭だけでいいの？", 10, -8,
+    "……頭だけじゃ、ダメってこと？ 待って、君の手、どこ撫でる気……？ ……いいよ、好きなところ撫でて。ただし、責任取ってね？",
+    "差し出した頭をそのままに、頬を君の手へ寄せて目を細めた。耳が少し赤い。"]],
+ "音楽にハマったきっかけはボカロでさぁ。ハチPの「マトリョシカ」から入った古参なんだよね、俺。":
+  [["「私は人間じゃないから」をリクエストしていいってこと？", 10, -8,
+    "……待って、それ分かって言ってる？ 「出して中に出して」って歌詞、俺の声で耳元で歌ったらどうなるか分かってる？ ……いいよ、リクエスト受け付けちゃう。覚悟しててね？",
+    "グラスを置いて身を寄せ、耳元で低い声を落とした。視線が熱く絡み合う。"]],
+ "各地の料理仲間と交流してたら、方言が混ざっちゃってさぁ。方言キメラって言われてるんだよね。":
+  [["じゃあさ、喘ぐときはどんな言葉が出るの？", 10, -8,
+    "……待って、それ聞いちゃう？ 俺の方言、そういうときまで出ちゃうかもねぇ。……確かめてみる？",
+    "声を落として身を寄せ、耳元で低く笑った。視線が熱く絡み合い、ドキドキが止まらない。"]],
+ "ゲームはAPEXが一番やっててさぁ、最高ランクはマスター。……意外？":
+  [["どんなご褒美が欲しいのか今言ってごらん？", 10, -8,
+    "……今言っていいんだ？ じゃあ、君が欲しい。……なんてね、半分本気。勝ったら朝まで俺に付き合って？ ご褒美は、それでいい。",
+    "勝負の目を細め、君の顎に指を添えて顔を近付けた。熱い息が唇にかかり、ドキドキが止まらない。"]]
+};
+/* 男の子視点の特別イベント：キス */
+var KISS_CHOICES = [
+ ["「朝まで我慢できたらいいよ」と唇を撫でて離れる", 4, -3,
+  "おっほ、焦らすじゃん。……いいよ、朝まで付き合う理由が増えたねぇ。覚悟してて？",
+  "唇を指先で撫でて離れると、彼は物足りなさそうに君の指先へキスした。視線は、まだ唇から離れない。"],
+ ["目を閉じて、顎を少しあげる", 8, -6,
+  "……ん。……やっばぁ、ドキドキ止まらないじゃん。もう一回、してもいい？",
+  "唇が触れた瞬間、彼の手が君の頬をそっと包んだ。離れたあとも額を寄せたまま、熱い息が唇にかかっている。"],
+ ["先に頬へキスして、驚かせる", 6, -5,
+  "待って待って、今の反則じゃん。……じゃあお返し、唇にしてもいいよね？",
+  "頬に触れた唇に目を見開き、耳まで赤くしたまま君の手首を掴んで引き寄せた。"],
+ ["顎を掴んで舌を絡ませる深い口付けをする", 10, -8,
+  "んっ……待って、深すぎ……。……やっばぁ、俺の方がのまれちゃったじゃん。もう一回、して？",
+  "顎を掴まれて深く口付けると、彼の手が君の背中に回り、シャツを掴んで離さなかった。離れた唇の端を、名残惜しそうに舐めた。"]
+];
+var BOY_EVENT = {
+ "ねえ、乾杯の掛け声、どれがいいと思う？ 今の気分で決めたいんだよねぇ。":
+  ["おっほ、今の気分にぴったりじゃん！ Let's Go、乾杯〜。……君のグラス、俺の唇の近くまで来てるねぇ。",
+   "うーん、今の気分とはちょっと違ったかも。……まあ、君が選んでくれたなら悪くないけどね？ もっと近くで言ってくれたら当たったかも。",
+   "グラスを高く掲げ、視線を絡めたまま君と乾杯した。", "グラスを持ったまま、耳を傾けて少し考え込んだ。"],
+ "今の気分に合う曲、どれだと思う？ 当てたら本気で歌うよ〜。":
+  ["おっほ、読まれてるじゃん！ じゃあ本気で歌うね。君の耳だけに届く声で。",
+   "うーん、今の気分はそっちじゃなかったかも。……まあ、歌うけどね？ 隣に来て聞いてよ。",
+   "椅子を引き寄せ、低く甘い声で歌い始めた。", "鼻歌を歌いながら、隣の席をぽんぽんと叩いた。"],
+ "次の一杯、何色のカクテルがいいと思う？ 今日の俺の気分の色、当ててみて？":
+  ["待って、それ今の気分そのものじゃん。じゃあ張り切って作っちゃうよ〜。味見は俺のグラスから、ね？",
+   "うーん、今の気分の色とはちょっと違ったかも。……まあ、美味しく作るけどね？ 君の唇に合う味にするから。",
+   "ボトルを手に取り、楽しそうにシェイカーを振り始めた。", "ボトルの並ぶ棚を見渡し、君の口元を見て考え込んだ。"],
+ "席、どこに座り直そうか。今日の俺の落ち着く場所、当ててみて？":
+  ["おっほ、そこだ。今夜はそこが一番落ち着くんだよねぇ。君も隣、どう？ 肩、触れちゃうけど。",
+   "いいねぇ、そこにしよう。今夜はここが一番落ち着くんだよねぇ。君も隣、どう？ 肩がぶつかっちゃうけど。",
+   "グラスを持って席を移り、隣の席を軽く叩いて微笑んだ。", "グラスを持って席を移ると、隣の席を軽く叩いて怪しげに微笑んでいる。"]
+};
+var BOY_MOODS = ["Ciao! 今日はこのまま寝ちゃおっかな〜", "おっほ、また来てくれたじゃん。近く座って？",
+  "君と飲むの、楽しいなぁ。もっと寄って？", "今日は帰したくないなぁ。本気だよ？",
+  "隣、空いてるよ。肩、触れちゃうけど", "……ずっと隣にいてよ。離さないから"];
+
+var POV_LABELS = {girl:"女の子視点", boy:"男の子視点"};
+/* 視点で難易度が変わる：女の子はやさしめ、男の子はむずかしめ */
+var POV_DIFF = {
+  girl:{label:"やさしい", goalDelta:-5, sleepStart:25, events:1},
+  boy:{label:"むずかしい", goalDelta:2, sleepStart:35, events:2}
+};
+function updateModeGoals(){
+  var d = POV_DIFF[pov].goalDelta;
+  document.querySelectorAll(".mode .goal").forEach(function(el){
+    el.textContent = "目標 好感度" + (parseInt(el.getAttribute("data-base"), 10) + d);
+  });
+}
+/* 合間の気まぐれイベント：刺さる答えはその夜の気分でランダムに決まる（理屈では読めない） */
+var MOOD_EVENTS = [
+ {q:"ねえ、乾杯の掛け声、どれがいいと思う？ 今の気分で決めたいんだよねぇ。",
+  c:["ぼなせら！", "Ciao!", "いくラ〜！"],
+  hit:"おっほ、今の気分にぴったりじゃん！ Let's Go、乾杯〜！",
+  miss:"うーん、今の気分とはちょっと違ったかも。……まあ、君が選んでくれたなら悪くないけどね？",
+  actHit:"グラスを高く掲げ、君と乾杯した。", actMiss:"グラスを持ったまま、少し考え込んだ。"},
+ {q:"賄い、あと一味何足そうか。直感で選んで？ 今日の俺の舌は気分屋なんだよねぇ。",
+  c:["塩をひとつまみ", "レモンをぎゅっと", "バターを溶かして"],
+  hit:"待って、それだ。今日の俺が求めてたの、それじゃん。味見してみて？",
+  miss:"うーん、今日の舌とは合わなかったかも。……まあ、作り直せばいいだけだしね？",
+  actHit:"フライパンを振り、得意げに味見のスプーンを差し出した。", actMiss:"味見をして、首を傾げながら調味料の棚を見た。"},
+ {q:"今の気分に合う曲、どれだと思う？ 当てたら本気で歌うよ〜。",
+  c:["ボカロの古参曲", "しっとり懐メロ", "即興ラップ"],
+  hit:"おっほ、読まれてるじゃん！ じゃあ本気で歌うね。聞いてて。",
+  miss:"うーん、今の気分はそっちじゃなかったかも。……まあ、歌うけどね？",
+  actHit:"グラスを置き、姿勢を正して歌い始めた。", actMiss:"鼻歌を歌いながら、選曲に迷うように天井を見上げた。"},
+ {q:"今夜、家から連れてくるならどの子がいいと思う？ ぬいぐるみの話だよ？",
+  c:["一番古い犬の子", "一番大きい子", "一番新しい子"],
+  hit:"待って、その子今夜ちょうど会いたかったんだよねぇ。君、俺のこと分かってきたじゃん。",
+  miss:"うーん、その子は今日はお留守番の気分かなぁ。……まあ、みんな可愛いけどね？",
+  actHit:"ぬいぐるみを思い浮かべ、目を細めて笑った。", actMiss:"指折り数えながら、少し迷ったように笑った。"},
+ {q:"トラハが何か言ってる。なんて返したら喜ぶと思う？",
+  c:["ぼんじゅ～る", "Ciao!", "おやすみ、トラハ"],
+  hit:"おっほ、トラハ喜んでるじゃん！ ……俺もちょっと嬉しいなぁ。",
+  miss:"うーん、トラハの今の気分とは違ったみたい。……まあ、俺は嬉しいけどね？",
+  actHit:"帽子を少し傾け、挨拶を返すように頷いた。", actMiss:"トラハを撫でながら、困ったように笑った。"},
+ {q:"ふぁ……眠気覚ましに何する？ 今の俺に効くやつ、選んでみて？",
+  c:["窓を開けて夜風", "冷たい水を一杯", "大きく伸びをする"],
+  hit:"おっほ、目が覚めたじゃん！ 君の選択、今日は冴えてるねぇ。",
+  miss:"うーん、あんまり効かなかったかも。……まあ、君と話してれば起きてるけどね？",
+  actHit:"目をこすり、背筋を伸ばして笑った。", actMiss:"あくびを噛み殺し、とろんとした目で君を見た。"},
+ {q:"次の一杯、何色のカクテルがいいと思う？ 今日の俺の気分の色、当ててみて？",
+  c:["夕焼けみたいな赤", "深夜の海みたいな青", "月みたいな金色"],
+  hit:"待って、それ今の気分そのものじゃん。じゃあ張り切って作っちゃうよ〜。",
+  miss:"うーん、今の気分の色とはちょっと違ったかも。……まあ、美味しく作るけどね？",
+  actHit:"ボトルを手に取り、楽しそうにシェイカーを振り始めた。", actMiss:"ボトルの並ぶ棚を見渡し、少し考え込んだ。"},
+ {q:"席、どこに座り直そうか。今日の俺の落ち着く場所、当ててみて？",
+  c:["窓側の席", "カウンターの端", "キッチンの近く"],
+  hit:"おっほ、そこだ。今夜はそこが一番落ち着くんだよねぇ。君も隣、どう？",
+  miss:"うーん、今夜の気分とはちょっと違ったかも。……まあ、君の隣ならどこでもいいけどね？",
+  actHit:"グラスを持って席を移り、隣の席を軽く叩いた。", actMiss:"店内を見回し、少し迷ったようにグラスを回した。"}
+];
+function povText(text){
+  var v = POV_CHOICES[text];
+  if (v) return pov === "boy" ? v[1] : v[0];
+  if (pov === "boy") return text.replace(/私/g, "俺");
+  return text;
+}
+
+var MODES = {
+  short:  {turns:10, goal:85,  label:"短い夜"},
+  normal: {turns:14, goal:100, label:"通常の夜"},
+  long:   {turns:18, goal:125, label:"長い夜"}
+};
+var STAGES = [
+  [0.00, "いくラ〜", "Ciao! 今日はこのまま寝ちゃおっかな〜"],
+  [0.25, "常連さん", "おっほ、また来てくれたじゃん"],
+  [0.45, "飲み仲間", "君と飲むの、楽しいなぁ"],
+  [0.65, "特別な常連", "今日は帰したくないなぁ"],
+  [0.85, "お兄さんの相棒", "隣、空いてるよ"],
+  [1.00, "隣の席の人", "……ずっと隣にいてよ"]
+];
+
+var mode = "short"; /* お試し版：短い夜のみ */
+var pov = "girl";
+var game = null;
+
+function stageOf(ratio){
+  var s = STAGES[0];
+  for (var i = 0; i < STAGES.length; i++){
+    if (ratio >= STAGES[i][0]) s = STAGES[i];
+  }
+  return s;
+}
+function showScreen(name){
+  ["title","game","result"].forEach(function(n){
+    $("screen-" + n).hidden = (n !== name);
+  });
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+function updateHUD(){
+  var ratio = clamp(game.aff / game.goal, 0, 1);
+  $("turnNow").textContent = Math.min(game.turn + 1, game.turns);
+  $("turnTotal").textContent = game.turns;
+  $("affNow").textContent = game.aff;
+  $("affGoal").textContent = game.goal;
+  $("meterFill").style.width = (ratio * 100) + "%";
+  $("meterBar").setAttribute("aria-valuenow", Math.round(ratio * 100));
+  $("sleepNow").textContent = game.sleep;
+  var sf = $("sleepFill");
+  sf.style.width = clamp(game.sleep, 0, 100) + "%";
+  sf.className = "meter-fill sleep" + (game.sleep >= 75 ? " danger" : "");
+  $("sleepBar").setAttribute("aria-valuenow", clamp(game.sleep, 0, 100));
+  var st = stageOf(ratio);
+  $("stageText").textContent = st[1];
+  $("moodText").textContent = pov === "boy" ? BOY_MOODS[STAGES.indexOf(st)] : st[2];
+  $("moodDot").style.background = game.sleep >= 75 ? "#f0526e" : (ratio >= 0.65 ? "#e0aa4e" : "#f07d54");
+  var hearts = $("hearts").children;
+  var on = Math.round(ratio * 5);
+  for (var i = 0; i < hearts.length; i++){
+    hearts[i].className = i < on ? "on" : "";
+  }
+}
+function burstHearts(n){
+  var box = $("burst");
+  box.innerHTML = "";
+  for (var i = 0; i < n; i++){
+    var s = document.createElement("span");
+    s.textContent = "♥";
+    s.style.left = (8 + Math.random() * 84) + "%";
+    s.style.animationDelay = (Math.random() * 0.35) + "s";
+    s.style.fontSize = (15 + Math.random() * 15) + "px";
+    box.appendChild(s);
+  }
+  setTimeout(function(){ box.innerHTML = ""; }, 2200);
+}
+function buildDeck(turns){
+  var per = Math.ceil(turns / 3);
+  var deck = [];
+  PHASES.forEach(function(phase){
+    deck = deck.concat(shuffle(phase).slice(0, per));
+  });
+  return deck.slice(0, turns);
+}
+function startGame(){
+  var m = MODES[mode];
+  var diff = POV_DIFF[pov];
+  var slots = [];
+  for (var i = 1; i <= m.turns - 3; i++) slots.push(i);
+  game = {
+    turns: m.turns, goal: m.goal + diff.goalDelta, turn: 0,
+    aff: 5, sleep: diff.sleepStart, combo: 0, best: 0, amae: 0,
+    deck: buildDeck(m.turns), history: [], over: null,
+    eventAt: shuffle(slots).slice(0, diff.events),
+    eventPool: shuffle(MOOD_EVENTS), eventDone: 0, eventHit: 0,
+    pendingEvent: false, inEvent: false, kissDone: false, pendingKiss: false,
+    bedDone: false, pendingBed: false, bedChoice: "", pendingDialect: false
+  };
+  $("historyBox").hidden = true;
+  $("historyList").innerHTML = "";
+  $("copiedMsg").textContent = "";
+  showScreen("game");
+  renderTurn();
+}
+function renderTurn(){
+  var item = game.deck[game.turn];
+  updateHUD();
+  $("speakerTag").textContent = item.tag;
+  var bq = pov === "boy" ? BOY_Q[item.q] : null;
+  $("bubble").className = "bubble";
+  $("bubble").textContent = "「" + (bq ? bq[0] : item.q) + "」";
+  $("bubbleSub").className = "bubble-sub";
+  $("bubbleSub").textContent = bq ? bq[1] : item.sub;
+  $("reactionArea").hidden = true;
+  $("choiceArea").hidden = false;
+  var box = $("choices");
+  box.className = "choices";
+  box.innerHTML = "";
+  var pool = item.c.slice();
+  if (pov === "boy" && BOY_EXTRA[item.q]) pool = pool.concat(BOY_EXTRA[item.q]);
+  shuffle(pool).forEach(function(choice){
+    var shown = choice.slice();
+    shown[6] = choice[0];
+    shown[0] = povText(choice[0]);
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "choice";
+    b.textContent = shown[0];
+    b.addEventListener("click", function(){ choose(item, shown); });
+    box.appendChild(b);
+  });
+}
+function choose(item, choice){
+  var holdBack = pov === "boy" && (choice[6] || choice[0]) === "眠いなら寝てください。帰ります" && Math.random() < 0.10;
+  var toBed = pov === "boy" && (choice[6] || choice[0]) === "お兄さんこそ。酔った俺を連れ込んだあとの覚悟できてる？";
+  var dialectAsk = pov === "boy" && (choice[6] || choice[0]) === "じゃあさ、喘ぐときはどんな言葉が出るの？" && Math.random() < 0.10;
+  var d = choice[1], g = choice[2] + 9; /* 夜が更ける分、眠気+9（最良の答えでも+1、退屈な答えで大きく上がる） */
+  var isBest = d >= 10;
+  var comboBonus = 0;
+  if (isBest){
+    game.combo += 1;
+    game.best += 1;
+    if (game.combo >= 2) comboBonus = 2;
+    if (choice[5] === "amae") game.amae += 1;
+  } else {
+    game.combo = 0;
+  }
+  game.aff += d + comboBonus;
+  game.sleep = clamp(game.sleep + g, 0, 100);
+  game.history.push("第" + (game.turn + 1) + "ターン：好感度" + (d + comboBonus >= 0 ? "+" : "") + (d + comboBonus) + "／眠気" + (g >= 0 ? "+" : "") + g + (holdBack ? "（引き止めイベント）" : toBed ? "（ベッドイベントへ）" : dialectAsk ? "（方言イベントへ）" : ""));
+  $("historyBox").hidden = false;
+  var li = document.createElement("li");
+  li.textContent = game.history[game.history.length - 1] + "「" + choice[0] + "」";
+  $("historyList").appendChild(li);
+
+  updateHUD();
+  var br = pov === "boy" ? BOY_R[choice[6] || choice[0]] : null;
+  $("speakerTag").textContent = "反応";
+  $("bubble").textContent = "「" + (br ? br[0] : choice[3]) + "」";
+  $("bubbleSub").className = "bubble-sub action";
+  $("bubbleSub").textContent = br ? br[1] : (choice[4] || "");
+  $("yourLine").textContent = choice[0];
+  var badge = $("deltaBadge");
+  var total = d + comboBonus;
+  badge.textContent = "好感度 " + (total >= 0 ? "+" : "") + total;
+  badge.className = "delta " + (total > 0 ? "up" : total < 0 ? "down" : "flat");
+  $("sleepBadge").textContent = "眠気 " + (g >= 0 ? "+" : "") + g;
+  $("comboText").textContent = comboBonus ? ("コンボ ×" + game.combo + "（ボーナス+2）") : (isBest && game.combo === 1 ? "刺さった……！" : "");
+  if (holdBack){
+    $("speakerTag").textContent = "引き止めイベント";
+    $("bubble").textContent = "「待って、お願い行かないで。……眠いのは本当だけど、君がいなくなったらもっと寂しくなっちゃう。隣、いてよ」";
+    $("bubbleSub").textContent = "立ち上がりかけた君の袖を掴み、眠そうな目で見上げた。指先が、離すまいと少しだけ強く袖を握っている。";
+    $("comboText").textContent = "引き止められた……！";
+    burstHearts(6);
+  }
+  if (toBed){
+    $("speakerTag").textContent = "特別イベント ― ベッド";
+    $("comboText").textContent = "ベッドにもつれ込んだ……！";
+  }
+  $("choiceArea").hidden = true;
+  $("reactionArea").hidden = false;
+
+  if (isBest) burstHearts(10);
+  if (d < 0){
+    var v = $("visual");
+    v.classList.remove("shake");
+    void v.offsetWidth;
+    v.classList.add("shake");
+  }
+  if (toBed){ game.over = null; game.pendingBed = true; } /* 終了判定はベッドイベントのあと */
+  else if (dialectAsk){ game.over = null; game.pendingDialect = true; } /* 終了判定は方言イベントのあと */
+  else if (game.sleep >= 100) game.over = "sleep";
+  else if (game.aff <= -15) game.over = "cold";
+  else if (game.aff >= game.goal) game.over = "clear";
+  else if (game.turn + 1 >= game.turns) game.over = "end";
+  game.pendingEvent = !game.over && game.eventAt.indexOf(game.turn) !== -1;
+  queueKiss();
+  $("nextBtn").textContent = toBed ? "ベッドの上で" : game.over ? "夜明けを迎える" : "次へ";
+}
+function queueKiss(){
+  if (pov === "boy" && !game.kissDone && !game.over && game.turn >= 3 &&
+      game.turn + 1 < game.turns && game.aff >= 55){
+    game.pendingKiss = true;
+  }
+}
+function nextTurn(){
+  if (game.over){ showResult(); return; }
+  if (game.pendingBed){
+    game.pendingBed = false;
+    renderBed();
+    return;
+  }
+  if (game.pendingDialect){
+    game.pendingDialect = false;
+    renderDialect();
+    return;
+  }
+  if (game.pendingEvent){
+    game.pendingEvent = false;
+    renderEvent();
+    return;
+  }
+  if (game.pendingKiss){
+    game.pendingKiss = false;
+    renderKiss();
+    return;
+  }
+  game.turn += 1;
+  renderTurn();
+}
+function renderEvent(){
+  var ev = game.eventPool[game.eventDone % game.eventPool.length];
+  var correct = ev.c[Math.floor(Math.random() * ev.c.length)]; /* 刺さる答えはその夜の気分次第 */
+  game.inEvent = true;
+  updateHUD();
+  $("speakerTag").textContent = "気まぐれイベント";
+  $("bubble").className = "bubble event";
+  $("bubble").textContent = "「" + ev.q + "」";
+  $("bubbleSub").className = "bubble-sub";
+  $("bubbleSub").textContent = "合間の気まぐれ。今夜お兄さんの心に刺さる答えは、気分次第で変わる。理屈じゃ読めない。";
+  $("reactionArea").hidden = true;
+  $("choiceArea").hidden = false;
+  var box = $("choices");
+  box.className = "choices event";
+  box.innerHTML = "";
+  shuffle(ev.c).forEach(function(text){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "choice";
+    b.textContent = text;
+    b.addEventListener("click", function(){ chooseEvent(ev, text, text === correct); });
+    box.appendChild(b);
+  });
+  if (pov === "boy" && ev.q === "席、どこに座り直そうか。今日の俺の落ち着く場所、当ててみて？" &&
+      game.aff > game.goal * 0.8){
+    var hb = document.createElement("button");
+    hb.type = "button";
+    hb.className = "choice";
+    hb.textContent = "お兄さんの家";
+    hb.addEventListener("click", function(){ renderHome(ev); });
+    box.appendChild(hb);
+  }
+  if (pov === "boy" && ev.q === "ふぁ……眠気覚ましに何する？ 今の俺に効くやつ、選んでみて？" &&
+      game.aff >= game.goal * 0.8){
+    var kb = document.createElement("button");
+    kb.type = "button";
+    kb.className = "choice";
+    kb.textContent = "乱暴にキスをする";
+    kb.addEventListener("click", function(){ chooseRoughKiss(ev); });
+    box.appendChild(kb);
+  }
+}
+function chooseEvent(ev, text, hit){
+  game.inEvent = false;
+  game.eventDone += 1;
+  var d = hit ? 8 : 0;
+  var g = hit ? -6 : 3;
+  if (hit) game.eventHit += 1;
+  game.aff += d;
+  game.sleep = clamp(game.sleep + g, 0, 100);
+  game.history.push("気まぐれイベント：好感度" + (d >= 0 ? "+" : "") + d + "／眠気" + (g >= 0 ? "+" : "") + g);
+  $("historyBox").hidden = false;
+  var li = document.createElement("li");
+  li.textContent = game.history[game.history.length - 1] + "「" + text + "」";
+  $("historyList").appendChild(li);
+  updateHUD();
+  $("speakerTag").textContent = "反応";
+  $("bubble").className = "bubble";
+  var be = pov === "boy" ? BOY_EVENT[ev.q] : null;
+  $("bubble").textContent = "「" + (be ? (hit ? be[0] : be[1]) : (hit ? ev.hit : ev.miss)) + "」";
+  $("bubbleSub").className = "bubble-sub action";
+  $("bubbleSub").textContent = be ? (hit ? be[2] : be[3]) : (hit ? ev.actHit : ev.actMiss);
+  $("yourLine").textContent = text;
+  var badge = $("deltaBadge");
+  badge.textContent = "好感度 " + (d >= 0 ? "+" : "") + d;
+  badge.className = "delta " + (d > 0 ? "up" : "flat");
+  $("sleepBadge").textContent = "眠気 " + (g >= 0 ? "+" : "") + g;
+  $("comboText").textContent = hit ? "気まぐれイベント成功！" : "今夜の気分とは合わなかった……";
+  $("choiceArea").hidden = true;
+  $("reactionArea").hidden = false;
+  if (hit) burstHearts(10);
+  if (game.sleep >= 100) game.over = "sleep";
+  else if (game.aff <= -15) game.over = "cold";
+  else if (game.aff >= game.goal) game.over = "clear";
+  queueKiss();
+  $("nextBtn").textContent = game.over ? "夜明けを迎える" : "次へ";
+}
+function renderHome(ev){
+  updateHUD();
+  $("speakerTag").textContent = "特別イベント ― お兄さんの家";
+  $("bubble").className = "bubble event";
+  $("bubble").textContent = "「本当に来るの？」";
+  $("bubbleSub").className = "bubble-sub";
+  $("bubbleSub").textContent = "席の答えに目を見開き、真剣な顔で君を見つめた。袖を掴む指先が、少しだけ震えている。";
+  $("reactionArea").hidden = true;
+  $("choiceArea").hidden = false;
+  var box = $("choices");
+  box.className = "choices";
+  box.innerHTML = "";
+  [["行くよ", true], ["やっぱやめとく", false]].forEach(function(opt){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "choice";
+    b.textContent = opt[0];
+    b.addEventListener("click", function(){ chooseHome(ev, opt[1]); });
+    box.appendChild(b);
+  });
+}
+function chooseHome(ev, go){
+  game.inEvent = false;
+  game.eventDone += 1;
+  var d = go ? 10 : 0;
+  var g = go ? -6 : 0;
+  if (go) game.eventHit += 1;
+  game.aff += d;
+  game.sleep = clamp(game.sleep + g, 0, 100);
+  game.history.push("気まぐれイベント（お兄さんの家）：好感度" + (d >= 0 ? "+" : "") + d + "／眠気" + (g >= 0 ? "+" : "") + g);
+  $("historyBox").hidden = false;
+  var li = document.createElement("li");
+  li.textContent = game.history[game.history.length - 1] + "「" + (go ? "行くよ" : "やっぱやめとく") + "」";
+  $("historyList").appendChild(li);
+  updateHUD();
+  $("speakerTag").textContent = "反応";
+  $("bubble").className = "bubble";
+  $("bubble").textContent = go
+    ? "「……本当に来るんだ。じゃあ今夜は帰さないよ？ 俺の家に、君の席も作っちゃうから」"
+    : "「……そっか。じゃあ今日はここで、もうちょっとだけ隣にいて？ それなら、いいよね？」";
+  $("bubbleSub").className = "bubble-sub action";
+  $("bubbleSub").textContent = go
+    ? "袖を掴んだまま立ち上がり、耳を赤くして君の手を引いた。"
+    : "名残惜しそうに袖を離し、隣の席をぽんぽんと叩いた。";
+  $("yourLine").textContent = go ? "行くよ" : "やっぱやめとく";
+  var badge = $("deltaBadge");
+  badge.textContent = "好感度 " + (d >= 0 ? "+" : "") + d;
+  badge.className = "delta " + (d > 0 ? "up" : "flat");
+  $("sleepBadge").textContent = "眠気 " + (g >= 0 ? "+" : "") + g;
+  $("comboText").textContent = go ? "お兄さんの家へ……！" : "好感度変化なし";
+  $("choiceArea").hidden = true;
+  $("reactionArea").hidden = false;
+  if (go) burstHearts(12);
+  if (game.sleep >= 100) game.over = "sleep";
+  else if (game.aff <= -15) game.over = "cold";
+  else if (game.aff >= game.goal) game.over = "clear";
+  queueKiss();
+  $("nextBtn").textContent = game.over ? "夜明けを迎える" : "次へ";
+}
+function chooseRoughKiss(ev){
+  game.inEvent = false;
+  game.eventDone += 1;
+  game.eventHit += 1;
+  game.kissDone = true;
+  game.pendingKiss = false;
+  var d = 10;
+  var g = -8;
+  game.aff += d;
+  game.sleep = clamp(game.sleep + g, 0, 100);
+  game.history.push("気まぐれイベント（眠気覚ましのキス）：好感度+" + d + "／眠気" + g);
+  $("historyBox").hidden = false;
+  var li = document.createElement("li");
+  li.textContent = game.history[game.history.length - 1] + "「乱暴にキスをする」";
+  $("historyList").appendChild(li);
+  updateHUD();
+  $("speakerTag").textContent = "反応";
+  $("bubble").className = "bubble";
+  $("bubble").textContent = "「んっ……！？ 待って、乱暴……。……目、覚めちゃったじゃん。……もう一回、してもいいよ？ 今度は俺からするから」";
+  $("bubbleSub").className = "bubble-sub action";
+  $("bubbleSub").textContent = "唇を奪われて目を見開き、すぐに君の背中に手を回して引き寄せた。眠そうだった目が、熱く潤んでいる。";
+  $("yourLine").textContent = "乱暴にキスをする";
+  var badge = $("deltaBadge");
+  badge.textContent = "好感度 +" + d;
+  badge.className = "delta up";
+  $("sleepBadge").textContent = "眠気 " + g;
+  $("comboText").textContent = "眠気、吹き飛んだ……！";
+  $("choiceArea").hidden = true;
+  $("reactionArea").hidden = false;
+  burstHearts(14);
+  if (game.sleep >= 100) game.over = "sleep";
+  else if (game.aff <= -15) game.over = "cold";
+  else if (game.aff >= game.goal) game.over = "clear";
+  $("nextBtn").textContent = game.over ? "夜明けを迎える" : "次へ";
+}
+function renderDialect(){
+  updateHUD();
+  $("speakerTag").textContent = "特別イベント ― 方言";
+  $("bubble").className = "bubble event";
+  $("bubble").textContent = "「……本当に聞きたいの？」";
+  $("bubbleSub").className = "bubble-sub";
+  $("bubbleSub").textContent = "声をさらに落とし、耳元で囁くように聞いてきた。視線から逃げられない。";
+  $("reactionArea").hidden = true;
+  $("choiceArea").hidden = false;
+  var box = $("choices");
+  box.className = "choices";
+  box.innerHTML = "";
+  [["はい", true], ["いいえ", false]].forEach(function(opt){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "choice";
+    b.textContent = opt[0];
+    b.addEventListener("click", function(){ chooseDialect(opt[1]); });
+    box.appendChild(b);
+  });
+}
+function chooseDialect(yes){
+  var d = yes ? 8 : 0;
+  var g = yes ? -4 : 0;
+  game.aff += d;
+  game.sleep = clamp(game.sleep + g, 0, 100);
+  game.history.push("特別イベント（方言）：好感度" + (d >= 0 ? "+" : "") + d + "／眠気" + (g >= 0 ? "+" : "") + g);
+  $("historyBox").hidden = false;
+  var li = document.createElement("li");
+  li.textContent = game.history[game.history.length - 1] + "「" + (yes ? "はい" : "いいえ") + "」";
+  $("historyList").appendChild(li);
+  updateHUD();
+  $("speakerTag").textContent = "反応";
+  $("bubble").className = "bubble";
+  $("bubble").textContent = yes
+    ? "「………ここは、だめだから、あとでね」"
+    : "「……そっか。じゃあ、この話はここまで。……気になったら、また聞いて？」";
+  $("bubbleSub").className = "bubble-sub action";
+  $("bubbleSub").textContent = yes
+    ? "耳まで赤くして君の袖を掴み、約束するように小指を絡めた。あとで、がいつなのかは聞けなかった。"
+    : "少しだけ名残惜しそうに笑い、グラスを持ち直した。距離は、まだ近いまま。";
+  $("yourLine").textContent = yes ? "はい" : "いいえ";
+  var badge = $("deltaBadge");
+  badge.textContent = "好感度 " + (d >= 0 ? "+" : "") + d;
+  badge.className = "delta " + (d > 0 ? "up" : "flat");
+  $("sleepBadge").textContent = "眠気 " + (g >= 0 ? "+" : "") + g;
+  $("comboText").textContent = yes ? "あとでね、と約束した……！" : "好感度変化なし";
+  $("choiceArea").hidden = true;
+  $("reactionArea").hidden = false;
+  if (yes) burstHearts(12);
+  if (game.sleep >= 100) game.over = "sleep";
+  else if (game.aff <= -15) game.over = "cold";
+  else if (game.aff >= game.goal) game.over = "clear";
+  else if (game.turn + 1 >= game.turns) game.over = "end";
+  $("nextBtn").textContent = game.over ? "夜明けを迎える" : "次へ";
+}
+function renderKiss(){
+  updateHUD();
+  $("speakerTag").textContent = "特別イベント ― キス";
+  $("bubble").className = "bubble event";
+  $("bubble").textContent = "「あのさ、キス、してもいい？ ……嫌なら、今のうちに逃げて？ 俺、結構本気だから」";
+  $("bubbleSub").className = "bubble-sub";
+  $("bubbleSub").textContent = "グラスを置いて身を寄せ、唇が触れる寸前で止まった。熱い息がかかる距離で、君の答えを待っている。";
+  $("reactionArea").hidden = true;
+  $("choiceArea").hidden = false;
+  var box = $("choices");
+  box.className = "choices event";
+  box.innerHTML = "";
+  shuffle(KISS_CHOICES).forEach(function(opt){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "choice";
+    b.textContent = opt[0];
+    b.addEventListener("click", function(){ chooseKiss(opt); });
+    box.appendChild(b);
+  });
+}
+function chooseKiss(opt){
+  game.kissDone = true;
+  var d = opt[1], g = opt[2];
+  game.aff += d;
+  game.sleep = clamp(game.sleep + g, 0, 100);
+  game.history.push("特別イベント（キス）：好感度+" + d + "／眠気" + g);
+  $("historyBox").hidden = false;
+  var li = document.createElement("li");
+  li.textContent = game.history[game.history.length - 1] + "「" + opt[0] + "」";
+  $("historyList").appendChild(li);
+  updateHUD();
+  $("speakerTag").textContent = "反応";
+  $("bubble").className = "bubble";
+  $("bubble").textContent = "「" + opt[3] + "」";
+  $("bubbleSub").className = "bubble-sub action";
+  $("bubbleSub").textContent = opt[4];
+  $("yourLine").textContent = opt[0];
+  var badge = $("deltaBadge");
+  badge.textContent = "好感度 +" + d;
+  badge.className = "delta up";
+  $("sleepBadge").textContent = "眠気 " + g;
+  $("comboText").textContent = "特別イベント ― キス";
+  $("choiceArea").hidden = true;
+  $("reactionArea").hidden = false;
+  burstHearts(14);
+  if (game.sleep >= 100) game.over = "sleep";
+  else if (game.aff <= -15) game.over = "cold";
+  else if (game.aff >= game.goal) game.over = "clear";
+  $("nextBtn").textContent = game.over ? "夜明けを迎える" : "次へ";
+}
+/* ベッドイベント：好感度の変化は選択肢ごとにランダム */
+var BED_CHOICES = [
+ {text:"このままお兄さんを抱く", min:-3, max:15, sleep:-8},
+ {text:"添い寝だけする", min:3, max:9, sleep:-3}
+];
+function renderBed(){
+  updateHUD();
+  $("speakerTag").textContent = "特別イベント ― ベッド";
+  $("bubble").className = "bubble event";
+  $("bubble").textContent = "「……ねえ、どうしたい？ 俺はもう、君の好きにしていいよ」";
+  $("bubbleSub").className = "bubble-sub";
+  $("bubbleSub").textContent = "ベッドの上、至近距離で見つめ合っている。彼の手が、君のシャツを掴んで離さない。";
+  $("reactionArea").hidden = true;
+  $("choiceArea").hidden = false;
+  var box = $("choices");
+  box.className = "choices";
+  box.innerHTML = "";
+  BED_CHOICES.forEach(function(opt){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "choice";
+    b.textContent = opt.text;
+    b.addEventListener("click", function(){ chooseBed(opt); });
+    box.appendChild(b);
+  });
+}
+function chooseBed(opt){
+  game.bedDone = true;
+  game.bedChoice = opt.text;
+  var d = opt.min + Math.floor(Math.random() * (opt.max - opt.min + 1));
+  var g = opt.sleep;
+  var line, act;
+  if (opt.text === "このままお兄さんを抱く"){
+    if (d >= 11){
+      line = "……やっばぁ。君に抱かれるの、こんなに気持ちいいんだ。……もう離したくないなぁ。今夜は俺、君のものだよ";
+      act = "シャツを掴んだ手が背中に回り、首筋に顔を埋めて熱い息を漏らした。";
+    } else if (d >= 5){
+      line = "……ん、優しいね。君に抱かれると、安心して眠くなっちゃう。……でも、まだ寝ないよ？ もっと近くにいて";
+      act = "腕の中で指を絡め、額を君の肩に預けた。";
+    } else {
+      line = "待って待って、急すぎるじゃん……。……嫌じゃないけど、心の準備がさぁ。もうちょっと優しくして？";
+      act = "耳まで赤くして、君の袖を掴んだまま少しだけ身を引いた。";
+    }
+  } else {
+    game.amae += 1;
+    if (d >= 7){
+      line = "……添い寝だけ、かぁ。……うん、それもいいね。君の隣、こんなに落ち着くんだ。朝までこのままいてよ";
+      act = "君の肩に頭を預け、袖を掴んだまま目を閉じた。寝息が、少しずつ穏やかになっていく。";
+    } else {
+      line = "……そっか、添い寝だけね。……ちょっと物足りないけど、君が隣にいるだけで嬉しいなぁ";
+      act = "名残惜しそうに指先を触れさせ、隣で小さく笑った。";
+    }
+  }
+  game.aff += d;
+  game.sleep = clamp(game.sleep + g, 0, 100);
+  game.history.push("特別イベント（ベッド）：好感度" + (d >= 0 ? "+" : "") + d + "／眠気" + g);
+  $("historyBox").hidden = false;
+  var li = document.createElement("li");
+  li.textContent = game.history[game.history.length - 1] + "「" + opt.text + "」";
+  $("historyList").appendChild(li);
+  updateHUD();
+  $("speakerTag").textContent = "反応";
+  $("bubble").className = "bubble";
+  $("bubble").textContent = "「" + line + "」";
+  $("bubbleSub").className = "bubble-sub action";
+  $("bubbleSub").textContent = act;
+  $("yourLine").textContent = opt.text;
+  var badge = $("deltaBadge");
+  badge.textContent = "好感度 " + (d >= 0 ? "+" : "") + d;
+  badge.className = "delta " + (d > 0 ? "up" : d < 0 ? "down" : "flat");
+  $("sleepBadge").textContent = "眠気 " + g;
+  $("comboText").textContent = "特別イベント ― ベッド";
+  $("choiceArea").hidden = true;
+  $("reactionArea").hidden = false;
+  if (d >= 8) burstHearts(14);
+  if (d < 0){
+    var v = $("visual");
+    v.classList.remove("shake");
+    void v.offsetWidth;
+    v.classList.add("shake");
+  }
+  if (game.sleep >= 100) game.over = "sleep";
+  else if (game.aff <= -15) game.over = "cold";
+  else if (game.aff >= game.goal) game.over = "clear";
+  else if (game.turn + 1 >= game.turns) game.over = "end";
+  $("nextBtn").textContent = game.over ? "夜明けを迎える" : "次へ";
+}
+function showResult(){
+  var kind = game.over;
+  var turnsUsed = game.turn + 1;
+  var rank = null, kicker = "結果", line = "", desc = "";
+  if (kind === "sleep"){
+    kicker = "BAD END ― 寝落ち";
+    line = "「ふぁ……今日はこのまま寝ちゃおっかな〜……」";
+    desc = "客人を出迎えもてなす気が失せてしまったのか、渚トラウトの眠気が限界に達したようだ。\n\n" +
+      "独り言のように零すと、カウンターに突っ伏して、すやすや寝息を立て始めた。\n" +
+      "君は必要な分のお勘定だけをテーブルの上に置いて、起こさないように一人で店を出ることにした。\n" +
+      "看板もCLOSEDに変えておく。お兄さんの心の琴線に触れることができなかったようだ。\n\n" +
+      "君はもうお店を訪れることはなかった。";
+  } else if (kind === "cold"){
+    kicker = "BAD END ― 閉店";
+    line = "「まっずい……今日はもう閉店にしよっかなぁ」";
+    desc = "好感度が底を打った。渚トラウトはグラスを置き、店の明かりを落とした。\nお兄さんの笑顔は、誰にでも向くわけじゃないのだ。";
+  } else if (kind === "clear" && game.amae >= 4){
+    rank = "★";
+    kicker = "隠しED ― お兄さんを休ませて";
+    line = pov === "boy"
+      ? "「……今日は、お兄さんじゃなくていいんだよね。じゃあ、肩貸して」"
+      : "「……今日は、お兄さんじゃなくていいんだよね。じゃあ、膝貸して」";
+    desc = "君は一度も「お兄さん」を求めず、素のトラウトを受け止め続けた。\n" +
+      (pov === "boy"
+        ? "いつも誰かを楽しませる側だった彼が、君の肩に頭を預けて、初めて隣で目を閉じた。目を閉じる直前、彼は君の袖を掴んで離さなかった。甘える男の色気に、君はしばらく動けなかった。そのままベッドへ運ばれ、添い寝の腕の中で朝まで離してもらえなかった。\n"
+        : "いつも誰かを楽しませる側だった彼が、君の膝に頭を預けて、初めて隣で目を閉じた。\n") +
+      "これは常連でも飲み仲間でもない。甘えさせてあげた者だけが辿り着ける結末。";
+  } else if (kind === "clear"){
+    var left = game.turns - turnsUsed;
+    rank = left >= 3 ? "S" : left >= 1 ? "A" : "B";
+    kicker = "CLEAR ― 隣の席の人";
+    if (rank === "A"){
+      line = "「ね、あなたのために隣の席空けておいたんだ。だから……ね？」";
+      desc = "夜明け前に、渚トラウトの心を揺らすことができた。\n" +
+        "少し照れながら、彼は君と肩を並べて名残惜しそうにカップへと最後の一杯を注いで乾杯する。自然と視線が絡みあい、グラスを持っていない手の指と指が絡まって行く。\n\n" +
+        "お兄さんの隣の席は、もう予約済みだ。" +
+        (pov === "boy" ? "\n耳元で「帰したくないなぁ」と囁かれ、君はグラスを置くタイミングを失った。" : "");
+    } else if (rank === "B"){
+      line = "「俺の隣さぁ、ずっと空いてるんだ。……そのままにしとくから、座っていてくれない？」";
+      desc = "夜明けを待つ前に、トラウトの心の隙間に入り込めた。\n" +
+        "慣れない雰囲気にまだ照れた様子で彼は君の肩に自分の私服のデニムジャケットをかけ、最後の一杯を注ぐ。酒と歌のお兄さんの隣には、もう君がいる。" +
+        (pov === "boy" ? "\nジャケットをかけた手が、そのまま君の肩に残った。耳元で低く笑う声に、夜明けまでの距離がぐっと縮んだ。" : "");
+    } else {
+    line = pov === "boy"
+      ? "「……今日は帰さないよ。俺の部屋に来て。隣も、ベッドも、君の席だから」"
+      : "「隣、空いてるよ。……ずっと空けとくから、座ってて」";
+    desc = "夜明け前に、渚トラウトの心を射止めた。\n" +
+      (pov === "boy"
+        ? "店の明かりを落とし、彼は君の手を引いて自分の部屋へ連れ込んだ。ぬいぐるみたちが見守るベッドへもつれ込むように倒れ込むと、シャツの襟元を緩めた彼が耳元で低く笑う。\n「……覚悟、できてるって言ったよね？」\n指を絡め、唇を重ね、朝まで離さないと抱き寄せられた。酒と歌のお兄さんの隣は、もう君だけの席だ。"
+        : "少し照れながら、彼は君の肩に自分のジャケットを掛けて、最後の一杯を注ぐ。酒と歌のお兄さんの隣は、もう君の席だ。");
+    }
+  } else if (game.aff >= game.goal * 0.7){
+    rank = "C";
+    kicker = "惜敗 ― また来てね";
+    line = "「悪くない夜だったなぁ。また来てね、席空けとくから」";
+    desc = "あと少しで届いた。夜明けが、ふたりを引き離した。\nだが君の席は空いている。" +
+      (pov === "boy" ? "帰り際、袖を掴まれて「明日はもっと近くに座ってね」と囁かれた。次の夜こそ、隣を掴んでみせよう。" : "次の夜こそ、射止めてみせよう。");
+  } else if (game.aff >= game.goal * 0.4){
+    rank = "D";
+    kicker = "未完 ― 常連さん";
+    line = "「常連さん認定とさせていただく。……それだけ、かなぁ」";
+    desc = "常連としては迎えられたが、それ以上にはなれなかった。\nお兄さんの心は、無難な言葉では開かない。" +
+      (pov === "boy" ? "\n帰り際、耳元で「もっと欲張ってくれたら、俺も本気出しちゃうのに」と囁かれた。まだ、隣の席は遠い。" : "");
+  } else {
+    rank = "E";
+    kicker = "失敗 ― いくラ〜";
+    line = "「またね～ぼなせら～。……あ～、あの子の名前って何だっけ？ねー誰かわかる？」";
+    desc = "夜明けを待つこともなく、君の存在はお兄さんの記憶からは抹消された。\n" +
+      "お兄さんの隣の席には、大人の女の人が貸し切ってしまっている。\n" +
+      "お兄さんの手が女の人の腰に回るまで、そう時間は必要ないだろう。";
+  }
+  $("resultKicker").textContent = kicker;
+  var rb = $("rankBadge");
+  rb.hidden = !rank;
+  rb.textContent = rank || "";
+  $("resultLine").textContent = line;
+  $("resultDesc").textContent = desc;
+  var stats = [
+    ["視点", POV_LABELS[pov]],
+    ["モード", MODES[mode].label],
+    ["好感度", game.aff + " / " + game.goal],
+    ["眠気", game.sleep + " / 100"],
+    ["使ったターン", turnsUsed + " / " + game.turns],
+    ["刺さった答え", game.best + " 回"],
+    ["甘えさせた回数", game.amae + " 回"],
+    ["気まぐれイベント", game.eventDone ? (game.eventHit + " / " + game.eventDone + " 回成功") : "なし"]
+  ];
+  if (pov === "boy") stats.push(["特別イベント", game.kissDone ? "キスした" : "なし"]);
+  if (pov === "boy" && game.bedDone) stats.push(["ベッドイベント", game.bedChoice]);
+  $("resultStats").innerHTML = stats.map(function(s){
+    return "<div class='stat'><small>" + s[0] + "</small><b>" + s[1] + "</b></div>";
+  }).join("");
+  game.resultText = "渚トラウト口説きゲーム お試し版（" + POV_LABELS[pov] + "・難易度" + POV_DIFF[pov].label + "・" + MODES[mode].label + "）\n" +
+    kicker + (rank ? " ランク" + rank : "") + "\n" +
+    "好感度 " + game.aff + "/" + game.goal + "・眠気 " + game.sleep + "/100・" + turnsUsed + "ターン";
+  if (kind === "clear") burstHearts(18);
+  showScreen("result");
+}
+
+document.querySelectorAll(".pov").forEach(function(b){
+  b.addEventListener("click", function(){
+    pov = b.getAttribute("data-pov");
+    document.querySelectorAll(".pov").forEach(function(x){
+      x.setAttribute("aria-pressed", x === b ? "true" : "false");
+    });
+    updateModeGoals();
+  });
+});
+updateModeGoals();
+document.querySelectorAll(".mode").forEach(function(b){
+  b.addEventListener("click", function(){
+    mode = b.getAttribute("data-mode");
+    document.querySelectorAll(".mode").forEach(function(x){
+      x.setAttribute("aria-pressed", x === b ? "true" : "false");
+    });
+  });
+});
+$("startBtn").addEventListener("click", startGame);
+$("nextBtn").addEventListener("click", nextTurn);
+$("retryBtn").addEventListener("click", startGame);
+$("quitBtn").addEventListener("click", function(){ showScreen("title"); });
+$("toTitleBtn").addEventListener("click", function(){ showScreen("title"); });
+$("copyBtn").addEventListener("click", function(){
+  var text = game && game.resultText ? game.resultText : "";
+  function done(){ $("copiedMsg").textContent = "コピーしました。チャットに貼って自慢してね。"; }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+  } else { fallback(); }
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); done(); }
+    catch (e) { $("copiedMsg").textContent = text; }
+    document.body.removeChild(ta);
+  }
+});
+</script>
+</body>
+</html>
