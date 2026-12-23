@@ -1,0 +1,1046 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>わかりあう手札</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e9eff0;
+    --bg2:#dfe9ea;
+    --surface:#fdfcf8;
+    --surface2:#f2f4ef;
+    --ink:#1d2b3a;
+    --ink2:#54626f;
+    --line:#c9d4d4;
+    --teal:#17685f;
+    --teal-strong:#0f524b;
+    --teal-soft:#dcebe6;
+    --fact:#3d6ea5;
+    --fact-soft:#e1ebf5;
+    --feel:#c9503c;
+    --feel-soft:#f9e6e0;
+    --req:#b07d14;
+    --req-soft:#f6ecd4;
+    --gold:#c98a1b;
+    --shadow:0 10px 28px rgba(23,50,66,.14);
+    --shadow-sm:0 3px 10px rgba(23,50,66,.12);
+    --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1a26;
+      --bg2:#0a141f;
+      --surface:#16283a;
+      --surface2:#1b3047;
+      --ink:#e9eff3;
+      --ink2:#a7b6c2;
+      --line:#2c4359;
+      --teal:#3fae9f;
+      --teal-strong:#57c2b2;
+      --teal-soft:#173a3c;
+      --fact:#7fa8cf;
+      --fact-soft:#1d344d;
+      --feel:#e88a76;
+      --feel-soft:#44271f;
+      --req:#dcb45e;
+      --req-soft:#3d3319;
+      --gold:#dcb45e;
+      --shadow:0 10px 28px rgba(0,0,0,.45);
+      --shadow-sm:0 3px 10px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(ellipse 90% 55% at 50% -10%, var(--bg2), transparent 70%),
+      radial-gradient(circle at 12% 88%, var(--teal-soft), transparent 42%),
+      var(--bg);
+    min-height:100dvh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+    line-height:1.65;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:20px 16px 64px}
+  h1,h2,h3{font-family:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;line-height:1.35;margin:0}
+  button{font:inherit;cursor:pointer;min-height:44px}
+  button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{
+    outline:3px solid var(--teal);outline-offset:2px;
+  }
+  textarea,input[type="text"]{
+    font:inherit;color:var(--ink);background:var(--surface);
+    border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;width:100%;
+  }
+  textarea{resize:vertical;line-height:1.7}
+  textarea::placeholder,input::placeholder{color:var(--ink2);opacity:.75}
+
+  /* ---------- header status ---------- */
+  .statusbar{
+    position:sticky;top:10px;z-index:20;
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    padding:8px 12px;box-shadow:var(--shadow-sm);margin-bottom:18px;
+  }
+  .statusbar .round{font-weight:700;font-size:.92rem;white-space:nowrap}
+  .dots{display:inline-flex;gap:5px;vertical-align:middle;margin-left:6px}
+  .dots i{width:9px;height:9px;border-radius:50%;background:var(--line);display:inline-block}
+  .dots i.on{background:var(--teal)}
+  .dots i.done{background:var(--gold)}
+  .scorebox{margin-left:auto;text-align:right;line-height:1.15}
+  .scorebox .lbl{font-size:.68rem;color:var(--ink2);font-weight:700;letter-spacing:.06em}
+  .scorebox .val{font-family:"Zen Old Mincho",serif;font-size:1.45rem;font-weight:900;color:var(--teal-strong)}
+  .scorebox .val small{font-size:.8rem;font-weight:700}
+  .statusbar .tools{display:flex;gap:6px;flex-wrap:wrap}
+  .toolbtn{
+    min-height:36px;padding:4px 12px;border-radius:999px;font-size:.82rem;font-weight:700;
+    background:var(--surface2);color:var(--ink);border:1px solid var(--line);
+  }
+  .toolbtn:hover{border-color:var(--teal);color:var(--teal-strong)}
+  .handcounts{font-size:.82rem;color:var(--ink2);font-weight:500}
+
+  /* ---------- generic panels & buttons ---------- */
+  .panel{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow-sm);padding:22px 20px;margin-bottom:16px;
+  }
+  .lead{font-size:1.02rem}
+  .muted{color:var(--ink2)}
+  .small{font-size:.86rem}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    border-radius:999px;padding:12px 26px;font-weight:900;font-size:1rem;
+    border:2px solid transparent;transition:transform .12s ease, background .12s ease;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:var(--teal);color:#fff}
+  @media (prefers-color-scheme: dark){.btn-primary{color:#07231f}}
+  .btn-primary:hover{background:var(--teal-strong)}
+  .btn-primary:disabled{background:var(--line);color:var(--ink2);cursor:not-allowed}
+  .btn-ghost{background:transparent;color:var(--teal-strong);border-color:var(--teal)}
+  .btn-ghost:hover{background:var(--teal-soft)}
+  .btn-plain{background:var(--surface2);color:var(--ink);border-color:var(--line)}
+  .btn-plain:hover{border-color:var(--ink2)}
+  .btn-block{display:flex;width:100%}
+  .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .btnrow .btn{flex:1 1 180px}
+  .banner{
+    border-radius:14px;padding:14px 18px;margin-bottom:16px;font-weight:900;text-align:center;
+    font-size:1.08rem;animation:pop .35s ease;
+  }
+  .banner-good{background:var(--teal-soft);color:var(--teal-strong);border:1.5px solid var(--teal)}
+  .banner-neutral{background:var(--surface2);color:var(--ink2);border:1.5px solid var(--line)}
+  @keyframes pop{0%{transform:scale(.94);opacity:0}100%{transform:scale(1);opacity:1}}
+  @media (prefers-reduced-motion: reduce){
+    .banner{animation:none}
+    .btn{transition:none}
+    .fan .fancard{transition:none}
+  }
+  .toast{
+    position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    transform:translateX(-50%) translateY(16px);z-index:60;
+    background:var(--ink);color:var(--bg);font-weight:700;font-size:.92rem;
+    padding:11px 22px;border-radius:999px;box-shadow:var(--shadow);
+    opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;
+    max-width:calc(100vw - 32px);text-align:center;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* ---------- home ---------- */
+  .hero{text-align:center;padding:26px 8px 6px}
+  .hero h1{font-size:clamp(2.1rem,8vw,3.2rem);font-weight:900;letter-spacing:.08em}
+  .hero .sub{margin:10px 0 0;color:var(--ink2);font-weight:500}
+  .fan{position:relative;height:168px;margin:22px auto 4px;max-width:420px}
+  .fancard{
+    position:absolute;left:50%;top:8px;width:128px;height:152px;margin-left:-64px;
+    border-radius:14px;padding:14px 12px;text-align:left;
+    background:var(--surface);border:1.5px solid var(--line);box-shadow:var(--shadow);
+    transition:transform .3s ease;
+  }
+  .fancard .t{font-weight:900;font-size:.9rem;display:flex;align-items:center;gap:6px}
+  .fancard p{margin:10px 0 0;font-size:.86rem;line-height:1.55;font-weight:500}
+  .fancard.c1{transform:rotate(-13deg) translateX(-98px);z-index:1}
+  .fancard.c2{transform:rotate(0deg) translateY(-8px);z-index:3}
+  .fancard.c3{transform:rotate(13deg) translateX(98px);z-index:2}
+  .fan:hover .c1{transform:rotate(-16deg) translateX(-110px)}
+  .fan:hover .c3{transform:rotate(16deg) translateX(110px)}
+  @media (max-width:420px){
+    .fancard{width:112px;height:140px;margin-left:-56px}
+    .fancard.c1{transform:rotate(-13deg) translateX(-76px)}
+    .fancard.c3{transform:rotate(13deg) translateX(76px)}
+    .fan{height:152px}
+  }
+  .steps{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:6px 0 2px}
+  @media (max-width:560px){.steps{grid-template-columns:1fr}}
+  .step{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .step .n{
+    display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;
+    border-radius:50%;background:var(--teal);color:#fff;font-weight:900;font-size:.85rem;margin-bottom:6px;
+  }
+  @media (prefers-color-scheme: dark){.step .n{color:#07231f}}
+  .step h3{font-size:1.02rem;margin-bottom:2px}
+  .step p{margin:0;font-size:.9rem;color:var(--ink2)}
+  .fieldlabel{display:block;font-weight:900;margin:18px 0 8px}
+  .namegrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:480px){.namegrid{grid-template-columns:1fr}}
+  .modegrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:560px){.modegrid{grid-template-columns:1fr}}
+  .modecard{
+    text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:14px;
+    padding:16px;font-weight:500;color:var(--ink);width:100%;
+  }
+  .modecard b{display:block;font-size:1.02rem;margin-bottom:2px}
+  .modecard span{font-size:.88rem;color:var(--ink2)}
+  .modecard.sel{border-color:var(--teal);background:var(--teal-soft)}
+  details.howto{margin-top:14px}
+  details.howto summary{cursor:pointer;font-weight:900;color:var(--teal-strong);padding:8px 0;min-height:36px}
+  details.howto .body{font-size:.92rem;color:var(--ink2)}
+  details.howto li{margin-bottom:4px}
+
+  /* ---------- cards ---------- */
+  .mark{width:14px;height:14px;flex:none;display:inline-block}
+  .type-fact{--tc:var(--fact);--ts:var(--fact-soft)}
+  .type-feel{--tc:var(--feel);--ts:var(--feel-soft)}
+  .type-req{--tc:var(--req);--ts:var(--req-soft)}
+  .playcard{
+    background:var(--surface);border:1.5px solid var(--line);border-top:8px solid var(--tc);
+    border-radius:16px;padding:18px;box-shadow:var(--shadow-sm);text-align:left;width:100%;color:var(--ink);
+  }
+  .playcard .t{font-weight:900;color:var(--tc);display:flex;align-items:center;gap:7px;font-size:.95rem}
+  .playcard .txt{margin-top:8px;font-size:1.08rem;font-weight:500;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+  .playcard.big{padding:26px 24px}
+  .playcard.big .txt{font-size:1.3rem;font-family:"Zen Old Mincho",serif;font-weight:700}
+  button.playcard{cursor:pointer;transition:transform .12s ease,border-color .12s ease}
+  button.playcard:hover{transform:translateY(-3px);border-color:var(--tc)}
+  button.playcard.sel{border-color:var(--tc);background:var(--ts);transform:translateY(-5px);box-shadow:var(--shadow)}
+  .handgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:16px}
+  @media (max-width:480px){.handgrid{grid-template-columns:1fr}}
+  .facedowns{display:flex;gap:6px;margin-top:8px}
+  .facedown{
+    width:34px;height:48px;border-radius:7px;border:1.5px solid var(--line);
+    background:
+      repeating-linear-gradient(45deg, var(--teal-soft) 0 6px, var(--surface2) 6px 12px);
+  }
+
+  /* ---------- edit cards ---------- */
+  .editcard{
+    background:var(--surface);border:1.5px solid var(--line);border-top:8px solid var(--tc);
+    border-radius:16px;padding:14px;margin-bottom:14px;box-shadow:var(--shadow-sm);
+  }
+  .editcard textarea{border:none;background:transparent;padding:6px 2px;font-size:1.05rem}
+  .editcard textarea:focus{outline:none}
+  .editcard:focus-within{border-color:var(--tc)}
+  .typerow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .typebtn{
+    min-height:40px;padding:6px 16px;border-radius:999px;font-weight:900;font-size:.9rem;
+    background:var(--surface2);color:var(--ink2);border:1.5px solid var(--line);
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .typebtn.sel-fact{background:var(--fact-soft);color:var(--fact);border-color:var(--fact)}
+  .typebtn.sel-feel{background:var(--feel-soft);color:var(--feel);border-color:var(--feel)}
+  .typebtn.sel-req{background:var(--req-soft);color:var(--req);border-color:var(--req)}
+  .delbtn{
+    margin-left:auto;min-height:40px;padding:6px 14px;border-radius:999px;font-weight:700;font-size:.85rem;
+    background:transparent;color:var(--ink2);border:1.5px solid var(--line);
+  }
+  .delbtn:hover{color:var(--feel);border-color:var(--feel)}
+
+  /* ---------- handoff / summary ---------- */
+  .handoff{text-align:center;padding:38px 22px}
+  .handoff .who{font-size:clamp(1.7rem,6vw,2.4rem);font-weight:900}
+  .handoff .arrow{font-size:1.6rem;color:var(--teal);margin:6px 0}
+  .codebox{
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.78rem;word-break:break-all;
+    background:var(--surface2);border:1.5px dashed var(--line);border-radius:12px;
+    padding:14px;text-align:left;max-height:130px;overflow:auto;margin:14px 0;
+  }
+  .sumlist{list-style:none;margin:10px 0;padding:0}
+  .sumlist li{
+    border:1px solid var(--line);border-left:8px solid var(--tc);border-radius:12px;
+    padding:12px 14px;margin-bottom:10px;background:var(--surface);
+  }
+  .sumlist .meta{font-size:.82rem;font-weight:900;color:var(--tc)}
+  .sumlist .orig{font-weight:700;margin-top:2px;white-space:pre-wrap;word-break:break-word}
+  .sumlist .para{color:var(--ink2);font-size:.92rem;margin-top:4px;white-space:pre-wrap;word-break:break-word}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .chip{
+    min-height:40px;padding:7px 15px;border-radius:999px;font-size:.88rem;font-weight:700;
+    background:var(--surface2);border:1.5px solid var(--line);color:var(--ink);text-align:left;
+  }
+  .chip:hover{border-color:var(--teal);color:var(--teal-strong)}
+  .bigscore{text-align:center;padding:10px 0 2px}
+  .bigscore .num{font-family:"Zen Old Mincho",serif;font-size:4rem;font-weight:900;color:var(--teal-strong);line-height:1.1}
+  .roundrows{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+  .roundrow{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+  .roundrow .r{font-size:.8rem;font-weight:900;color:var(--ink2)}
+  .roundrow .p{font-family:"Zen Old Mincho",serif;font-size:1.5rem;font-weight:900}
+  .quote{
+    background:var(--surface2);border-radius:12px;padding:14px 16px;margin:12px 0;
+    font-size:1.05rem;font-weight:500;white-space:pre-wrap;word-break:break-word;
+  }
+  .quote .who{font-size:.8rem;font-weight:900;color:var(--ink2);display:block;margin-bottom:4px}
+  .modalback{
+    position:fixed;inset:0;background:rgba(10,22,32,.55);z-index:50;
+    display:flex;align-items:center;justify-content:center;padding:20px;
+  }
+  .modal{background:var(--surface);border-radius:18px;padding:24px;max-width:420px;width:100%;box-shadow:var(--shadow)}
+  .modal h3{font-size:1.2rem;margin-bottom:8px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  @media print{
+    .statusbar,.btnrow,.toolbtn,.toast{display:none!important}
+    body{background:#fff}
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <noscript><p>このゲームにはJavaScriptが必要です。ブラウザの設定で有効にしてください。</p></noscript>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ================= 状態 ================= */
+var S = null;               // ゲーム状態（コード化して受け渡す）
+var ui = { handoff:null, banner:null, selected:-1, mode:"pass", confirm:null };
+
+var TYPES = {
+  fact:{ label:"事実", desc:"起きたこと・見たこと" },
+  feel:{ label:"気持ち", desc:"感じていること" },
+  req:{ label:"お願い", desc:"してほしいこと" }
+};
+var SAMPLE = "昨日、約束の時間に30分遅れてきた。連絡がなかったから、すごく心配したし、少し寂しかった。遅れるときは、一言だけ連絡してほしい。";
+var NEXT_TRY_IDEAS = [
+  "用件の前に、気持ちを一言伝える",
+  "相手の話を最後まで聞いてから返す",
+  "週に一度、15分だけ話す時間を作る",
+  "遅れるときは一言連絡する",
+  "まだ決められない。次回また話す"
+];
+
+/* ================= ユーティリティ ================= */
+function esc(s){
+  return String(s == null ? "" : s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+function $(id){ return document.getElementById(id); }
+function mark(type){
+  if(type==="fact") return '<svg class="mark" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" rx="2" fill="currentColor"/></svg>';
+  if(type==="feel") return '<svg class="mark" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="currentColor"/></svg>';
+  return '<svg class="mark" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.5 L13 12.5 L1 12.5 Z" fill="currentColor"/></svg>';
+}
+var toastTimer = null;
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+}
+function copyText(text, doneMsg){
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); toast(doneMsg); }
+    catch(e){ toast("コピーできませんでした。長押しで選択してコピーしてください"); }
+    document.body.removeChild(ta);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ toast(doneMsg); }, fallback);
+  } else fallback();
+}
+
+/* ---- 状態コード（別々の端末で受け渡す） ---- */
+function encodeState(){
+  var bytes = new TextEncoder().encode(JSON.stringify(S));
+  var bin = "";
+  bytes.forEach(function(b){ bin += String.fromCharCode(b); });
+  return "WAKARIAU." + btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function decodeState(code){
+  var s = String(code || "").trim().replace(/\s+/g,"");
+  var at = s.indexOf("WAKARIAU.");   // 招待リンク（URL＋#＋コード）を貼っても読み取れる
+  if(at >= 0) s = s.slice(at + 9);
+  var m = s.match(/^[A-Za-z0-9_-]+/);
+  if(!m) throw new Error("bad code");
+  s = m[0];
+  s = s.replace(/-/g,"+").replace(/_/g,"/");
+  while(s.length % 4) s += "=";
+  var bin = atob(s);
+  var bytes = new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+  var obj = JSON.parse(new TextDecoder().decode(bytes));
+  if(!obj || obj.v !== 1 || !Array.isArray(obj.names) || !obj.screen) throw new Error("bad code");
+  return obj;
+}
+
+/* ================= カード分け ================= */
+var REQ_RE = /(してほしい|して欲しい|てほしい|て欲しい|ください|下さい|お願い|やめて|止めて|ないで|ほしい|欲しい|してくれ|てくれると|もらえると|増やして|減らして)/;
+var FEEL_RE = /(嬉し|うれし|悲し|かなし|寂し|さみし|辛い|つらい|苦し|不安|怖い|こわい|心配|怒|イライラ|いらいら|嫌|きらい|好き|大切|悔し|くやし|疲れ|つかれ|楽し|たのし|幸せ|しあわせ|ありがとう|ごめん|申し訳|ほっと|安心|感じ|気持ち|泣|笑|恥ずかし|はずかし|モヤモヤ|もやもや|すっきり|ワクワク|ドキドキ|残念|がっかり|恋し|会いたい|愛し|つまらな|退屈|驚|びっくり|感動|感謝|寂|悲|嬉)/;
+function classify(text){
+  if(REQ_RE.test(text)) return "req";
+  if(FEEL_RE.test(text)) return "feel";
+  return "fact";
+}
+function splitToCards(text){
+  var parts = [];
+  String(text).split(/\n+/).forEach(function(line){
+    line.split(/(?<=[。！？!?])/).forEach(function(p){
+      p = p.trim();
+      if(p) parts.push(p);
+    });
+  });
+  var expanded = [];
+  parts.forEach(function(p){
+    if(p.length > 55){
+      p.split(/(?<=、)/).forEach(function(q){
+        q = q.trim();
+        if(q) expanded.push(q);
+      });
+    } else expanded.push(p);
+  });
+  var merged = [];
+  expanded.forEach(function(p){
+    if(p.length < 4 && merged.length){
+      merged[merged.length-1] += p;
+    } else merged.push(p);
+  });
+  return merged.slice(0,10).map(function(p){
+    return { type: classify(p), text: p };
+  });
+}
+/* ================= ゲーム進行 ================= */
+function actorOf(screen){
+  if(!S) return null;
+  if(screen === "write" || screen === "edit") return S.writer;
+  if(screen === "choose") return S.turn;
+  if(screen === "paraphrase") return 1 - S.current.owner;
+  if(screen === "judge") return S.current.owner;
+  return null; // roundEnd / final は二人で見る
+}
+function transition(screen, keepBanner){
+  if(!keepBanner) ui.banner = null;
+  ui.selected = -1;
+  S.screen = screen;
+  var a = actorOf(screen);
+  if(a !== null && a !== S.actor){
+    ui.handoff = { screen: screen, actor: a };
+  } else {
+    if(a !== null) S.actor = a;
+    ui.handoff = null;
+  }
+  render();
+  window.scrollTo(0,0);
+}
+function handoffReady(){
+  if(ui.handoff) S.actor = ui.handoff.actor;
+  ui.handoff = null;
+  render();
+  window.scrollTo(0,0);
+}
+function newGame(names, mode){
+  S = {
+    v:1, mode:mode, names:names, round:1, score:0,
+    screen:"write", writer:0, wrote:[false,false],
+    hands:[[],[]], turn:0, current:null,
+    paraphrase:"", attempts:0, hint:"", prevParaphrase:"",
+    log:[], nextTries:[], roundScores:[0,0,0],
+    draftText:"", editCards:[], actor:0, justStarted:false, nextTryDraft:""
+  };
+  ui.banner = null; ui.handoff = null; ui.selected = -1;
+  render(); window.scrollTo(0,0);
+}
+function startRound(){
+  S.wrote = [false,false];
+  S.hands = [[],[]];
+  S.current = null;
+  S.draftText = ""; S.editCards = []; S.nextTryDraft = "";
+  S.writer = (S.round - 1) % 2;
+  transition("write");
+}
+function confirmHand(){
+  var cards = S.editCards
+    .map(function(c){ return { type:c.type, text:String(c.text||"").trim() }; })
+    .filter(function(c){ return c.text; });
+  if(!cards.length){ toast("カードが1枚もありません。文章を入れてください"); return; }
+  S.hands[S.writer] = cards;
+  S.wrote[S.writer] = true;
+  S.editCards = []; S.draftText = "";
+  if(!S.wrote[0] || !S.wrote[1]){
+    S.writer = 1 - S.writer;
+    transition("write");
+  } else {
+    S.turn = Math.random() < 0.5 ? 0 : 1;
+    S.justStarted = true;
+    transition("choose");
+  }
+}
+function playCard(){
+  if(ui.selected < 0) return;
+  var card = S.hands[S.turn].splice(ui.selected, 1)[0];
+  S.current = { owner:S.turn, type:card.type, text:card.text };
+  S.paraphrase = ""; S.prevParaphrase = ""; S.hint = ""; S.attempts = 0;
+  S.justStarted = false;
+  transition("paraphrase");
+}
+function submitParaphrase(){
+  var t = ($("paraInput") ? $("paraInput").value : S.paraphrase).trim();
+  if(!t){ toast("言い直しを書いてから進んでください"); return; }
+  S.paraphrase = t;
+  S.attempts += 1;
+  transition("judge");
+}
+function judgeRetry(){
+  S.hint = ($("hintInput") ? $("hintInput").value : "").trim();
+  S.prevParaphrase = S.paraphrase;
+  S.paraphrase = "";
+  ui.banner = { kind:"neutral", text:"もう一度、言い直してみましょう" };
+  transition("paraphrase", true);
+}
+function resolveCard(understood){
+  S.log.push({
+    round:S.round, owner:S.current.owner, type:S.current.type, text:S.current.text,
+    paraphrase:S.paraphrase, result: understood ? "understood" : "passed",
+    attempts:S.attempts
+  });
+  var owner = S.current.owner;
+  S.current = null; S.paraphrase = ""; S.hint = ""; S.prevParaphrase = "";
+  if(understood){
+    S.score += 10;
+    S.roundScores[S.round-1] += 10;
+    ui.banner = { kind:"good", text:"「そう、それ！」 ふたりのスコア +10点" };
+  } else {
+    ui.banner = { kind:"neutral", text:"点なしで次へ進みます。ズレは回戦の終わりに見直せます" };
+  }
+  var other = 1 - owner;
+  if(S.hands[other].length){ S.turn = other; transition("choose", true); }
+  else if(S.hands[owner].length){ S.turn = owner; transition("choose", true); }
+  else transition("roundEnd", true);
+}
+function confirmNextTry(){
+  var t = ($("nextTryInput") ? $("nextTryInput").value : S.nextTryDraft).trim();
+  if(!t){ toast("次に試すことを一つ決めてから進んでください"); return; }
+  S.nextTries[S.round-1] = t;
+  if(S.round < 3){
+    S.round += 1;
+    ui.banner = { kind:"neutral", text:"第" + S.round + "回戦です。改めて、言いたいことを書きましょう" };
+    startRoundKeepBanner();
+  } else {
+    transition("final");
+  }
+}
+function startRoundKeepBanner(){
+  var b = ui.banner;
+  startRound();
+  ui.banner = b;
+  render();
+}
+
+/* ================= 共通パーツ ================= */
+function statusBar(){
+  if(!S || S.screen === "home") return "";
+  var dots = "";
+  for(var i=1;i<=3;i++){
+    var cls = i < S.round ? "done" : (i === S.round ? "on" : "");
+    dots += '<i class="' + cls + '"></i>';
+  }
+  var counts = "";
+  if(S.screen === "choose" || S.screen === "paraphrase" || S.screen === "judge"){
+    counts = '<span class="handcounts">' + esc(S.names[0]) + 'の手札 ' + S.hands[0].length +
+             '枚 ／ ' + esc(S.names[1]) + 'の手札 ' + S.hands[1].length + '枚</span>';
+  }
+  return '<div class="statusbar">' +
+    '<span class="round">第' + S.round + '回戦<span class="dots">' + dots + '</span></span>' +
+    counts +
+    '<span class="scorebox"><span class="lbl">ふたりのスコア</span><br>' +
+    '<span class="val">' + S.score + '<small> 点</small></span></span>' +
+    '<span class="tools">' +
+      '<button type="button" class="toolbtn" onclick="copyRecord()">記録をコピー</button>' +
+      '<button type="button" class="toolbtn" onclick="copyCode()">コードを保存</button>' +
+      '<button type="button" class="toolbtn" onclick="askRestart()">最初から</button>' +
+    '</span></div>';
+}
+function bannerHtml(){
+  if(!ui.banner) return "";
+  return '<div class="banner banner-' + ui.banner.kind + '">' + esc(ui.banner.text) + '</div>';
+}
+function cardHtml(card, big){
+  return '<div class="playcard type-' + card.type + (big ? " big" : "") + '">' +
+    '<span class="t">' + mark(card.type) + TYPES[card.type].label + '</span>' +
+    '<div class="txt">' + esc(card.text) + '</div></div>';
+}
+function copyCode(){
+  copyText(encodeState(), "バトンコードをコピーしました");
+}
+function askRestart(){
+  ui.confirm = {
+    title:"最初からやり直しますか？",
+    body:"今の対話の記録とスコアは消えます。残したい場合は、先に「記録をコピー」してください。",
+    okLabel:"最初から始める",
+    onOk:function(){ var n = S.names, m = S.mode; newGame(n, m); }
+  };
+  render();
+}
+function confirmOk(){ var c = ui.confirm; ui.confirm = null; if(c && c.onOk) c.onOk(); }
+function confirmCancel(){ ui.confirm = null; render(); }
+function modalHtml(){
+  if(!ui.confirm) return "";
+  return '<div class="modalback"><div class="modal" role="dialog" aria-modal="true">' +
+    '<h3>' + esc(ui.confirm.title) + '</h3><p class="muted">' + esc(ui.confirm.body) + '</p>' +
+    '<div class="btnrow"><button type="button" class="btn btn-plain" onclick="confirmCancel()">やめる</button>' +
+    '<button type="button" class="btn btn-primary" onclick="confirmOk()">' + esc(ui.confirm.okLabel) + '</button></div>' +
+    '</div></div>';
+}
+/* ================= 画面：ホーム ================= */
+function setMode(m){ ui.mode = m; render(); }
+function startFromHome(){
+  var a = $("nameA").value.trim() || "Aさん";
+  var b = $("nameB").value.trim() || "Bさん";
+  newGame([a,b], ui.mode);
+}
+function resumeFromCode(){
+  var code = $("resumeInput").value;
+  if(!code.trim()){ toast("バトンコードを貼り付けてください"); return; }
+  try{
+    S = decodeState(code);
+    ui.handoff = null; ui.banner = null; ui.selected = -1;
+    var a = actorOf(S.screen);
+    if(a !== null) S.actor = a;
+    render(); window.scrollTo(0,0);
+    toast("コードから再開しました");
+  }catch(e){
+    toast("コードを読み取れませんでした。全文が貼れているか確認してください");
+  }
+}
+function homeHtml(){
+  return '' +
+  '<div class="hero">' +
+    '<h1>わかりあう手札</h1>' +
+    '<p class="sub">勝ち負けではなく、「伝わった」を二人で集める協力カードゲーム。<br>' +
+    '真面目な話が噛み合わないときの、小さな仲裁役です。</p>' +
+    '<div class="fan" aria-hidden="true">' +
+      '<div class="fancard c1 type-fact"><span class="t" style="color:var(--fact)">' + mark("fact") + '事実</span><p>昨日、連絡がなかった</p></div>' +
+      '<div class="fancard c2 type-feel"><span class="t" style="color:var(--feel)">' + mark("feel") + '気持ち</span><p>少し寂しかった</p></div>' +
+      '<div class="fancard c3 type-req"><span class="t" style="color:var(--req)">' + mark("req") + 'お願い</span><p>一言だけほしい</p></div>' +
+    '</div>' +
+  '</div>' +
+  '<section class="panel">' +
+    '<div class="steps">' +
+      '<div class="step"><span class="n">1</span><h3>言いたいことを書く</h3><p>各自が文章を書くと、「事実」「気持ち」「お願い」のカードに分かれます。内容は自分で直せます。</p></div>' +
+      '<div class="step"><span class="n">2</span><h3>カードを交互に出す</h3><p>先攻はランダム。手札から1枚選んで、相手に渡します。</p></div>' +
+      '<div class="step"><span class="n">3</span><h3>返事の前に言い直す</h3><p>受け取った人は、相手の言いたいことを自分の言葉で言い直します。</p></div>' +
+      '<div class="step"><span class="n">4</span><h3>「そう、それ！」で+10点</h3><p>出した本人が認めたら、二人の共有スコアに+10点。全3回戦です。</p></div>' +
+    '</div>' +
+    '<label class="fieldlabel" for="nameA">二人の名前</label>' +
+    '<div class="namegrid">' +
+      '<input type="text" id="nameA" placeholder="一人目（例：あおい）" autocomplete="off">' +
+      '<input type="text" id="nameB" placeholder="二人目（例：そら）" autocomplete="off">' +
+    '</div>' +
+    '<p class="small muted" style="margin:6px 0 0">空欄のままなら「Aさん」「Bさん」になります。</p>' +
+    '<span class="fieldlabel">遊び方</span>' +
+    '<div class="modegrid">' +
+      '<button type="button" class="modecard' + (ui.mode==="pass" ? " sel" : "") + '" onclick="setMode(\'pass\')">' +
+        '<b>同じ端末で交代</b><span>1台の端末を渡し合いながら遊びます。書いている間は相手に見せないでください。</span></button>' +
+      '<button type="button" class="modecard' + (ui.mode==="code" ? " sel" : "") + '" onclick="setMode(\'code\')">' +
+        '<b>招待リンク／コードを送り合う</b><span>別々の端末で遊びます。順番が移るたびに「バトンコード」を送り合い、URLの末尾に付けると招待リンクになります。</span></button>' +
+    '</div>' +
+    '<div class="btnrow"><button type="button" class="btn btn-primary" onclick="startFromHome()">第1回戦をはじめる</button></div>' +
+    '<details class="howto"><summary>くわしいルール</summary><div class="body"><ul>' +
+      '<li>カードは「事実」「気持ち」「お願い」の3種類。自動で分けますが、文章も種類も自分で直せます。</li>' +
+      '<li>受け取った人は、反論や返事の前に、まず相手の言いたいことを自分の言葉で言い直します。</li>' +
+      '<li>出した本人が「そう、それ！」と認めたら、二人の共有スコアに+10点。違うと感じたら、もう一度言い直してもらうか、点なしで次へ進めます。</li>' +
+      '<li>手札がなくなった人はその回戦を抜け、二人ともなくなったら回戦終了。伝わったことと、まだズレていそうなことが表示されます。</li>' +
+      '<li>回戦の終わりに、二人で「次に試すこと」を一つ決めます。全3回戦、回戦ごとに新しく文章を書きます。</li>' +
+      '<li>AIに仲裁してほしいときは、画面上部の「記録をコピー」で対話の記録をコピーして、AIに貼り付けてください。</li>' +
+    '</ul></div></details>' +
+  '</section>' +
+  '<section class="panel">' +
+    '<h2 style="font-size:1.25rem">コード／招待リンクから再開</h2>' +
+    '<p class="muted small" style="margin:6px 0 10px">相手からバトンコードや招待リンクを受け取った人は、ここに貼り付けてください。招待リンクをそのまま開いた場合は、自動で続きから始まります。</p>' +
+    '<textarea id="resumeInput" rows="3" placeholder="WAKARIAU. から始まるコード、または招待リンクを貼り付け"></textarea>' +
+    '<div class="btnrow"><button type="button" class="btn btn-ghost" onclick="resumeFromCode()">コードから再開する</button></div>' +
+  '</section>';
+}
+
+/* ================= 画面：受け渡し ================= */
+function handoffHtml(){
+  var a = ui.handoff.actor;
+  var name = S.names[a];
+  var screen = ui.handoff.screen;
+  var privacy = (screen === "write" || screen === "edit" || screen === "choose")
+    ? '<p class="muted">手札や文章が見える画面です。相手は見ないでください。</p>' : "";
+  var firstNote = (screen === "choose" && S.justStarted)
+    ? '<p class="lead">先攻はランダムで <b>' + esc(name) + '</b> に決まりました。</p>' : "";
+  if(S.mode === "code"){
+    return bannerHtml() +
+    '<section class="panel handoff">' +
+      '<p class="muted" style="margin:0">次は</p>' +
+      '<div class="who">' + esc(name) + ' の番です</div>' +
+      firstNote +
+      '<p>下のバトンコードをコピーして、チャットなどで ' + esc(name) + ' に送ってください。<br>' +
+      '受け取った人は、トップ画面の「コード／招待リンクから再開」に貼り付けます。</p>' +
+      '<p class="small muted">招待リンクにしたい場合は、このページのURLの末尾に「#」とこのコードを付けたものを送ってください。相手が開くと、そのまま続きから始まります。</p>' +
+      '<div class="codebox">' + esc(encodeState()) + '</div>' +
+      '<div class="btnrow">' +
+        '<button type="button" class="btn btn-primary" onclick="copyCode()">バトンコードをコピー</button>' +
+      '</div>' +
+      '<p class="small muted" style="margin-top:18px">送ったら、この画面は閉じて大丈夫です。<br>同じ場所にいる場合は、この端末のまま続けられます。</p>' +
+      '<div class="btnrow"><button type="button" class="btn btn-plain" onclick="handoffReady()">この端末で続ける</button></div>' +
+    '</section>';
+  }
+  return bannerHtml() +
+  '<section class="panel handoff">' +
+    '<p class="muted" style="margin:0">端末を渡してください</p>' +
+    '<div class="arrow" aria-hidden="true">↓</div>' +
+    '<div class="who">' + esc(name) + ' の番です</div>' +
+    firstNote + privacy +
+    '<div class="btnrow" style="max-width:360px;margin:22px auto 0">' +
+      '<button type="button" class="btn btn-primary" onclick="handoffReady()">準備OK、はじめる</button>' +
+    '</div>' +
+  '</section>';
+}
+
+/* ================= 画面：書く ================= */
+function onDraftInput(){
+  S.draftText = $("draftInput").value;
+  $("draftCount").textContent = S.draftText.trim().length + "文字";
+  $("splitBtn").disabled = !S.draftText.trim();
+}
+function fillSample(){
+  S.draftText = SAMPLE;
+  $("draftInput").value = SAMPLE;
+  onDraftInput();
+  $("draftInput").focus();
+}
+function doSplit(){
+  S.draftText = $("draftInput").value;
+  var cards = splitToCards(S.draftText);
+  if(!cards.length){ toast("文章を書いてからカードに分けてください"); return; }
+  S.editCards = cards;
+  transition("edit");
+}
+function writeHtml(){
+  var name = S.names[S.writer];
+  return bannerHtml() +
+  '<section class="panel">' +
+    '<h2 style="font-size:1.45rem">' + esc(name) + '、言いたいことを書いてください</h2>' +
+    '<p class="muted">上手くまとめなくて大丈夫です。そのまま書けば、あとで短いカードに分けます。<br>' +
+    '目安は3〜6枚分。起きたこと、感じたこと、してほしいことを混ぜて書いてOKです。</p>' +
+    '<textarea id="draftInput" rows="7" placeholder="例：昨日、約束の時間に30分遅れてきた。連絡がなかったから心配したし、少し寂しかった。遅れるときは一言連絡してほしい。" oninput="onDraftInput()">' + esc(S.draftText) + '</textarea>' +
+    '<p class="small muted" style="text-align:right;margin:6px 0 0"><span id="draftCount">' + S.draftText.trim().length + '文字</span></p>' +
+    '<div class="btnrow">' +
+      '<button type="button" class="btn btn-plain" onclick="fillSample()">例文を入れてみる</button>' +
+      '<button type="button" class="btn btn-primary" id="splitBtn" onclick="doSplit()"' + (S.draftText.trim() ? "" : " disabled") + '>カードに分ける</button>' +
+    '</div>' +
+    '<details class="howto"><summary>書き方のヒント</summary><div class="body"><ul>' +
+      '<li><b>事実</b>：起きたこと。「昨日、連絡がなかった」</li>' +
+      '<li><b>気持ち</b>：感じたこと。「少し寂しかった」</li>' +
+      '<li><b>お願い</b>：してほしいこと。「一言だけ連絡してほしい」</li>' +
+      '<li>句点（。）や改行で区切ると、カードに分かれやすくなります。相手を責める言葉より、自分の気持ちを書くと伝わりやすくなります。</li>' +
+    '</ul></div></details>' +
+  '</section>';
+}
+
+/* ================= 画面：カードを直す ================= */
+function setCardType(i, type){
+  syncEditTexts();
+  S.editCards[i].type = type;
+  render();
+}
+function syncEditTexts(){
+  S.editCards.forEach(function(c, i){
+    var el = $("cardText" + i);
+    if(el) c.text = el.value;
+  });
+}
+function deleteCard(i){
+  syncEditTexts();
+  S.editCards.splice(i, 1);
+  render();
+}
+function addCard(){
+  syncEditTexts();
+  if(S.editCards.length >= 10){ toast("手札は10枚までです"); return; }
+  S.editCards.push({ type:"feel", text:"" });
+  render();
+  var el = $("cardText" + (S.editCards.length - 1));
+  if(el) el.focus();
+}
+function backToWrite(){
+  syncEditTexts();
+  transition("write");
+}
+function doConfirmHand(){
+  syncEditTexts();
+  confirmHand();
+}
+function editHtml(){
+  var name = S.names[S.writer];
+  var cards = S.editCards.map(function(c, i){
+    var typeBtns = ["fact","feel","req"].map(function(t){
+      var sel = c.type === t ? " sel-" + t : "";
+      return '<button type="button" class="typebtn' + sel + '" onclick="setCardType(' + i + ',\'' + t + '\')" aria-pressed="' + (c.type === t) + '">' +
+        mark(t) + TYPES[t].label + '</button>';
+    }).join("");
+    return '<div class="editcard type-' + c.type + '">' +
+      '<div class="typerow">' + typeBtns +
+      '<button type="button" class="delbtn" onclick="deleteCard(' + i + ')">このカードを消す</button></div>' +
+      '<label class="sr" for="cardText' + i + '">' + (i+1) + '枚目のカードの文章</label>' +
+      '<textarea id="cardText' + i + '" rows="2" placeholder="カードの文章">' + esc(c.text) + '</textarea>' +
+    '</div>';
+  }).join("");
+  return bannerHtml() +
+  '<section class="panel">' +
+    '<h2 style="font-size:1.45rem">' + esc(name) + ' の手札（' + S.editCards.length + '枚）</h2>' +
+    '<p class="muted">文章を短いカードに分け、種類を自動で付けました。<br>' +
+    '言い方や種類が違っていたら、ここで直してください。空のカードは自動で除かれます。</p>' +
+  '</section>' +
+  cards +
+  '<div class="btnrow">' +
+    '<button type="button" class="btn btn-plain" onclick="addCard()">カードを1枚足す</button>' +
+    '<button type="button" class="btn btn-plain" onclick="backToWrite()">文章に戻る</button>' +
+  '</div>' +
+  '<div class="btnrow">' +
+    '<button type="button" class="btn btn-primary" onclick="doConfirmHand()">この手札でOK</button>' +
+  '</div>';
+}
+/* ================= 画面：カードを選ぶ ================= */
+function selectCard(i){
+  ui.selected = (ui.selected === i) ? -1 : i;
+  render();
+}
+function chooseHtml(){
+  var name = S.names[S.turn];
+  var other = S.names[1 - S.turn];
+  var cards = S.hands[S.turn].map(function(c, i){
+    return '<button type="button" class="playcard type-' + c.type + (ui.selected === i ? " sel" : "") + '" ' +
+      'onclick="selectCard(' + i + ')" aria-pressed="' + (ui.selected === i) + '">' +
+      '<span class="t">' + mark(c.type) + TYPES[c.type].label + '</span>' +
+      '<span class="txt" style="display:block">' + esc(c.text) + '</span></button>';
+  }).join("");
+  var facedowns = "";
+  for(var i=0;i<S.hands[1 - S.turn].length;i++) facedowns += '<span class="facedown"></span>';
+  var firstNote = S.justStarted
+    ? '<p class="lead">先攻はランダムで <b>' + esc(name) + '</b> に決まりました。</p>' : "";
+  return bannerHtml() +
+  '<section class="panel">' +
+    '<h2 style="font-size:1.45rem">' + esc(name) + '、出すカードを選んでください</h2>' +
+    firstNote +
+    '<p class="muted">選んだカードを ' + esc(other) + ' に渡します。相手は返事の前に、言いたいことを自分の言葉で言い直します。</p>' +
+    '<div class="handgrid">' + cards + '</div>' +
+    '<div class="btnrow"><button type="button" class="btn btn-primary" onclick="playCard()"' +
+      (ui.selected >= 0 ? "" : " disabled") + '>このカードを出す</button></div>' +
+    '<p class="small muted" style="margin:18px 0 0">' + esc(other) + ' の手札（' + S.hands[1 - S.turn].length + '枚）</p>' +
+    '<div class="facedowns" aria-hidden="true">' + facedowns + '</div>' +
+  '</section>';
+}
+
+/* ================= 画面：言い直す ================= */
+function onParaInput(){
+  S.paraphrase = $("paraInput").value;
+  $("paraBtn").disabled = !S.paraphrase.trim();
+}
+function paraphraseHtml(){
+  var owner = S.names[S.current.owner];
+  var me = S.names[1 - S.current.owner];
+  var retryNote = "";
+  if(S.attempts > 0){
+    retryNote = '<div class="quote"><span class="who">前回の言い直し</span>' + esc(S.prevParaphrase) + '</div>' +
+      (S.hint
+        ? '<div class="quote"><span class="who">' + esc(owner) + ' からのヒント</span>' + esc(S.hint) + '</div>'
+        : '<p class="muted">少しズレていたようです。もう一度、相手の立場で言い直してみましょう。</p>');
+  }
+  return bannerHtml() +
+  '<section class="panel">' +
+    '<h2 style="font-size:1.45rem">' + esc(me) + '、まず言い直してみましょう</h2>' +
+    '<p class="muted">返事や反論の前に、' + esc(owner) + ' の言いたいことを自分の言葉で言い直してください。<br>' +
+    '「つまり、〜ってことだよね」の形がおすすめです。</p>' +
+    cardHtml(S.current, true) +
+    retryNote +
+    '<label class="fieldlabel" for="paraInput">' + esc(me) + ' の言い直し</label>' +
+    '<textarea id="paraInput" rows="3" placeholder="つまり、〜ってことだよね" oninput="onParaInput()">' + esc(S.paraphrase) + '</textarea>' +
+    '<div class="btnrow"><button type="button" class="btn btn-primary" id="paraBtn" onclick="submitParaphrase()"' +
+      (S.paraphrase.trim() ? "" : " disabled") + '>言い直しを渡す</button></div>' +
+  '</section>';
+}
+
+/* ================= 画面：判定 ================= */
+function judgeHtml(){
+  var owner = S.names[S.current.owner];
+  var other = S.names[1 - S.current.owner];
+  return bannerHtml() +
+  '<section class="panel">' +
+    '<h2 style="font-size:1.45rem">' + esc(owner) + '、伝わりましたか？</h2>' +
+    '<p class="muted">あなたのカードに対して、' + esc(other) + ' がこう言い直しました。</p>' +
+    cardHtml(S.current, false) +
+    '<div class="quote"><span class="who">' + esc(other) + ' の言い直し</span>' + esc(S.paraphrase) + '</div>' +
+    '<div class="btnrow">' +
+      '<button type="button" class="btn btn-primary" onclick="resolveCard(true)">そう、それ！（+10点）</button>' +
+    '</div>' +
+    '<label class="fieldlabel" for="hintInput">ちょっと違うときのヒント（任意）</label>' +
+    '<input type="text" id="hintInput" placeholder="例：寂しいというより、不安だった" autocomplete="off">' +
+    '<div class="btnrow">' +
+      '<button type="button" class="btn btn-ghost" onclick="judgeRetry()">もう一度言い直してもらう</button>' +
+      '<button type="button" class="btn btn-plain" onclick="resolveCard(false)">点なしで次へ進む</button>' +
+    '</div>' +
+    '<p class="small muted">「そう、それ！」は、完璧な言い換えでなくても大丈夫です。「分かってもらえた」と感じたら押してください。</p>' +
+  '</section>';
+}
+
+/* ================= 画面：回戦終了 ================= */
+function useIdea(i){
+  S.nextTryDraft = NEXT_TRY_IDEAS[i];
+  $("nextTryInput").value = S.nextTryDraft;
+  $("nextTryInput").focus();
+}
+function summaryList(entries, emptyMsg){
+  if(!entries.length) return '<p class="muted">' + emptyMsg + '</p>';
+  return '<ul class="sumlist">' + entries.map(function(e){
+    return '<li class="type-' + e.type + '">' +
+      '<span class="meta">' + TYPES[e.type].label + ' ／ ' + esc(S.names[e.owner]) + ' のカード</span>' +
+      '<div class="orig">' + esc(e.text) + '</div>' +
+      '<div class="para">言い直し：「' + esc(e.paraphrase) + '」' +
+        (e.attempts > 1 ? '（' + e.attempts + '回目で伝わりました）' : '') + '</div>' +
+    '</li>';
+  }).join("") + '</ul>';
+}
+function roundEndHtml(){
+  var entries = S.log.filter(function(e){ return e.round === S.round; });
+  var understood = entries.filter(function(e){ return e.result === "understood"; });
+  var passed = entries.filter(function(e){ return e.result === "passed"; });
+  var chips = NEXT_TRY_IDEAS.map(function(t, i){
+    return '<button type="button" class="chip" onclick="useIdea(' + i + ')">' + esc(t) + '</button>';
+  }).join("");
+  var nextLabel = S.round < 3 ? "第" + (S.round + 1) + "回戦へ進む" : "最終結果を見る";
+  var shareNote = S.mode === "code"
+    ? '<p class="small muted">相手にもこの画面を見せたい場合は「コードを保存」でコードを送ってください。次へ進む操作は、どちらか一人が行ってください。</p>' : "";
+  return bannerHtml() +
+  '<section class="panel">' +
+    '<h2 style="font-size:1.5rem">第' + S.round + '回戦、おつかれさまでした</h2>' +
+    '<p class="lead">この回戦で <b>' + understood.length + '枚</b> が伝わり、<b>+' + S.roundScores[S.round-1] + '点</b> を二人で集めました。</p>' +
+    '<h3 style="margin-top:20px">伝わったこと</h3>' +
+    summaryList(understood, "この回戦では、まだ「そう、それ！」がありませんでした。大丈夫、ズレが見えたことも前進です。") +
+    '<h3 style="margin-top:20px">まだズレていそうなこと</h3>' +
+    summaryList(passed, "ありません。出したカードはすべて伝わりました。") +
+  '</section>' +
+  '<section class="panel">' +
+    '<h3 style="font-size:1.2rem">二人で、次に試すことを一つ決めましょう</h3>' +
+    '<p class="muted small">大きく変えなくて大丈夫です。小さく試せることを一つだけ。</p>' +
+    '<label class="sr" for="nextTryInput">次に試すこと</label>' +
+    '<input type="text" id="nextTryInput" placeholder="例：遅れるときは一言連絡する" value="' + esc(S.nextTryDraft) + '" autocomplete="off">' +
+    '<div class="chips">' + chips + '</div>' +
+    '<div class="btnrow"><button type="button" class="btn btn-primary" onclick="confirmNextTry()">' + nextLabel + '</button></div>' +
+    shareNote +
+  '</section>';
+}
+
+/* ================= 画面：最終結果 ================= */
+function finalHtml(){
+  var understood = S.log.filter(function(e){ return e.result === "understood"; }).length;
+  var total = S.log.length;
+  var msg;
+  if(total && understood === total) msg = "出したカードが、すべて伝わりました。すごいことです。";
+  else if(understood >= Math.ceil(total / 2)) msg = "半分以上が伝わりました。ズレの場所も見えてきましたね。";
+  else if(understood > 0) msg = "伝わったものがありました。残りのズレは、次の対話の入口です。";
+  else msg = "今回は「そう、それ！」がありませんでした。でも、ズレの場所が見えたこと自体が収穫です。";
+  var rows = [1,2,3].map(function(r){
+    return '<div class="roundrow"><div class="r">第' + r + '回戦</div><div class="p">' + S.roundScores[r-1] + '点</div></div>';
+  }).join("");
+  var tries = S.nextTries.map(function(t, i){
+    return t ? '<li class="type-req"><span class="meta">第' + (i+1) + '回戦のあと</span><div class="orig">' + esc(t) + '</div></li>' : "";
+  }).join("");
+  var shareNote = S.mode === "code"
+    ? '<p class="small muted">相手にも結果を見せたい場合は「コードを保存」でコードを送ってください。</p>' : "";
+  return bannerHtml() +
+  '<section class="panel">' +
+    '<h2 style="font-size:1.5rem;text-align:center">3回戦、おつかれさまでした</h2>' +
+    '<div class="bigscore"><div class="num">' + S.score + '点</div>' +
+    '<p class="muted" style="margin:4px 0 0">' + esc(S.names[0]) + ' × ' + esc(S.names[1]) +
+    ' ／ 伝わったカード ' + understood + '枚 ／ 全' + total + '枚</p></div>' +
+    '<p class="lead" style="text-align:center">' + msg + '</p>' +
+    '<div class="roundrows">' + rows + '</div>' +
+    '<h3>二人で決めた「次に試すこと」</h3>' +
+    '<ul class="sumlist">' + tries + '</ul>' +
+    shareNote +
+    '<div class="btnrow">' +
+      '<button type="button" class="btn btn-primary" onclick="copyRecord()">対話の記録をコピー</button>' +
+      '<button type="button" class="btn btn-ghost" onclick="askRestart()">もう一度遊ぶ</button>' +
+    '</div>' +
+    '<p class="small muted">記録をAIに貼り付けると、仲裁役としてズレの見立てを頼めます。コピーした文章の最後に、頼み方の例も入っています。</p>' +
+  '</section>';
+}
+
+/* ================= 対話の記録 ================= */
+function recordText(){
+  var understood = S.log.filter(function(e){ return e.result === "understood"; }).length;
+  var lines = [];
+  lines.push("【わかりあう手札 対話記録】");
+  lines.push(S.names[0] + " × " + S.names[1] + " ／ ふたりのスコア " + S.score + "点（伝わった " + understood + "枚 ／ 全" + S.log.length + "枚）");
+  for(var r=1;r<=3;r++){
+    var entries = S.log.filter(function(e){ return e.round === r; });
+    if(!entries.length && !S.nextTries[r-1]) continue;
+    lines.push("");
+    lines.push("■ 第" + r + "回戦（+" + S.roundScores[r-1] + "点）");
+    entries.forEach(function(e){
+      lines.push("・[" + TYPES[e.type].label + "] " + S.names[e.owner] + "「" + e.text + "」");
+      lines.push("　" + S.names[1 - e.owner] + "の言い直し「" + e.paraphrase + "」→ " +
+        (e.result === "understood" ? "伝わった（+10点" + (e.attempts > 1 ? "、" + e.attempts + "回目" : "") + "）" : "まだズレていそう"));
+    });
+    if(S.nextTries[r-1]) lines.push("次に試すこと：" + S.nextTries[r-1]);
+  }
+  lines.push("");
+  lines.push("---");
+  lines.push("この記録をAIに貼るときの頼み方の例：");
+  lines.push("「あなたは仲裁者です。どちらが正しいかを決めるのではなく、二人の言葉のズレがどこにあるか、それぞれ本当は何を分かってほしかったのか、次にどう話すと伝わりやすいかを教えてください。」");
+  return lines.join("\n");
+}
+function copyRecord(){
+  if(!S){ toast("まだ記録がありません"); return; }
+  copyText(recordText(), "対話の記録をコピーしました");
+}
+
+/* ================= 描画 ================= */
+function render(){
+  var app = $("app");
+  var html;
+  if(!S){
+    html = homeHtml();
+  } else if(ui.handoff){
+    html = statusBar() + handoffHtml();
+  } else {
+    var body = "";
+    if(S.screen === "write") body = writeHtml();
+    else if(S.screen === "edit") body = editHtml();
+    else if(S.screen === "choose") body = chooseHtml();
+    else if(S.screen === "paraphrase") body = paraphraseHtml();
+    else if(S.screen === "judge") body = judgeHtml();
+    else if(S.screen === "roundEnd") body = roundEndHtml();
+    else if(S.screen === "final") body = finalHtml();
+    else body = homeHtml();
+    html = statusBar() + body;
+  }
+  app.innerHTML = html + modalHtml();
+}
+/* 招待リンク（URLの # 以降にバトンコード）で開かれたら、続きから始める */
+(function initFromInviteLink(){
+  try{
+    var hash = window.location.hash || "";
+    if(hash.indexOf("WAKARIAU.") >= 0){
+      S = decodeState(hash);
+      var a = actorOf(S.screen);
+      if(a !== null) S.actor = a;
+      ui.banner = { kind:"neutral", text:"招待リンクから参加しました。続きから始めましょう" };
+    }
+  }catch(e){ S = null; }
+})();
+render();
+</script>
+</body>
+</html>

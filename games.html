@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>作ったゲーム一覧</title>
+<style>
+:root{
+  --bg:#eef2f7; --panel:#ffffff; --ink:#16233a; --sub:#5a6b84; --line:#d7e0ec;
+  --accent:#1d5fae; --accent-soft:#e3edf9; --gold:#9a6b14; --gold-soft:#f7ecd2;
+  --rose:#a03a5c; --rose-soft:#f9e6ee; --green:#1e7a4c; --green-soft:#e0f2e7;
+  --chip:#ffffff;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#081222; --panel:#101e33; --ink:#e8eff8; --sub:#9db1c9; --line:#243750;
+    --accent:#7ab5f0; --accent-soft:#16304f; --gold:#e3bc6a; --gold-soft:#332a14;
+    --rose:#f0a3bf; --rose-soft:#381d29; --green:#7fd6a8; --green-soft:#14301f;
+    --chip:#101e33;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;
+  line-height:1.65;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 18px 64px}
+header{padding:10px 2px 6px}
+.date{color:var(--sub);font-size:.85rem;letter-spacing:.08em}
+h1{font-size:clamp(1.7rem,5vw,2.5rem);margin:.15em 0 .3em;line-height:1.25}
+.lede{color:var(--sub);max-width:44em;margin:0}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 4px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 16px;min-width:104px}
+.stat b{display:block;font-size:1.45rem;line-height:1.2}
+.stat span{color:var(--sub);font-size:.8rem}
+.controls{position:sticky;top:0;background:var(--bg);padding:14px 0 10px;z-index:5}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);
+  background:var(--chip);color:var(--ink);font:inherit;font-size:.92rem;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+@media (prefers-color-scheme: dark){.chip[aria-pressed="true"]{color:#081222}}
+.search{width:100%;margin-top:10px;min-height:44px;padding:10px 14px;border-radius:12px;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit}
+section{margin-top:34px}
+section>h2{font-size:1.3rem;margin:0 0 4px}
+.sec-note{color:var(--sub);margin:0 0 14px;font-size:.92rem}
+.sec-note a{color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+@media (max-width:380px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;
+  display:flex;flex-direction:column;gap:6px}
+.card h3{margin:0;font-size:1.05rem;line-height:1.4}
+.card p{margin:0;color:var(--sub);font-size:.92rem;flex:1}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.file{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;color:var(--sub)}
+.badge{font-size:.75rem;font-weight:700;padding:2px 10px;border-radius:999px}
+.b-pub{background:var(--green-soft);color:var(--green)}
+.b-wait{background:var(--gold-soft);color:var(--gold)}
+.b-here{background:var(--rose-soft);color:var(--rose)}
+.b-done{background:var(--accent-soft);color:var(--accent)}
+.card a.open{align-self:flex-start;min-height:40px;display:inline-flex;align-items:center;
+  padding:6px 2px;color:var(--accent);font-weight:700;text-decoration:none}
+.card a.open:hover{text-decoration:underline}
+.hidden{display:none!important}
+.empty{color:var(--sub);padding:24px 4px}
+footer{margin-top:48px;color:var(--sub);font-size:.88rem;border-top:1px solid var(--line);padding-top:16px}
+footer a{color:var(--accent)}
+.copybtn{min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);
+  background:var(--panel);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="date">2026年12月23日 朝・最新版</div>
+  <h1>作ったゲーム一覧</h1>
+  <p class="lede">クリスマスパーティ用、ネスくんのゲーム、その他をまとめた棚卸しです。公開中のものはそのまま開けます。未掲載・調整中のものは状態を書いてあります。</p>
+  <div class="stats">
+    <div class="stat"><b>22</b><span>掲載カード（試作・編集含む）</span></div>
+    <div class="stat"><b>14</b><span>再アップロード対象ファイル</span></div>
+    <div class="stat"><b>3＋1</b><span>ネス作品（お試し版含む）</span></div>
+    <div class="stat"><b>3</b><span>一覧未掲載・調整中</span></div>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="chips" role="group" aria-label="絞り込み">
+    <button class="chip" data-filter="all" aria-pressed="true">すべて</button>
+    <button class="chip" data-filter="party" aria-pressed="false">クリスマスパーティ</button>
+    <button class="chip" data-filter="ness" aria-pressed="false">ネスくん</button>
+    <button class="chip" data-filter="other" aria-pressed="false">その他</button>
+    <button class="chip" data-filter="pending" aria-pressed="false">未掲載・調整中</button>
+  </div>
+  <input class="search" id="search" type="search" placeholder="名前・ファイル名で探す" aria-label="名前・ファイル名で探す">
+</div>
+
+<section data-group="party">
+  <h2>クリスマスパーティ ― ゲーム一覧（index.html）</h2>
+  <p class="sec-note">公開中：<a href="https://oe2orz.github.io/game/">oe2orz.github.io/game/</a>。画面共有なし、チャットで各自リンクから参加する形。差し替え用ファイルはすべてパスワードなし版です。</p>
+  <div class="grid">
+    <article class="card" data-cat="party" data-search="間違い探し spot">
+      <div class="meta"><span class="badge b-pub">公開中</span><span class="file">spot.html</span></div>
+      <h3>クリスマス間違い探し</h3>
+      <p>絵5種類×違い5／7／10個。同じ絵・難易度・4桁コードなら全員同じ問題。準備画面・一時停止・結果コードのランキング集計つき。</p>
+      <a class="open" href="https://oe2orz.github.io/game/spot.html">開く →</a>
+    </article>
+    <article class="card" data-cat="party" data-search="自己紹介パズル profile-puzzle">
+      <div class="meta"><span class="badge b-pub">公開中</span><span class="file">profile-puzzle.html</span></div>
+      <h3>自己紹介パズルゲーム</h3>
+      <p>3〜8人。好きなこと・苦手なことを共通ピースで当てはめて、自己紹介カードを完成させる協力パズル。</p>
+      <a class="open" href="https://oe2orz.github.io/game/profile-puzzle.html">開く →</a>
+    </article>
+    <article class="card" data-cat="party" data-search="ロシアンプレゼント交換会 present">
+      <div class="meta"><span class="badge b-pub">公開中</span><span class="file">present.html</span></div>
+      <h3>ロシアンプレゼント交換会</h3>
+      <p>自分のプレゼントが自分に当たらないよう司会がシャッフル。誰からのものでもないハズレを1つ混ぜる設定つき。</p>
+      <a class="open" href="https://oe2orz.github.io/game/present.html">開く →</a>
+    </article>
+    <article class="card" data-cat="party" data-search="ワードウルフ wordwolf">
+      <div class="meta"><span class="badge b-pub">公開中</span><span class="file">wordwolf.html</span></div>
+      <h3>クリスマス・ワードウルフ</h3>
+      <p>話し合いタイマー初期6分（3〜10分）。コード・人数・自分の番号を確認しないと開始できない形に修正済み。</p>
+      <a class="open" href="https://oe2orz.github.io/game/wordwolf.html">開く →</a>
+    </article>
+    <article class="card" data-cat="party" data-search="闇鍋 yaminabe">
+      <div class="meta"><span class="badge b-pub">公開中</span><span class="file">yaminabe.html</span></div>
+      <h3>闇鍋ゲーム</h3>
+      <p>具材同士が合体して別の料理になる（牛乳＋牛乳＝チーズ等）。候補は225種類から毎回ランダムに20種類。</p>
+      <a class="open" href="https://oe2orz.github.io/game/yaminabe.html">開く →</a>
+    </article>
+    <article class="card" data-cat="party" data-search="思い出人狼 memory-wolf">
+      <div class="meta"><span class="badge b-pub">公開中・更新あり</span><span class="file">memory-wolf.html</span></div>
+      <h3>思い出人狼ゲーム</h3>
+      <p>匿名で発表された思い出の本人を当てる人狼。終了後に全員の思い出発表を追加した最新版が手元にあります。</p>
+      <a class="open" href="https://oe2orz.github.io/game/memory-wolf.html">開く →</a>
+    </article>
+    <article class="card" data-cat="party" data-search="3ターンだけ君が好き three">
+      <div class="meta"><span class="badge b-pub">公開中</span><span class="file">three.html</span></div>
+      <h3>3ターンだけ君が好き</h3>
+      <p>心理質問3問に好きな人を思いながら答え、最後に本命のまま告白するか心変わりするか選ぶ。</p>
+      <a class="open" href="https://oe2orz.github.io/game/three.html">開く →</a>
+    </article>
+    <article class="card" data-cat="party" data-search="相性ランキング compatibility">
+      <div class="meta"><span class="badge b-pub">公開中</span><span class="file">compatibility.html</span></div>
+      <h3>相性ランキング</h3>
+      <p>全部秘匿方式。星座と血液型は結果発表でも出さず、名前・相性％・コメント・タロットのみ表示。</p>
+      <a class="open" href="https://oe2orz.github.io/game/compatibility.html">開く →</a>
+    </article>
+  </div>
+</section>
+
+<section data-group="party">
+  <h2>クリスマスビュッフェ＆ドリンク＆運勢（main.html）</h2>
+  <p class="sec-note">公開中：<a href="https://oe2orz.github.io/game/main.html">oe2orz.github.io/game/main.html</a>。4ページとも「← Back」で main.html に戻ります。</p>
+  <div class="grid">
+    <article class="card" data-cat="party" data-search="ビュッフェ menu">
+      <div class="meta"><span class="badge b-pub">公開中</span><span class="file">menu.html</span></div>
+      <h3>クリスマスビュッフェ</h3>
+      <p>4コーナー全56品、写真と一言説明つき。コーナーごとに30秒のおかわり待ち、「◯◯さんのお皿」一覧つき。</p>
+      <a class="open" href="https://oe2orz.github.io/game/menu.html">開く →</a>
+    </article>
+    <article class="card" data-cat="party" data-search="ドリンクバー調合 drink">
+      <div class="meta"><span class="badge b-pub">公開中</span><span class="file">drink.html</span></div>
+      <h3>ドリンクバー調合ゲーム</h3>
+      <p>最大8回注いで混ぜると名前・点数・味バランス判定。お好みトッピングつき。</p>
+      <a class="open" href="https://oe2orz.github.io/game/drink.html">開く →</a>
+    </article>
+    <article class="card" data-cat="party" data-search="タロット占い tarot">
+      <div class="meta"><span class="badge b-pub">公開中</span><span class="file">tarot.html</span></div>
+      <h3>今日のタロット占い</h3>
+      <p>全78枚。全体運／仕事運／恋愛運で1枚引き・3枚引き。結果コピーボタンつき。ほぼ完成。</p>
+      <a class="open" href="https://oe2orz.github.io/game/tarot.html">開く →</a>
+    </article>
+    <article class="card" data-cat="party" data-search="ホロスコープ horoscope">
+      <div class="meta"><span class="badge b-pub">公開中</span><span class="file">horoscope.html</span></div>
+      <h3>ホロスコープ作成ツール</h3>
+      <p>プラシーダス方式で円と天体位置、ドラゴンヘッド／テイルを表示。出生時間不明にも対応、PNG保存つき。</p>
+      <a class="open" href="https://oe2orz.github.io/game/horoscope.html">開く →</a>
+    </article>
+  </div>
+</section>
+
+<section data-group="party pending">
+  <h2>一覧未掲載・調整中</h2>
+  <p class="sec-note">作ってあるけれど、まだ index.html の一覧には入っていないもの。入れるかどうかは判断待ちです。</p>
+  <div class="grid">
+    <article class="card" data-cat="party pending" data-search="料理の隠し味当て hidden-flavor">
+      <div class="meta"><span class="badge b-wait">未掲載</span><span class="file">hidden-flavor.html</span></div>
+      <h3>料理の隠し味当てゲーム</h3>
+      <p>材料リストの「？？？」を自由入力で当てる。全16品から5品、3段階ヒントで得点が下がる。複数人ランキングつき。「← Back」はまだなし。</p>
+    </article>
+    <article class="card" data-cat="party pending" data-search="ヤリサー駆け引きワード yarisa">
+      <div class="meta"><span class="badge b-wait">未掲載・再確認待ち</span><span class="file">yarisa.html</span></div>
+      <h3>ヤリサー駆け引きワードゲーム</h3>
+      <p>恋愛・駆け引きの心理戦×ワードゲーム。全5夜、部屋コードで全員同じ問題、結果コードでランキング集計。ワード不具合の修正版を渡し直し済み。</p>
+    </article>
+    <article class="card" data-cat="party pending" data-search="協力神経衰弱 memory">
+      <div class="meta"><span class="badge b-wait">調整方法を考え中</span><span class="file">memory.html</span></div>
+      <h3>協力神経衰弱</h3>
+      <p>最大2チーム・4／6／8人。盤面を相方と半分ずつ担当し、チャットで伝え合ってペアをそろえるとお題のヒントが開く。</p>
+    </article>
+  </div>
+</section>
+
+<section data-group="ness">
+  <h2>ネスくんのゲーム</h2>
+  <p class="sec-note">口説きゲームだけ GitHub Pages に公開済み。NTR回避ゲームは「流石にGitHubにはあげられない」ので、Museの中で遊べる形のままです（この一覧からは開けません）。</p>
+  <div class="grid">
+    <article class="card" data-cat="ness" data-search="榊ネス口説き ness">
+      <div class="meta"><span class="badge b-done">完成・公開中</span><span class="file">ness.html / ver.1.3</span></div>
+      <h3>榊ネス口説きゲーム</h3>
+      <p>質問40問に答えて制限ターン内に好感度を稼ぐ。隠しED、特別ED、NTR EDつき。「これはこれで完成」。</p>
+      <a class="open" href="https://oe2orz.github.io/game/ness.html">開く →</a>
+    </article>
+    <article class="card" data-cat="ness" data-search="榊ネスNTR回避 正式版">
+      <div class="meta"><span class="badge b-here">Muse内のみ・開発中</span><span class="file">正式版</span></div>
+      <h3>榊ネスNTR回避ゲーム</h3>
+      <p>後輩ライバーの「俺」が、七人のセフレへの流出を止める。短期決戦・通常の夜・じっくりの3モード＋「一人ずつ潰す」ルート。煽り／誘い込みのランダム化と候補追加まで反映済み。結末文などは続きを詰める余地あり。</p>
+    </article>
+    <article class="card" data-cat="ness" data-search="榊ネスNTR回避 お試し版">
+      <div class="meta"><span class="badge b-here">Muse内のみ</span><span class="file">お試し版</span></div>
+      <h3>榊ネスNTR回避ゲーム お試し版</h3>
+      <p>難易度を下げた短期決戦だけが遊べる版。通常の夜とじっくりは Coming Soon。煽り／誘い込みはランダム出現・候補10種に更新済み。</p>
+    </article>
+    <article class="card" data-cat="ness" data-search="ネスくん調教">
+      <div class="meta"><span class="badge b-here">Muse内のみ・テストプレイ版</span><span class="file">ver.0.3</span></div>
+      <h3>ネスくん調教ゲーム</h3>
+      <p>10日モードから始まり、クリアで20日・30日・隠しルートが解放。感想待ちのテストプレイ版です。</p>
+    </article>
+  </div>
+</section>
+
+<section data-group="other">
+  <h2>その他</h2>
+  <p class="sec-note">クリスマスとは別のものと、司会専用・試作の記録です。</p>
+  <div class="grid">
+    <article class="card" data-cat="other" data-search="わかりあう手札 wakariau">
+      <div class="meta"><span class="badge b-done">完成</span><span class="file">wakariau.html</span></div>
+      <h3>わかりあう手札</h3>
+      <p>二人用協力カードゲーム。文章を「事実」「気持ち」「お願い」に分け、相手の言いたいことを言い直して認め合う。全3回戦。</p>
+      <a class="open" href="https://oe2orz.github.io/game/wakariau.html">開く →</a>
+    </article>
+    <article class="card" data-cat="other" data-search="ビュッフェメニュー編集 menu-editor">
+      <div class="meta"><span class="badge b-wait">司会専用</span><span class="file">menu-editor.html</span></div>
+      <h3>ビュッフェメニュー編集</h3>
+      <p>参加者に見せない、ビュッフェのメニュー編集用ページ。</p>
+    </article>
+    <article class="card" data-cat="other" data-search="プレゼント中身当て 試作">
+      <div class="meta"><span class="badge b-wait">試作・不採用</span><span class="file">試作</span></div>
+      <h3>プレゼント中身当て（試作）</h3>
+      <p>難化しても「違う感じがする」となり、別のゲームへ切り替えた試作。記録として残してあります。</p>
+    </article>
+  </div>
+</section>
+
+<p class="empty hidden" id="empty">当てはまるものがありません。</p>
+
+<footer>
+  <p><strong>再アップロード対象（全14ファイル、パスワードなし版）</strong><br>
+  差し替え12：spot / profile-puzzle / present / wordwolf / yaminabe / memory-wolf / three / compatibility / menu / drink / tarot / horoscope<br>
+  新規2：hidden-flavor / yarisa（yarisaは不具合修正版が最新）<br>
+  ※手元の yaminabe.html と 3turn.html は暗号化版なので、公開中の無暗号版と取り違えないこと。index.html と main.html 自体は変更なし。</p>
+  <button class="copybtn" id="copy" type="button">再アップロード一覧をコピー</button>
+  <span id="copied" aria-live="polite"></span>
+</footer>
+</div>
+
+<script>
+var chips=document.querySelectorAll('.chip');
+var cards=document.querySelectorAll('.card');
+var sections=document.querySelectorAll('section[data-group]');
+var search=document.getElementById('search');
+var empty=document.getElementById('empty');
+var filter='all';
+function apply(){
+  var q=search.value.trim().toLowerCase();
+  var visible=0;
+  cards.forEach(function(card){
+    var cats=card.getAttribute('data-cat').split(' ');
+    var okFilter=(filter==='all'||cats.indexOf(filter)>=0);
+    var text=(card.textContent+' '+(card.getAttribute('data-search')||'')).toLowerCase();
+    var okSearch=(!q||text.indexOf(q)>=0);
+    var show=okFilter&&okSearch;
+    card.classList.toggle('hidden',!show);
+    if(show)visible++;
+  });
+  sections.forEach(function(sec){
+    var any=sec.querySelectorAll('.card:not(.hidden)').length>0;
+    sec.classList.toggle('hidden',!any);
+  });
+  empty.classList.toggle('hidden',visible>0);
+}
+chips.forEach(function(chip){
+  chip.addEventListener('click',function(){
+    chips.forEach(function(c){c.setAttribute('aria-pressed','false');});
+    chip.setAttribute('aria-pressed','true');
+    filter=chip.getAttribute('data-filter');
+    apply();
+  });
+});
+search.addEventListener('input',apply);
+
+var listText=[
+'再アップロード一覧（2026-12-23最新版・全14ファイル、パスワードなし版）',
+'',
+'差し替え12ファイル',
+'spot.html（間違い探し）',
+'profile-puzzle.html（自己紹介パズル）',
+'present.html（ロシアンプレゼント交換会）',
+'wordwolf.html（ワードウルフ）',
+'yaminabe.html（闇鍋）',
+'memory-wolf.html（思い出人狼：全員の思い出発表つき最新版）',
+'three.html（3ターンだけ君が好き）',
+'compatibility.html（相性ランキング）',
+'menu.html（ビュッフェ）',
+'drink.html（ドリンクバー調合）',
+'tarot.html（タロット占い）',
+'horoscope.html（ホロスコープ）',
+'',
+'新規2ファイル（まだ一覧未掲載）',
+'hidden-flavor.html（料理の隠し味当て）',
+'yarisa.html（ヤリサー駆け引きワード：不具合修正版が最新）',
+'',
+'※手元の yaminabe.html と 3turn.html は暗号化版。公開中の無暗号版と取り違えないこと。',
+'index.html と main.html 自体は変更なし。'
+].join('\n');
+document.getElementById('copy').addEventListener('click',function(){
+  var done=document.getElementById('copied');
+  function ok(){done.textContent=' コピーしました';}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(listText).then(ok,function(){fallback();});
+  }else{fallback();}
+  function fallback(){
+    var ta=document.createElement('textarea');
+    ta.value=listText;document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');ok();}catch(e){done.textContent=' コピーできませんでした';}
+    document.body.removeChild(ta);
+  }
+});
+</script>
+</body>
+</html>
