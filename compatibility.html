@@ -275,7 +275,7 @@
   </header>
 
   <div class="steps">
-    <div class="step"><span class="n">1</span><div><h2>メンバーを入れる</h2><p>各自がエントリーコードを作り、司会が3〜8人分を集めます。結果発表でも星座も血液型も表示されません。</p></div></div>
+    <div class="step"><span class="n">1</span><div><h2>メンバーを入れる</h2><p>各自がエントリーコードを作り、司会が3〜10人分を集めます。結果発表でも星座も血液型も表示されません。</p></div></div>
     <div class="step"><span class="n">2</span><div><h2>1位を予想する</h2><p>相性が一番よさそうなペアを選んでください。最下位の予想もできます。</p></div></div>
     <div class="step"><span class="n">3</span><div><h2>星に聞く</h2><p>エレメント・血液型・タロットが導くランキングを発表。結果はコピーしてチャットに貼れます。</p></div></div>
   </div>
@@ -325,7 +325,7 @@
 
       <div class="secret-block">
         <h3>2. 司会がエントリーコードを集める</h3>
-        <p class="sub">3〜8人分を取り込んでください。複数人分をまとめて貼っても、一人ずつ追加しても大丈夫です。</p>
+        <p class="sub">3〜10人分を取り込んでください。複数人分をまとめて貼っても、一人ずつ追加しても大丈夫です。</p>
         <label class="code-label" for="entryCodesInput">エントリーコード</label>
         <textarea class="code" id="entryCodesInput" rows="4" placeholder="AISHOU-ENTRY-v1.…" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
         <p class="error" id="hostError" role="alert"></p>
@@ -658,9 +658,9 @@ function renderSecretRoster(){
   }
   var n = secretMembers.length;
   $("secretCount").textContent = n < 3
-    ? "現在"+n+"人です。あと"+(3-n)+"人集まると予想へ進めます（最大8人）。"
+    ? "現在"+n+"人です。あと"+(3-n)+"人集まると予想へ進めます（最大10人）。"
     : "現在"+n+"人です。ランキングコードを配って、予想へ進めます。";
-  var ready = n >= 3 && n <= 8;
+  var ready = n >= 3 && n <= 10;
   $("rankingCodeOutput").value = ready ? rankingCodeFor(secretMembers, secretDate, round) : "";
   $("copyRankingBtn").disabled = !ready;
   $("secretToPredictBtn").disabled = !ready;
@@ -729,8 +729,8 @@ $("importEntryBtn").addEventListener("click", function(){
     $("hostError").textContent = "同じ名前の人がいます。重複したコード、または区別できない名前を確認してください。";
     return;
   }
-  if (names.length > 8){
-    $("hostError").textContent = "参加者は8人までです。現在"+secretMembers.length+"人取り込み済みです。";
+  if (names.length > 10){
+    $("hostError").textContent = "参加者は10人までです。現在"+secretMembers.length+"人取り込み済みです。";
     return;
   }
   if (!secretMembers.length){
@@ -765,7 +765,7 @@ $("copyPredictRankingBtn").addEventListener("click", function(){
   }
 });
 $("secretToPredictBtn").addEventListener("click", function(){
-  if (secretMembers.length < 3 || secretMembers.length > 8) return;
+  if (secretMembers.length < 3 || secretMembers.length > 10) return;
   members = cloneMembers(secretMembers);
   pickTop = null; pickBottom = null;
   $("predictError").textContent = "";
@@ -785,7 +785,7 @@ $("loadRankingBtn").addEventListener("click", function(){
     if (parsedDate.getFullYear() !== dateParts[0] ||
         parsedDate.getMonth()+1 !== dateParts[1] ||
         parsedDate.getDate() !== dateParts[2]) throw new Error("date");
-    if (!Array.isArray(payload.members) || payload.members.length < 3 || payload.members.length > 8){
+    if (!Array.isArray(payload.members) || payload.members.length < 3 || payload.members.length > 10){
       throw new Error("members");
     }
     var loaded = payload.members.map(function(pair){
@@ -952,10 +952,11 @@ $("revealBtn").addEventListener("click", function(){
   }
   var results = allPairs().map(function(p){ return judge(p.a,p.b); });
   results.sort(function(x,y){ return (y.score - x.score) || (y.tie - x.tie); });
-  var usedTarot = {};
+  var usedTarot = {}, usedTarotCount = 0;
   results.forEach(function(r){
-    while (usedTarot[r.tarotIdx]) r.tarotIdx = (r.tarotIdx + 1) % 22;
-    usedTarot[r.tarotIdx] = true; r.tarot = TAROT[r.tarotIdx];
+    if (usedTarotCount >= TAROT.length){ usedTarot = {}; usedTarotCount = 0; }
+    while (usedTarot[r.tarotIdx]) r.tarotIdx = (r.tarotIdx + 1) % TAROT.length;
+    usedTarot[r.tarotIdx] = true; usedTarotCount++; r.tarot = TAROT[r.tarotIdx];
   });
   lastResult = results;
 
@@ -999,7 +1000,7 @@ $("revealBtn").addEventListener("click", function(){
     setTimeout(function(){
       row.classList.add("show");
       row.querySelector(".bar i").style.width = r.score + "%";
-    }, 180 * i + 60);
+    }, (results.length > 15 ? 70 : 180) * i + 60);
   });
   show("resultCard");
 });

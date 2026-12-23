@@ -110,6 +110,7 @@
   .participants-field{margin-top:22px}
   .participants-field .field-label{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
   .participants-count{color:var(--muted);font-size:13px;font-weight:700}
+  .participants-count.warn{color:var(--accent)}
   .participants-input{
     width:100%;min-height:76px;border:2px solid var(--line);border-radius:16px;background:var(--surface2);
     color:var(--ink);font-size:16px;font-weight:700;line-height:1.65;padding:11px 15px;resize:vertical;
@@ -508,12 +509,12 @@
     </div>
     <div class="participants-field">
       <p class="field-label">
-        <label for="participants-input">参加者（任意）</label>
+        <label for="participants-input">参加者（任意・10人まで）</label>
         <span class="participants-count" id="participants-count"></span>
       </p>
       <textarea class="participants-input" id="participants-input" rows="3" autocomplete="off"
         maxlength="300" placeholder="1行に1人ずつ入れてください&#10;例：トラウト&#10;ミオ"></textarea>
-      <p class="participants-note">「、」や「,」で区切ってもOKです。入れた名前は準備画面に表示されます（スマホでは絵を隠さないよう、ゲーム中のタイマー欄には出しません）。準備画面では、コードを入力した人の名前をタップすると「コード入力済み ○／○人」と数えられます。ランキング集計では、入力された結果コードの件数と、まだ届いていない人も分かります。</p>
+      <p class="participants-note">最大10人まで登録できます（11人目以降は登録されません）。「、」や「,」で区切ってもOKです。入れた名前は準備画面に表示されます（スマホでは絵を隠さないよう、ゲーム中のタイマー欄には出しません）。準備画面では、コードを入力した人の名前をタップすると「コード入力済み ○／○人」と数えられます。ランキング集計では、入力された結果コードの件数と、まだ届いていない人も分かります。</p>
       <div id="participants-preview" aria-live="polite"></div>
     </div>
     <button class="start-btn" id="start-btn" type="button">スタート</button>
@@ -524,7 +525,7 @@
       <span>間違った場所をタップすると <b>+5秒</b></span>
       <span>ヒントは3回まで・1回 <b>+15秒</b></span>
       <span>終わったら <b>結果コード</b> を司会へ</span>
-      <span>推奨 <b>1人〜何人でも</b></span>
+      <span>推奨 <b>1〜10人</b></span>
       <span>所要時間 <b>3〜10分</b></span>
     </div>
   </section>
@@ -599,14 +600,14 @@
       みんなから届いた<strong>結果コード</strong>を、下の欄にまとめて貼り付けてください。
       チャットの文章ごと貼っても、結果コードだけを拾って集計します。
       順位は<strong>クリアした人が上位</strong>で、見つけた数が多い順、次にタイム（ペナルティ込み）が短い順です。
-      絵・難易度・問題コードが違う結果は、自動で分けて表示します。
+      絵・難易度・問題コードが違う結果は、自動で分けて表示します。集計は最大10人分までで、11人目以降の結果コードは集計されません。
     </p>
     <div class="ranking-counter" aria-live="polite">
       <span class="rc-big" id="ranking-count">入力された結果コード <b>0件</b></span>
       <span class="rc-sub" id="ranking-count-sub">貼り付けると自動で数えます。</span>
     </div>
     <textarea class="ranking-input" id="ranking-input" rows="5" autocomplete="off" spellcheck="false"
-      placeholder="ここに結果コードを貼り付けてください（何人分でもまとめてOK）"
+      placeholder="ここに結果コードを貼り付けてください（10人分までまとめてOK）"
       aria-label="結果コードの貼り付け欄"></textarea>
     <div class="ranking-btns">
       <button class="btn primary" id="ranking-show" type="button">ランキングを表示</button>
@@ -751,6 +752,7 @@ SCENES.forEach(function(sc){
 function diffById(id){ return SCENES[state.scene].byId[id]; }
 
 /* ================= 状態 ================= */
+var MAX_PARTICIPANTS = 10; /* 参加者・ランキング集計とも最大10人 */
 var state = {
   playing:false, finished:false,
   scene:0,
@@ -2233,16 +2235,19 @@ function decodeResultCode(token){
 }
 function parseResultCodes(text){
   var matches = text.match(/XMAS1:[A-Za-z0-9_-]+/gi) || [];
-  var seen = {}, entries = [], invalid = 0;
+  var seen = {}, entries = [], invalid = 0, overflow = 0;
   matches.forEach(function(tok){
     var norm = "XMAS1:" + tok.slice(6);
     if (seen[norm]) return;
     seen[norm] = true;
     var entry = decodeResultCode(norm);
-    if (entry) entries.push(entry); else invalid++;
+    if (!entry) invalid++;
+    else if (entries.length < MAX_PARTICIPANTS) entries.push(entry);
+    else overflow++; /* 最大10人まで。11人目以降は集計しない */
   });
   var unique = Object.keys(seen).length;
-  return { entries: entries, invalid: invalid, total: matches.length, duplicates: matches.length - unique };
+  return { entries: entries, invalid: invalid, overflow: overflow,
+           total: matches.length, duplicates: matches.length - unique };
 }
 function compareEntries(a, b){
   if (a.cleared !== b.cleared) return a.cleared ? -1 : 1;
@@ -2256,16 +2261,19 @@ function diffNameOf(count){
   return count === 5 ? "やさしい" : count === 7 ? "ふつう" : "むずかしい";
 }
 
-/* ================= 参加者 ================= */
-function parseParticipants(text){
+/* ================= 参加者（最大10人） ================= */
+function participantNames(text){
   var seen = {}, list = [];
   String(text || "").split(/[\n\r、,，;；\t]+/).forEach(function(raw){
     var name = raw.trim().replace(/\s+/g, " ").slice(0, 16);
     if (!name || seen[name]) return;
     seen[name] = true;
-    if (list.length < 12) list.push(name);
+    list.push(name);
   });
   return list;
+}
+function parseParticipants(text){
+  return participantNames(text).slice(0, MAX_PARTICIPANTS);
 }
 function ownName(){
   var typed = $("player-name") ? $("player-name").value.trim().replace(/\s+/g, " ") : "";
@@ -2339,7 +2347,11 @@ function updateCheckinUI(){
 }
 function renderParticipants(){
   var n = state.participants.length;
-  $("participants-count").textContent = n ? n + "人" : "";
+  var entered = participantNames($("participants-input").value).length;
+  var countEl = $("participants-count");
+  countEl.textContent = n + " / " + MAX_PARTICIPANTS + "人" +
+    (entered > MAX_PARTICIPANTS ? "（11人目以降は登録されません）" : "");
+  countEl.classList.toggle("warn", entered > MAX_PARTICIPANTS);
   fillParticipantChips($("participants-preview"), "まだ入力されていません（任意です）", false);
   $("st-participants-label").textContent = n
     ? "入力済み " + checkedInCount() + "/" + n + "人" : "参加者";
@@ -2384,6 +2396,7 @@ function updateRankingCounter(parsed){
   if (parsed.total) parts.push("読み取れたのは" + parsed.entries.length + "人分");
   if (parsed.duplicates > 0) parts.push("同じコードの重複" + parsed.duplicates + "件は1件として数えています");
   if (parsed.invalid > 0) parts.push("読み取れないコードが" + parsed.invalid + "件あります");
+  if (parsed.overflow > 0) parts.push("最大10人までのため、11人目以降の" + parsed.overflow + "人分は集計していません");
   if (state.participants.length){
     var arrived = {};
     parsed.entries.forEach(function(e){ arrived[e.name] = true; });
@@ -2421,10 +2434,13 @@ function renderRanking(){
     return;
   }
   note.textContent = parsed.entries.length + "人分を集計しました。" +
+    (parsed.overflow > 0
+      ? "最大10人までのため、11人目以降の" + parsed.overflow + "人分は集計していません。"
+      : "") +
     (parsed.invalid > 0
       ? "読み取れなかったコードが" + parsed.invalid + "件あります（コピー漏れや書き換えの可能性があります）。"
       : "");
-  note.className = "ranking-note" + (parsed.invalid > 0 ? " warn" : "");
+  note.className = "ranking-note" + (parsed.invalid > 0 || parsed.overflow > 0 ? " warn" : "");
   renderRankingMissing(parsed.entries);
 
   /* 絵＋難易度＋問題コードごとにグループ化（出てきた順） */

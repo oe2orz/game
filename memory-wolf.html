@@ -554,7 +554,7 @@
   function parseEntries(){ return parseEntriesFrom($("collectEntries").value); }
   function validateEntries(entries){
     if(entries.length < 3) return "エントリーが" + entries.length + "人分です。3人以上集まってから発表してください。";
-    if(entries.length > 10) return "エントリーが多すぎます（最大10人まで）。";
+    if(entries.length > 10) return "エントリーが" + entries.length + "人分です。最大10人までなので、" + (entries.length - 10) + "人分減らしてください。";
     var sid = entries[0].sid, names = {};
     for(var i=0;i<entries.length;i++){
       if(entries[i].sid !== sid) return "別のお題コードのエントリーが混ざっています。全員同じお題コードで書いたものか確認してください。";
@@ -571,7 +571,7 @@
     var v = validateEntries(r.entries);
     if(v){ showErr("collectErr", v); return; }
     var ok = $("collectOk");
-    ok.textContent = r.entries.length + "人分集まりました。全員そろったら、下のボタンで発表コードを作ってください。" + (r.bad ? "（読み取れないコードが" + r.bad + "件ありました）" : "");
+    ok.textContent = r.entries.length + "人分集まりました（最大10人まで）。全員そろったら、下のボタンで発表コードを作ってください。" + (r.bad ? "（読み取れないコードが" + r.bad + "件ありました）" : "");
     ok.classList.add("show");
   });
   $("makeShowBtn").addEventListener("click", function(){

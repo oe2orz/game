@@ -311,7 +311,7 @@ footer{text-align:center;color:var(--ink-soft);font-size:.82rem;font-weight:700;
 <header class="hero">
 <div class="pot-wrap" id="heroPot" aria-hidden="true"></div>
 <h1>闇<span class="aka">鍋</span>ゲーム</h1>
-<p>みんなで具材を持ち寄って、ぐつぐつ煮込んで引こう。<br>鍋の中で具材同士が合体して、別のものになります。<br>引くと、合体前の具材と合体後の料理が両方出てきます。</p>
+<p>みんなで具材を持ち寄って、ぐつぐつ煮込んで引こう（2〜10人）。<br>鍋の中で具材同士が合体して、別のものになります。<br>引くと、合体前の具材と合体後の料理が両方出てきます。</p>
 <ul class="howto">
 <li><span class="num">1</span><b>持ち寄る</b>名前と具材2〜3個で<br>具材コードを作る</li>
 <li><span class="num">2</span><b>鍋を作る</b>司会がコードを集めて<br>シャッフル＆合体させる</li>
@@ -329,7 +329,7 @@ footer{text-align:center;color:var(--ink-soft);font-size:.82rem;font-weight:700;
 <section class="view active" id="view-bring" aria-labelledby="tab-bring">
 <div class="card">
 <h2>具材を持ち寄る</h2>
-<p class="lead">自分の名前と、鍋に入れたい具材を2つか3つ入れてください。クリスマスらしいもの、とんでもないもの、なんでもOK。鍋の中で具材同士が合体して、別の料理になります（牛乳＋牛乳→チーズ、ラズベリー＋ラズベリー→ストロベリー、みたいに同じ具材同士でも姿を変えます）。引いた人には、合体前の具材と合体後の料理が両方表示されます。参加人数と同じ数だけ同じ具材が集まると、シュールストレミングが完成します（3人なら3個、7人なら7個）。できあがった具材コードをチャットに貼れば参加完了です。</p>
+<p class="lead">自分の名前と、鍋に入れたい具材を2つか3つ入れてください。クリスマスらしいもの、とんでもないもの、なんでもOK。鍋の中で具材同士が合体して、別の料理になります（牛乳＋牛乳→チーズ、ラズベリー＋ラズベリー→ストロベリー、みたいに同じ具材同士でも姿を変えます）。引いた人には、合体前の具材と合体後の料理が両方表示されます。参加人数と同じ数だけ同じ具材が集まると、シュールストレミングが完成します（3人なら3個、10人なら10個）。できあがった具材コードをチャットに貼れば参加完了です。</p>
 
 <label class="f" for="inName">あなたの名前</label>
 <input type="text" id="inName" maxlength="12" placeholder="例：ユキ" autocomplete="off">
@@ -365,10 +365,10 @@ footer{text-align:center;color:var(--ink-soft);font-size:.82rem;font-weight:700;
 <section class="view" id="view-pot" aria-labelledby="tab-pot">
 <div class="card">
 <h2>鍋を作る（司会用）</h2>
-<p class="lead">みんなの具材コードをチャットから集めて、まとめて貼ってください。チャットの文章ごと貼っても、コードだけを拾います。全員分そろったらシャッフルして、鍋コードをチャットに貼りましょう。</p>
+<p class="lead">みんなの具材コードをチャットから集めて、まとめて貼ってください。最大10人分まで入れられます。チャットの文章ごと貼っても、コードだけを拾います。全員分そろったらシャッフルして、鍋コードをチャットに貼りましょう。</p>
 
 <label class="f" for="inCodes">具材コードを貼る</label>
-<textarea id="inCodes" placeholder="YAMI2.…… のコードを、改行やスペースで区切って何個でも（古いYAMI1.……もOK）"></textarea>
+<textarea id="inCodes" placeholder="YAMI2.…… のコードを、改行やスペースで区切って最大10人分まで（古いYAMI1.……もOK）"></textarea>
 <div class="btn-row">
 <button class="btn green" id="btnImport">コードを取り込む</button>
 </div>
@@ -383,7 +383,7 @@ footer{text-align:center;color:var(--ink-soft);font-size:.82rem;font-weight:700;
 <button type="button" id="modeFusion" aria-pressed="true">合体あり<small>牛乳＋牛乳→チーズ など</small></button>
 <button type="button" id="modePlain" aria-pressed="false">合体なし<small>具材そのまま引く</small></button>
 </div>
-<p class="note" id="modeNote">シャッフルのとき、具材同士が合体して別の料理になります。引くと「合体前の具材」と「合体後の料理」が両方出てきます。牛乳＋牛乳→チーズ、ラズベリー＋ラズベリー→ストロベリーのように、同じ具材同士でも別のものに変わります。相性のいい組み合わせが優先されます。参加人数と同じ数だけ同じ具材が集まると、シュールストレミングが完成します（3人なら3個、7人なら7個）。</p>
+<p class="note" id="modeNote">シャッフルのとき、具材同士が合体して別の料理になります。引くと「合体前の具材」と「合体後の料理」が両方出てきます。牛乳＋牛乳→チーズ、ラズベリー＋ラズベリー→ストロベリーのように、同じ具材同士でも別のものに変わります。相性のいい組み合わせが優先されます。参加人数と同じ数だけ同じ具材が集まると、シュールストレミングが完成します（3人なら3個、10人なら10個）。</p>
 
 <div class="btn-row">
 <button class="btn primary" id="btnShuffle" disabled>ぐつぐつ…シャッフルする</button>
@@ -421,7 +421,7 @@ footer{text-align:center;color:var(--ink-soft);font-size:.82rem;font-weight:700;
 <div class="card" id="drawPlay" style="display:none">
 <div id="pickName">
 <h2>あなたは誰ですか？</h2>
-<p class="lead">自分の名前を選ぶと、あなたの分の具材が決まります。</p>
+<p class="lead" id="pickLead">自分の名前を選ぶと、あなたの分の具材が決まります。</p>
 <div class="name-grid" id="playerGrid"></div>
 </div>
 
@@ -804,6 +804,7 @@ var entries = []; // {name, ings:[..]}
 var pot = null; // {players:[name], deck:[{ings:[..], owners:[..], result, assignee}], fusedCount}
 var draw = null; // {playerIdx, queue:[deckItem], pos, history:[{label, fused}], phase}
 var fusionMode = true;
+var MAX_PLAYERS = 10;
 
 function setMsg(id, text, kind){
 var el = $(id);
@@ -905,8 +906,11 @@ $("inName").focus();
 function addEntry(e){
 for (var i = 0; i < entries.length; i++){
 if (entries[i].name === e.name){
-return { error: "「" + e.name + "」さんはもう鍋に入っています。名前を少し変えるか、先に鍋から出してください。"};
+return { error: "「" + e.name + "」さんはもう鍋に入っています。名前を少し変えるか、先に鍋から出してください。", reason: "duplicate"};
 }
+}
+if (entries.length >= MAX_PLAYERS){
+return { error: "鍋は10人までです。11人目を入れるには、先に誰かを鍋から出してください。", reason: "full"};
 }
 entries.push(e);
 renderEntries();
@@ -922,7 +926,7 @@ return;
 var text = "シャッフルのとき、具材同士が合体して別の料理になります。引くと「合体前の具材」と「合体後の料理」が両方出てきます。牛乳＋牛乳→チーズ、ラズベリー＋ラズベリー→ストロベリーのように、同じ具材同士でも別のものに変わります。相性のいい組み合わせが優先されます。";
 text += entries.length >= 2
 ? "今は" + entries.length + "人なので、同じ具材が" + entries.length + "個集まるとシュールストレミングが完成します。"
-: "参加人数と同じ数だけ同じ具材が集まると、シュールストレミングが完成します（3人なら3個、7人なら7個）。";
+: "参加人数と同じ数だけ同じ具材が集まると、シュールストレミングが完成します（3人なら3個、10人なら10個）。";
 $("modeNote").textContent = text;
 }
 function renderEntries(){
@@ -956,10 +960,11 @@ wrap.appendChild(ul);
 }
 var total = entries.reduce(function(s, e){ return s + e.ings.length;}, 0);
 $("potSummary").textContent = entries.length
-? entries.length + "人・具材ぜんぶで " + total + "個" +
-(entries.length < 2? "（あと1人以上必要です）": "")
-: "";
-$("btnShuffle").disabled = entries.length < 2;
+? entries.length + "人／最大" + MAX_PLAYERS + "人・具材ぜんぶで " + total + "個" +
+(entries.length < 2? "（あと1人以上必要です）":
+entries.length >= MAX_PLAYERS? "（10人そろいました）": "")
+: "最大" + MAX_PLAYERS + "人まで入れられます。";
+$("btnShuffle").disabled = entries.length < 2 || entries.length > MAX_PLAYERS;
 updateModeNote();
 }
 renderEntries();
@@ -975,12 +980,12 @@ codes.forEach(function(code){
 try {
 var entry = decodeIngCode(code);
 var r = addEntry(entry);
-if (r.error) skipped.push(entry.name); else added.push(entry.name);
-} catch(err){ skipped.push("読み取れないコード");}
+if (r.error) skipped.push(entry.name + (r.reason === "full"? "（10人まで）": r.reason === "duplicate"? "（同じ名前）": "")); else added.push(entry.name);
+} catch(err){ skipped.push("読み取れないコード（壊れている可能性）");}
 });
 var parts = [];
 if (added.length) parts.push(added.join("さん、") + "さんの具材を鍋に入れました。");
-if (skipped.length) parts.push("入れられなかったもの：" + skipped.join("、") + "（同じ名前が既に入っているか、コードが壊れています）");
+if (skipped.length) parts.push("入れられなかったもの：" + skipped.join("、") + "。");
 setMsg("potMsg", parts.join(" "), added.length? "ok": "err");
 if (added.length) $("inCodes").value = "";
 });
@@ -1480,7 +1485,7 @@ return { ings: [item.ing], owners: [item.owner], result: null };
 }
 // シュールストレミング completes when as many copies of the same
 // ingredient gather as there are players: 3 players -> 3 copies,
-// 7 players -> 7 copies. Those copies fuse into one draw first;
+// 10 players -> 10 copies. Those copies fuse into one draw first;
 // everything else pairs up as before.
 var players = playerCount || 3;
 var threshold = Math.max(2, players);
@@ -1625,6 +1630,10 @@ $("modePlain").addEventListener("click", function(){ setFusionMode(false);});
 
 $("btnShuffle").addEventListener("click", function(){
 if (entries.length < 2) return;
+if (entries.length > MAX_PLAYERS){
+setMsg("potMsg", "鍋は10人までです。11人目を鍋から出してからシャッフルしてください。", "err");
+return;
+}
 pot = makePot(entries, fusionMode);
 var code = encodePotCode(pot);
 $("potCodeText").textContent = code;
@@ -1662,6 +1671,12 @@ return;
 }
 try {
 pot = decodePotCode(codes[0]);
+if (pot.players.length > MAX_PLAYERS){
+var overCount = pot.players.length;
+pot = null;
+setMsg("drawMsg", "この鍋は" + overCount + "人分です。10人までの鍋コードを使ってください。", "err");
+return;
+}
 } catch(err){
 setMsg("drawMsg", "鍋コードを読み取れませんでした。途中で切れていないか確認してください。", "err");
 return;
@@ -1676,6 +1691,7 @@ $("drawPlay").style.display = "block";
 $("resultArea").style.display = "none";
 $("stage").style.display = "none";
 draw = null;
+$("pickLead").textContent = pot.players.length + "人分の鍋です。自分の名前を選ぶと、あなたの分の具材が決まります。";
 var grid = $("playerGrid");
 grid.innerHTML = "";
 pot.players.forEach(function(name, idx){

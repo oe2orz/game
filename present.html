@@ -264,7 +264,7 @@
 <body>
 <main class="wrap">
   <a class="back-link" href="index.html">&larr; Back</a>
-  <p class="lead">みんなのプレゼントをシャッフルして配ります。<strong>自分のプレゼントが自分に当たることはありません</strong>。ただし包みは1つ余分。誰からのものでもない<strong>ハズレ</strong>が誰かに当たれば、その代わりに誰かのプレゼントが1つ余ります。</p>
+  <p class="lead">3〜10人で遊べます。みんなのプレゼントをシャッフルして配ります。<strong>自分のプレゼントが自分に当たることはありません</strong>。ただし包みは1つ余分。誰からのものでもない<strong>ハズレ</strong>が誰かに当たれば、その代わりに誰かのプレゼントが1つ余ります。</p>
   <ol class="flow">
     <li><span class="n">1</span>各自が包んでコードを司会へ</li>
     <li><span class="n">2</span>司会がシャッフルして交換会コードを共有</li>
@@ -331,7 +331,7 @@
       </div>
     </details>
 
-    <p class="count">集まった包み：<span id="h-count">0</span> 個<span class="hint" id="h-need">（3人以上でシャッフルできます）</span></p>
+    <p class="count">集まった包み：<span id="h-count">0</span> 個<span class="hint" id="h-need">（3〜10人でシャッフルできます）</span></p>
     <ul class="people" id="h-people"></ul>
     <p class="empty" id="h-empty">まだ包みがありません。コードを読み込むか、サンプルで試してみてください。</p>
     <div class="row" id="h-clear-row" hidden>
@@ -746,7 +746,7 @@
     var payload = openShortCode(code, "PX2");
     if (payload.length < 4) throw new Error("bad");
     var n = payload[0], dudCode = payload[1];
-    if (n < 2 || n > 30) throw new Error("bad count");
+    if (n < 2 || n > 10) throw new Error("bad count");
     if (!(dudCode < DUDS.length || dudCode === 254 || dudCode === 255)) throw new Error("bad dud");
     if (payload.length < 2 + n + 1 + 1) throw new Error("bad");
     var a = payload.slice(2, 2 + n);
@@ -877,7 +877,7 @@
     return a;
   }
 
-  var BOX_COLORS = ["#b4232e","#1c6b3c","#274b8f","#7a3b8f","#c26a12","#0f7a7a","#a4136b","#4a5d23","#8f2d1e","#33526b"];
+  var BOX_COLORS = ["#b4232e","#1c6b3c","#274b8f","#7a3b8f","#c26a12","#0f7a7a","#a4136b","#4a5d23","#8f2d1e","#33526b","#6b4a1f"];
   var BOX_RIBBONS = ["#d9a62e","#f2e3b3","#e8e8e8","#f0c75e","#bcd6f2"];
   function styleGift(el, i){
     el.style.setProperty("--box", BOX_COLORS[i % BOX_COLORS.length]);
@@ -915,6 +915,7 @@
   $("w-code").addEventListener("click", function(){ selectCode($("w-code")); });
 
   /* ---------- 2. host ---------- */
+  var MAX_PEOPLE = 10;
   var entries = [];           /* [{name,gift,desc}] */
   var lastExchange = null;    /* decoded exchange data, for host results */
   /* order is part of the PX2 format (stored as an index): only append */
@@ -972,15 +973,18 @@
     $("h-count").textContent = entries.length;
     $("h-empty").hidden = entries.length > 0;
     $("h-clear-row").hidden = entries.length === 0;
-    $("h-shuffle").disabled = entries.length < 3;
+    $("h-shuffle").disabled = entries.length < 3 || entries.length > MAX_PEOPLE;
     $("h-need").textContent = entries.length < 3
       ? "（あと" + (3 - entries.length) + "人でシャッフルできます）"
-      : "（シャッフルできます）";
+      : entries.length >= MAX_PEOPLE
+        ? "（最大の" + MAX_PEOPLE + "人です）"
+        : "（シャッフルできます）";
   }
   function addEntry(name, gift, desc){
     name = String(name || "").trim(); gift = String(gift || "").trim(); desc = String(desc || "").trim();
     if (!name || !gift) return "invalid";
     if (entries.some(function(e){ return e.name === name; })) return "dup";
+    if (entries.length >= MAX_PEOPLE) return "full";
     entries.push({name:name, gift:gift, desc:desc});
     return "ok";
   }
@@ -994,19 +998,20 @@
       msg.textContent = "コードが見つかりませんでした。PG2. で始まるコードを貼ってください。";
       return;
     }
-    var added = 0, dup = 0, bad = 0;
+    var added = 0, dup = 0, bad = 0, full = 0;
     for (var i = 0; i < codes.length; i++){
       try {
         var d = await decodeGiftCode(codes[i]);
         if (!Array.isArray(d) || d.length < 2) { bad++; continue; }
         var r = addEntry(d[0], d[1], d[2]);
-        if (r === "ok") added++; else if (r === "dup") dup++; else bad++;
+        if (r === "ok") added++; else if (r === "dup") dup++; else if (r === "full") full++; else bad++;
       } catch(e){ bad++; }
     }
     renderPeople();
     var parts = [];
     if (added) parts.push(added + "個の包みを追加しました。");
     if (dup) parts.push("同じ名前の包みが" + dup + "個あったので飛ばしました。");
+    if (full) parts.push("最大" + MAX_PEOPLE + "人までなので、" + full + "個は入れませんでした。");
     if (bad) parts.push(bad + "個は読み取れませんでした。");
     msg.className = "msg " + (added ? "ok" : "err");
     msg.textContent = parts.join(" ");
@@ -1018,6 +1023,7 @@
     var err = $("d-err");
     if (r === "invalid"){ err.textContent = "名前とプレゼントを入れてください。"; return; }
     if (r === "dup"){ err.textContent = "同じ名前の包みが既にあります。名前を変えてください。"; return; }
+    if (r === "full"){ err.textContent = "最大" + MAX_PEOPLE + "人までです。誰かの包みを外してから追加してください。"; return; }
     err.textContent = "";
     $("d-name").value = ""; $("d-gift").value = ""; $("d-desc").value = "";
     renderPeople();
@@ -1030,12 +1036,18 @@
       ["ちどり","謎解きの本","最後のページは封をしてあります。"],
       ["つばめ","旅先のジャム","山の上で買った、酸っぱいやつです。"]
     ];
-    var added = 0;
-    sample.forEach(function(s){ if (addEntry(s[0], s[1], s[2]) === "ok") added++; });
+    var added = 0, full = 0;
+    sample.forEach(function(s){
+      var r = addEntry(s[0], s[1], s[2]);
+      if (r === "ok") added++; else if (r === "full") full++;
+    });
     renderPeople();
     var msg = $("h-loadmsg");
-    msg.className = "msg ok";
-    msg.textContent = added ? "サンプルを" + added + "人分入れました。そのままシャッフルして試せます。" : "サンプルは既に入っています。";
+    msg.className = "msg " + (added ? "ok" : "err");
+    msg.textContent = added
+      ? "サンプルを" + added + "人分入れました。そのままシャッフルして試せます。" + (full ? "（最大" + MAX_PEOPLE + "人までなので残りは入りませんでした）" : "")
+      : full ? "最大" + MAX_PEOPLE + "人までなので、サンプルは入りません。"
+      : "サンプルは既に入っています。";
   });
 
   var clearArmed = false;
@@ -1076,6 +1088,7 @@
   $("h-shuffle").addEventListener("click", async function(){
     var err = $("h-err");
     if (entries.length < 3){ err.textContent = "3人以上集まってからシャッフルしてください。"; return; }
+    if (entries.length > MAX_PEOPLE){ err.textContent = "最大" + MAX_PEOPLE + "人までです。包みを減らしてください。"; return; }
     var dudOn = $("h-dud-on").checked;
     var dudName = $("h-dud-name").value.trim(), dudDesc = $("h-dud-desc").value.trim();
     if (dudOn && !dudName){ err.textContent = "ハズレの中身を入れるか、ランダムに決めてください。"; return; }
@@ -1189,7 +1202,7 @@
     }
     try {
       var d = await decodeExchangeCode(codes[0]);
-      if (!d || !Array.isArray(d.p) || !Array.isArray(d.a) || d.p.length < 2) throw new Error("bad data");
+      if (!d || !Array.isArray(d.p) || !Array.isArray(d.a) || d.p.length < 2 || d.p.length > 10) throw new Error("bad data");
       loadExchange(d);
     } catch(e){
       msg.className = "msg err";

@@ -244,8 +244,8 @@ footer .back-link{margin-top:6px}
 </div>
 
 <div class="card" id="panel-multi">
-<h2>チャットで遊ぶ（3〜8人）</h2>
-<p class="sub">画面共有は要りません。司会がルームコードと招待文をチャットに貼り、各自リンクから入って自分の番号を選ぶだけ。同じコードなら、片思い相手の組み合わせも、3つの質問もぴったり揃います。原作は4〜8人です。</p>
+<h2>チャットで遊ぶ（3〜10人）</h2>
+<p class="sub">画面共有は要りません。司会がルームコードと招待文をチャットに貼り、各自リンクから入って自分の番号を選ぶだけ。同じコードなら、片思い相手の組み合わせも、3つの質問もぴったり揃います。原作は4〜8人ですが、こちらは10人まで対応しています。</p>
 <div class="subtabs" role="tablist" aria-label="司会か参加か">
 <button id="sub-host" role="tab" aria-selected="true">司会として作る</button>
 <button id="sub-join" role="tab" aria-selected="false">コードで参加</button>
@@ -678,7 +678,7 @@ return "好きな人<b>（" + labelOf(crush()) + "）</b>を思い浮かべて�
 /* ---------- setup UI ---------- */
 function fillCount(sel){
 sel.innerHTML = "";
-for(var n=3;n<=8;n++){
+for(var n=3;n<=10;n++){
 var o=document.createElement("option"); o.value=n; o.textContent=n+"人"; sel.appendChild(o);
 }
 sel.value = 4;

@@ -255,7 +255,7 @@
 
     <section class="panel" id="collectPanel" aria-labelledby="collectHead">
       <h2 id="collectHead">みんなのコードを集める</h2>
-      <p class="desc">チャットに集まった参加コード（3〜8人分）を、まとめてこの欄に貼ってください。改行や文章が混ざっていても大丈夫です。同じコードの集まりなら、誰の端末でも同じ順番・同じピースで始まります。</p>
+      <p class="desc">チャットに集まった参加コード（3〜10人分）を、まとめてこの欄に貼ってください。改行や文章が混ざっていても大丈夫です。同じコードの集まりなら、誰の端末でも同じ順番・同じピースで始まります。</p>
       <label class="f" for="codesIn">参加コード（全員分）</label>
       <textarea id="codesIn" rows="5" placeholder="JIKO2-… を全員分貼ってください"></textarea>
       <p class="msg" id="collectMsg" role="status" aria-live="polite"></p>
@@ -579,11 +579,11 @@
     if (matches.length === 0){ msg = ""; }
     else if (errors > 0){ msg = "読み取れないコードが" + errors + "件あります。貼り付けが途中で切れていないか確認してください。"; kind="err"; }
     else if (dupNames.length){ msg = "同じ名前（" + dupNames.join("、") + "）のコードが重なっています。1人1コードにしてください。"; kind="err"; }
-    else if (profiles.length > 8){ msg = profiles.length + "人分あります。参加者は8人までです。"; kind="err"; }
-    else if (profiles.length < 3){ msg = profiles.length + "人分を読み取りました。あと" + (3-profiles.length) + "人分以上必要です（3〜8人）。"; }
+    else if (profiles.length > 10){ msg = profiles.length + "人分あります。参加者は10人までです。"; kind="err"; }
+    else if (profiles.length < 3){ msg = profiles.length + "人分を読み取りました。あと" + (3-profiles.length) + "人分以上必要です（3〜10人）。"; }
     else { msg = profiles.length + "人分そろいました（" + profiles.map(function(p){return p.name;}).join("、") + "）。パズルを開始できます。"; kind="ok"; }
     setMsg("collectMsg", msg, kind);
-    $("startOnlineBtn").disabled = !(profiles.length >= 3 && profiles.length <= 8 && errors === 0 && dupNames.length === 0);
+    $("startOnlineBtn").disabled = !(profiles.length >= 3 && profiles.length <= 10 && errors === 0 && dupNames.length === 0);
     setStep(profiles.length >= 3 ? 2 : 1);
   }
   $("codesIn").addEventListener("input", parseCodes);
