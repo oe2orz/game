@@ -30,11 +30,12 @@ header{padding:10px 2px 6px}
 .date{color:var(--sub);font-size:.85rem;letter-spacing:.08em}
 h1{font-size:clamp(1.7rem,5vw,2.5rem);margin:.15em 0 .3em;line-height:1.25}
 .lede{color:var(--sub);max-width:44em;margin:0}
-.stats{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 4px}
+.bottom-tools{margin-top:48px;border-top:1px solid var(--line);padding-top:20px}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 4px}
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 16px;min-width:104px}
 .stat b{display:block;font-size:1.45rem;line-height:1.2}
 .stat span{color:var(--sub);font-size:.8rem}
-.controls{position:sticky;top:0;background:var(--bg);padding:14px 0 10px;z-index:5}
+.controls{padding:14px 0 10px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:40px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);
   background:var(--chip);color:var(--ink);font:inherit;font-size:.92rem;cursor:pointer}
@@ -64,7 +65,7 @@ section>h2{font-size:1.3rem;margin:0 0 4px}
 .card a.open:hover{text-decoration:underline}
 .hidden{display:none!important}
 .empty{color:var(--sub);padding:24px 4px}
-footer{margin-top:48px;color:var(--sub);font-size:.88rem;border-top:1px solid var(--line);padding-top:16px}
+footer{margin-top:28px;color:var(--sub);font-size:.88rem;border-top:1px solid var(--line);padding-top:16px}
 footer a{color:var(--accent)}
 .copybtn{min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);
   background:var(--panel);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;margin-top:10px}
@@ -76,24 +77,7 @@ footer a{color:var(--accent)}
   <div class="date">2026年12月23日 朝・最新版</div>
   <h1>作ったゲーム一覧</h1>
   <p class="lede">クリスマスパーティ用、ネスくんのゲーム、その他をまとめた棚卸しです。公開中のものはそのまま開けます。未掲載・調整中のものは状態を書いてあります。</p>
-  <div class="stats">
-    <div class="stat"><b>22</b><span>掲載カード（試作・編集含む）</span></div>
-    <div class="stat"><b>14</b><span>再アップロード対象ファイル</span></div>
-    <div class="stat"><b>3＋1</b><span>ネス作品（お試し版含む）</span></div>
-    <div class="stat"><b>3</b><span>一覧未掲載・調整中</span></div>
-  </div>
 </header>
-
-<div class="controls">
-  <div class="chips" role="group" aria-label="絞り込み">
-    <button class="chip" data-filter="all" aria-pressed="true">すべて</button>
-    <button class="chip" data-filter="party" aria-pressed="false">クリスマスパーティ</button>
-    <button class="chip" data-filter="ness" aria-pressed="false">ネスくん</button>
-    <button class="chip" data-filter="other" aria-pressed="false">その他</button>
-    <button class="chip" data-filter="pending" aria-pressed="false">未掲載・調整中</button>
-  </div>
-  <input class="search" id="search" type="search" placeholder="名前・ファイル名で探す" aria-label="名前・ファイル名で探す">
-</div>
 
 <section data-group="party">
   <h2>クリスマスパーティ ― ゲーム一覧（index.html）</h2>
@@ -235,6 +219,12 @@ footer a{color:var(--accent)}
   <h2>その他</h2>
   <p class="sec-note">クリスマスとは別のものと、司会専用・試作の記録です。</p>
   <div class="grid">
+    <article class="card" data-cat="other" data-search="恋愛観分析 renai">
+      <div class="meta"><span class="badge b-done">完成</span><span class="file">renai.html</span></div>
+      <h3>恋愛観分析ゲーム</h3>
+      <p>10カテゴリから40問・70問・100問を選んで5段階で回答。タイプ名、カテゴリ別スコアのレーダーチャート、「好き」の成分割合、スコアの読み解き、浮気判定の厳しさが出ます。</p>
+      <a class="open" href="https://oe2orz.github.io/game/renai.html">開く →</a>
+    </article>
     <article class="card" data-cat="other" data-search="わかりあう手札 wakariau">
       <div class="meta"><span class="badge b-done">完成</span><span class="file">wakariau.html</span></div>
       <h3>わかりあう手札</h3>
@@ -255,6 +245,25 @@ footer a{color:var(--accent)}
 </section>
 
 <p class="empty hidden" id="empty">当てはまるものがありません。</p>
+
+<div class="bottom-tools">
+  <div class="stats">
+    <div class="stat"><b>23</b><span>掲載カード（試作・編集含む）</span></div>
+    <div class="stat"><b>14</b><span>再アップロード対象ファイル</span></div>
+    <div class="stat"><b>3＋1</b><span>ネス作品（お試し版含む）</span></div>
+    <div class="stat"><b>3</b><span>一覧未掲載・調整中</span></div>
+  </div>
+  <div class="controls">
+    <div class="chips" role="group" aria-label="絞り込み">
+      <button class="chip" data-filter="all" aria-pressed="true">すべて</button>
+      <button class="chip" data-filter="party" aria-pressed="false">クリスマスパーティ</button>
+      <button class="chip" data-filter="ness" aria-pressed="false">ネスくん</button>
+      <button class="chip" data-filter="other" aria-pressed="false">その他</button>
+      <button class="chip" data-filter="pending" aria-pressed="false">未掲載・調整中</button>
+    </div>
+    <input class="search" id="search" type="search" placeholder="名前・ファイル名で探す" aria-label="名前・ファイル名で探す">
+  </div>
+</div>
 
 <footer>
   <p><strong>再アップロード対象（全14ファイル、パスワードなし版）</strong><br>

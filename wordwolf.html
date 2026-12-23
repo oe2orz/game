@@ -198,7 +198,7 @@
       <div class="intro">
         <span class="badge">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 6.2L21 9l-5 4.4 1.5 6.6L12 16.7 6.5 20 8 13.4 3 9l6.6-.8L12 2z"/></svg>
-          3〜7人・画面共有なし・チャットだけでOK
+          3〜10人・画面共有なし・チャットだけでOK
         </span>
         <h1>クリスマス<br><span class="accent">ワードウルフ</span></h1>
         <p class="lead">全員が同じリンクを開き、ルームコードと自分の番号を入れるだけ。ひとりだけ、少し違うお題を持っています。チャットで質問し合って、誰がウルフか当てましょう。</p>
@@ -340,7 +340,7 @@
       <p class="hint" id="nextRoundHint" hidden style="margin-top:12px;line-height:1.65">次のラウンドは全員の画面で同じ新しいコードになります。司会が「次へ」と合図してから、全員で押してください。</p>
     </section>
 
-    <footer>試作版です。まずは3〜7人で1ラウンド遊んで、話し合い時間やお題の近さが合うか試してみてください。</footer>
+    <footer>試作版です。まずは3〜10人で1ラウンド遊んで、話し合い時間やお題の近さが合うか試してみてください。</footer>
   </main>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -465,7 +465,7 @@
         var box = $(containerId);
         var selected = isHost ? state.hostCount : state.count;
         box.innerHTML = "";
-        for(var n=3;n<=7;n++){
+        for(var n=3;n<=10;n++){
           (function(value){
             var b = document.createElement("button");
             b.type = "button";

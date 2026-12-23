@@ -1,0 +1,1344 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>トークテーマランダム射出ゲーム</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  button, select, summary, input:not([type="checkbox"],[type="radio"]) { min-height: 2.25rem; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+  * { box-sizing: border-box; }
+  :root{
+    --bg:#dcefff; --bg2:#bfe3ff; --ink:#1c2140; --muted:#4c5578;
+    --surface:#ffffff; --surface2:#eef6ff; --line:#b9d4f2;
+    --coral:#ff5a5f; --coral-d:#d93a40; --yellow:#ffc53d; --teal:#00a99a;
+    --purple:#6c5ce7; --pink:#ef6fb0; --shadow:0 10px 0 rgba(28,33,64,.12);
+    --stage-a:#2b3a8f; --stage-b:#16205c;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1026; --bg2:#141838; --ink:#f2efff; --muted:#a9aede;
+      --surface:#1b1f42; --surface2:#232857; --line:#353b74;
+      --shadow:0 10px 0 rgba(0,0,0,.35);
+      --stage-a:#232a6e; --stage-b:#0c1138;
+    }
+  }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0; color:var(--ink);
+    font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;
+    background:
+      radial-gradient(circle at 12% 0%, var(--bg2) 0, transparent 42%),
+      radial-gradient(circle at 92% 18%, var(--bg2) 0, transparent 38%),
+      var(--bg);
+    min-height:100vh;
+  }
+  .wrap{ max-width:1120px; margin:0 auto; padding:20px 16px 40px; }
+  .lead{ display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:8px 20px; margin:4px 2px 16px; }
+  .lead h1{ margin:0; font-size:clamp(1.5rem,4.5vw,2.3rem); font-weight:800; letter-spacing:.01em; line-height:1.25; }
+  .lead h1 .pop{ color:var(--coral); }
+  .lead p{ margin:0; color:var(--muted); font-weight:700; font-size:.95rem; }
+  .layout{ display:grid; grid-template-columns:minmax(0,1.65fr) minmax(0,1fr); gap:18px; align-items:start; }
+  @media (max-width:860px){ .layout{ grid-template-columns:minmax(0,1fr); } }
+
+  .toolbar{
+    background:var(--surface); border:2px solid var(--line); border-radius:20px;
+    padding:14px 16px; margin-bottom:16px; box-shadow:var(--shadow);
+    display:grid; gap:12px;
+  }
+  .tool-row{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .tool-label{ font-weight:800; font-size:.85rem; color:var(--muted); min-width:3.6em; }
+  .chip{
+    font:inherit; font-weight:800; font-size:.92rem; cursor:pointer;
+    border:2px solid var(--line); background:var(--surface2); color:var(--ink);
+    border-radius:999px; padding:7px 14px; display:inline-flex; align-items:center; gap:7px;
+    transition:transform .08s ease, background .15s ease, border-color .15s ease;
+  }
+  .chip:hover{ transform:translateY(-1px); }
+  .chip .dot{ width:10px; height:10px; border-radius:50%; background:var(--c,#999); flex:none; }
+  .chip[aria-pressed="true"]{ background:var(--ink); color:var(--bg); border-color:var(--ink); }
+  .chip:focus-visible, button:focus-visible, textarea:focus-visible, input:focus-visible{
+    outline:3px solid var(--yellow); outline-offset:2px;
+  }
+  .seg{ display:inline-flex; background:var(--surface2); border:2px solid var(--line); border-radius:999px; padding:3px; gap:2px; flex-wrap:wrap; }
+  .seg button{
+    font:inherit; font-weight:800; font-size:.9rem; border:0; background:transparent; color:var(--muted);
+    border-radius:999px; padding:6px 14px; cursor:pointer;
+  }
+  .seg button[aria-pressed="true"]{ background:var(--coral); color:#fff; }
+  .pool{ margin-left:auto; font-size:.85rem; font-weight:800; color:var(--muted); }
+  .pool b{ color:var(--coral); font-size:1rem; }
+
+  /* ---------- stage ---------- */
+  .stage{
+    position:relative; overflow:hidden; border-radius:28px; color:#fff;
+    background:
+      radial-gradient(circle at 82% 12%, rgba(255,197,61,.35) 0, transparent 34%),
+      radial-gradient(circle at 8% 88%, rgba(0,169,154,.35) 0, transparent 40%),
+      linear-gradient(160deg, var(--stage-a), var(--stage-b));
+    border:3px solid rgba(255,255,255,.14);
+    box-shadow:var(--shadow);
+    padding:30px 22px 128px; min-height:450px;
+  }
+  .stage::before{
+    content:""; position:absolute; inset:0; pointer-events:none; opacity:.5;
+    background-image:
+      radial-gradient(circle, rgba(255,255,255,.55) 1.6px, transparent 1.7px),
+      radial-gradient(circle, rgba(255,255,255,.3) 1.2px, transparent 1.3px);
+    background-size:110px 110px, 64px 64px; background-position:12px 20px, 40px 54px;
+  }
+  .speaker-badge{
+    position:relative; z-index:2; display:none; margin:0 auto 14px; width:fit-content; max-width:100%;
+    background:var(--yellow); color:#4a3200; font-weight:800; border-radius:999px;
+    padding:7px 18px; font-size:1rem; box-shadow:0 4px 0 rgba(0,0,0,.25);
+    overflow-wrap:anywhere; text-align:center;
+  }
+  .speaker-badge.show{ display:block; animation:pop-in .35s cubic-bezier(.2,1.6,.4,1); }
+  .theme-card{
+    position:relative; z-index:2; margin:6px auto 0; max-width:600px;
+    background:#fffdf6; color:#1c2140; border-radius:24px; padding:30px 30px 26px;
+    transform:rotate(-1.2deg);
+    box-shadow:0 16px 34px rgba(0,0,0,.38), inset 0 0 0 3px #ffe3a3;
+    text-align:center;
+  }
+  .theme-card.flying{ animation:card-in .55s cubic-bezier(.2,1.5,.35,1); }
+  .theme-card.roulette{ animation:shake .09s linear infinite; }
+  @keyframes card-in{
+    0%{ transform:translate(-46%,46%) rotate(-16deg) scale(.4); opacity:0; }
+    60%{ opacity:1; }
+    100%{ transform:rotate(-1.2deg) scale(1); opacity:1; }
+  }
+  @keyframes shake{
+    0%{ transform:rotate(-2deg) translate(1px,0); } 50%{ transform:rotate(-.4deg) translate(-1px,1px); }
+    100%{ transform:rotate(-2deg) translate(1px,0); }
+  }
+  @keyframes pop-in{ 0%{ transform:scale(.6); opacity:0; } 100%{ transform:scale(1); opacity:1; } }
+  .card-tags{ display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+  .card-tags[hidden]{ display:none; }
+  .nowrap{ white-space:nowrap; }
+  .tag{
+    font-size:.8rem; font-weight:800; border-radius:999px; padding:4px 12px;
+    background:var(--c,#6c5ce7); color:#fff;
+  }
+  .tag.level{ background:#efe9ff; color:#4b3fb8; }
+  .theme-text{
+    margin:0; font-size:clamp(1.45rem,4.6vw,2.15rem); font-weight:800; line-height:1.5;
+    overflow-wrap:anywhere; min-height:2.6em; display:flex; align-items:center; justify-content:center;
+  }
+  .theme-text.placeholder{ color:#8a90b5; font-size:clamp(1.15rem,3.6vw,1.5rem); }
+  .followup{
+    display:none; margin:18px auto 0; max-width:480px; background:#fff3d6; color:#6b4a00;
+    border:2px dashed #f0b93e; border-radius:16px; padding:12px 16px; font-weight:800; line-height:1.55;
+  }
+  .followup.show{ display:block; animation:pop-in .3s ease; }
+  .followup small{ display:block; font-size:.72rem; letter-spacing:.14em; color:#b07d10; margin-bottom:2px; }
+  .asked-toggle{
+    display:inline-flex; align-items:center; gap:9px; margin-top:18px; cursor:pointer;
+    font-weight:800; font-size:.98rem; color:#4b3fb8;
+    background:#efe9ff; border:2px solid #cfc4ff; border-radius:999px; padding:9px 18px;
+    user-select:none; -webkit-user-select:none;
+  }
+  .asked-toggle[hidden]{ display:none; }
+  .asked-toggle input{ width:21px; height:21px; margin:0; accent-color:var(--coral); cursor:pointer; flex:none; }
+  .asked-toggle:has(input:checked){ background:#ffe3e4; border-color:#ffb3b6; color:#a81f26; }
+
+  .triple{ position:relative; z-index:2; display:none; gap:10px; margin:18px auto 0; max-width:640px; }
+  .triple.show{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+  @media (max-width:640px){ .triple.show{ grid-template-columns:minmax(0,1fr); } }
+  .triple button{
+    font:inherit; text-align:left; cursor:pointer; border-radius:18px; padding:14px 16px;
+    background:rgba(255,255,255,.94); color:#1c2140; border:3px solid transparent;
+    font-weight:800; line-height:1.5; font-size:.98rem;
+    box-shadow:0 8px 18px rgba(0,0,0,.3); animation:card-in .5s cubic-bezier(.2,1.5,.35,1) both;
+  }
+  .triple button:nth-child(2){ animation-delay:.09s; } .triple button:nth-child(3){ animation-delay:.18s; }
+  .triple button:hover{ border-color:var(--yellow); }
+  .triple .t-cat{ display:block; font-size:.75rem; color:var(--c,#6c5ce7); margin-bottom:4px; }
+  .triple-note{ position:relative; z-index:2; display:none; text-align:center; font-weight:800; margin:16px 0 0; color:#ffe9a8; }
+  .triple-note.show{ display:block; }
+
+  .stage-foot{
+    position:absolute; z-index:3; left:18px; right:18px; bottom:16px;
+    display:flex; align-items:flex-end; gap:14px;
+  }
+  .cannon{ flex:none; width:158px; height:auto; filter:drop-shadow(0 8px 10px rgba(0,0,0,.35)); transform-origin:30% 80%; }
+  .cannon.recoil{ animation:recoil .45s ease; }
+  @keyframes recoil{ 0%{ transform:translate(0,0) rotate(0); } 25%{ transform:translate(-9px,5px) rotate(-4deg); } 100%{ transform:translate(0,0) rotate(0); } }
+  .shoot{
+    flex:1; font:inherit; cursor:pointer; border:0; border-radius:999px;
+    background:linear-gradient(180deg,#ff7a7e,var(--coral) 55%,var(--coral-d));
+    color:#fff; font-size:clamp(1.25rem,4vw,1.7rem); font-weight:800; letter-spacing:.06em;
+    padding:18px 20px; box-shadow:0 8px 0 #9c242a, 0 18px 28px rgba(0,0,0,.35);
+    transition:transform .07s ease, box-shadow .07s ease;
+  }
+  .shoot:hover{ transform:translateY(-2px); box-shadow:0 10px 0 #9c242a, 0 20px 30px rgba(0,0,0,.35); }
+  .shoot:active{ transform:translateY(5px); box-shadow:0 3px 0 #9c242a; }
+  .shoot:disabled{ opacity:.75; cursor:wait; }
+  .particle{
+    position:absolute; z-index:4; width:11px; height:11px; border-radius:3px; pointer-events:none;
+    animation:burst .85s cubic-bezier(.15,.8,.4,1) forwards;
+  }
+  @keyframes burst{
+    0%{ transform:translate(0,0) rotate(0); opacity:1; }
+    100%{ transform:translate(var(--dx),var(--dy)) rotate(var(--rot)); opacity:0; }
+  }
+
+  .actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+  .act{
+    font:inherit; font-weight:800; cursor:pointer; flex:1 1 140px;
+    border:2px solid var(--line); background:var(--surface); color:var(--ink);
+    border-radius:16px; padding:12px 14px; box-shadow:0 5px 0 rgba(28,33,64,.1);
+    display:inline-flex; align-items:center; justify-content:center; gap:8px; font-size:.98rem;
+  }
+  .act:hover{ border-color:var(--purple); }
+  .act:disabled{ opacity:.45; cursor:not-allowed; }
+  .act svg{ width:19px; height:19px; flex:none; }
+
+  /* ---------- side panels ---------- */
+  .panel{
+    background:var(--surface); border:2px solid var(--line); border-radius:20px;
+    padding:16px; margin-bottom:16px; box-shadow:var(--shadow);
+  }
+  .panel h2{ margin:0 0 10px; font-size:1.02rem; font-weight:800; display:flex; align-items:center; gap:8px; }
+  .panel h2 .no{
+    display:inline-flex; align-items:center; justify-content:center; width:24px; height:24px;
+    border-radius:50%; background:var(--purple); color:#fff; font-size:.85rem; flex:none;
+  }
+  .panel p.hint{ margin:0 0 10px; color:var(--muted); font-size:.88rem; font-weight:700; line-height:1.6; }
+  textarea{
+    width:100%; font:inherit; font-weight:700; color:var(--ink);
+    background:var(--surface2); border:2px solid var(--line); border-radius:14px;
+    padding:10px 12px; resize:vertical; min-height:52px;
+  }
+  .wide-btn{
+    width:100%; font:inherit; font-weight:800; cursor:pointer; margin-top:10px;
+    border:0; border-radius:14px; padding:13px; font-size:1rem; color:#fff;
+    background:var(--purple); box-shadow:0 5px 0 #46349e;
+  }
+  .wide-btn:active{ transform:translateY(3px); box-shadow:0 2px 0 #46349e; }
+  .wide-btn.teal{ background:var(--teal); box-shadow:0 5px 0 #067a6f; }
+  .speaker-result{ display:none; margin-top:12px; text-align:center; font-weight:800; font-size:1.15rem; }
+  .speaker-result.show{ display:block; }
+  .speaker-result span{ color:var(--coral); font-size:1.35rem; overflow-wrap:anywhere; }
+
+  .history{ list-style:none; margin:0; padding:0; display:grid; gap:8px; max-height:320px; overflow:auto; }
+  .history li{
+    background:var(--surface2); border:2px solid var(--line); border-radius:14px; padding:10px 12px;
+    font-weight:700; line-height:1.55; font-size:.93rem;
+  }
+  .history .h-cat{ font-size:.72rem; font-weight:800; color:var(--c,#6c5ce7); display:block; margin-bottom:2px; }
+  .history .h-who{ color:var(--coral); font-weight:800; }
+  .history-check{
+    display:inline-flex; align-items:center; gap:7px; margin-top:8px; cursor:pointer;
+    font-size:.85rem; font-weight:800; color:var(--muted); user-select:none; -webkit-user-select:none;
+  }
+  .history-check input{ width:19px; height:19px; margin:0; accent-color:var(--coral); cursor:pointer; }
+  .history li.done .h-text{ text-decoration:line-through; color:var(--muted); }
+
+  /* ---------- question list ---------- */
+  .qpanel{ margin-top:18px; }
+  .qpanel h2{ font-size:1.15rem; }
+  .q-head{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; }
+  .q-head h2{ margin:0; }
+  .q-toggle{
+    font:inherit; font-weight:800; font-size:.95rem; cursor:pointer; margin-left:auto;
+    border:2px solid var(--line); background:var(--surface2); color:var(--ink);
+    border-radius:999px; padding:9px 18px; display:inline-flex; align-items:center; gap:8px;
+  }
+  .q-toggle:hover{ border-color:var(--purple); }
+  .q-toggle .chev, .q-group-head .chev{ display:inline-block; transition:transform .2s ease; }
+  .q-toggle[aria-expanded="false"] .chev,
+  .q-group-head[aria-expanded="false"] .chev{ transform:rotate(-90deg); }
+  .q-body[hidden]{ display:none; }
+  .q-body .hint{ margin-top:12px; }
+  .q-controls{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:6px; }
+  .q-search{
+    font:inherit; font-weight:700; color:var(--ink); flex:1 1 200px; min-width:0;
+    background:var(--surface2); border:2px solid var(--line); border-radius:999px; padding:9px 16px;
+  }
+  .q-controls button{
+    font:inherit; font-weight:800; font-size:.9rem; cursor:pointer;
+    border:2px solid var(--line); background:var(--surface2); color:var(--ink);
+    border-radius:999px; padding:8px 16px;
+  }
+  .q-controls button[aria-pressed="true"]{ background:var(--ink); color:var(--bg); border-color:var(--ink); }
+  .q-count{ font-size:.9rem; font-weight:800; color:var(--muted); }
+  .q-count b{ color:var(--coral); font-size:1.05rem; }
+  .q-group{ margin-top:10px; }
+  .q-group h3{ margin:0 0 8px; }
+  .q-group.closed h3{ margin-bottom:0; }
+  .q-group-head{
+    width:100%; font:inherit; font-size:.98rem; font-weight:800; cursor:pointer; text-align:left;
+    display:flex; align-items:center; gap:8px; color:var(--ink);
+    background:var(--surface2); border:2px solid var(--line); border-radius:14px; padding:11px 14px;
+  }
+  .q-group-head:hover{ border-color:var(--purple); }
+  .q-group-head .dot{ width:11px; height:11px; border-radius:50%; background:var(--c,#999); flex:none; }
+  .q-group-head .g-count{ color:var(--muted); font-size:.82rem; }
+  .q-group-head .chev{ margin-left:auto; flex:none; }
+  .q-group.closed .q-items{ display:none; }
+  .q-items{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  @media (max-width:720px){ .q-items{ grid-template-columns:minmax(0,1fr); } }
+  .q-item{
+    background:var(--surface2); border:2px solid var(--line); border-radius:14px;
+  }
+  .q-item label{
+    display:flex; align-items:flex-start; gap:10px; cursor:pointer;
+    padding:11px 13px; font-weight:700; line-height:1.55; font-size:.94rem;
+  }
+  .q-item input{ width:22px; height:22px; margin:1px 0 0; accent-color:var(--coral); cursor:pointer; flex:none; }
+  .q-item .q-text{ flex:1; overflow-wrap:anywhere; }
+  .q-item .q-level{
+    flex:none; font-size:.72rem; font-weight:800; color:var(--muted);
+    border:2px solid var(--line); border-radius:999px; padding:2px 9px; margin-top:1px; white-space:nowrap;
+  }
+  .q-item.done{ opacity:.62; }
+  .q-item.done .q-text{ text-decoration:line-through; }
+  .q-item.done .q-level{ color:#a81f26; border-color:#ffb3b6; background:#ffe3e4; }
+  .empty{ color:var(--muted); font-weight:700; font-size:.9rem; margin:0; }
+  /* ---------- custom questions ---------- */
+  .custom-panel{ margin-top:18px; }
+  .custom-panel h2{ font-size:1.15rem; }
+  .custom-form{ display:grid; grid-template-columns:190px minmax(0,1fr) auto; gap:10px; align-items:end; }
+  @media (max-width:720px){ .custom-form{ grid-template-columns:minmax(0,1fr); } }
+  .custom-form label{ display:grid; gap:6px; font-weight:800; font-size:.88rem; color:var(--muted); }
+  .custom-form input[type="text"]{
+    width:100%; font:inherit; font-weight:700; color:var(--ink);
+    background:var(--surface2); border:2px solid var(--line); border-radius:14px;
+    padding:11px 12px;
+  }
+  .custom-add{
+    font:inherit; font-weight:800; cursor:pointer; border:0; border-radius:14px;
+    padding:14px 22px; font-size:1rem; color:#fff; white-space:nowrap;
+    background:#c2255c; box-shadow:0 5px 0 #8f1742;
+  }
+  .custom-add:active{ transform:translateY(3px); box-shadow:0 2px 0 #8f1742; }
+  .custom-list{ list-style:none; margin:14px 0 0; padding:0; display:grid; gap:8px; }
+  .custom-item{
+    background:var(--surface2); border:2px solid var(--line); border-radius:14px;
+    padding:11px 13px; display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px;
+  }
+  .custom-item .c-text{ flex:1 1 220px; font-weight:800; line-height:1.55; overflow-wrap:anywhere; }
+  .custom-item .c-from{
+    flex:none; font-size:.78rem; font-weight:800; color:#fff; background:#c2255c;
+    border-radius:999px; padding:3px 11px; overflow-wrap:anywhere;
+  }
+  .custom-item.done .c-text{ text-decoration:line-through; color:var(--muted); }
+  .custom-item .c-check{
+    display:inline-flex; align-items:center; gap:7px; cursor:pointer;
+    font-size:.88rem; font-weight:800; color:var(--muted); user-select:none; -webkit-user-select:none;
+  }
+  .custom-item .c-check input{ width:20px; height:20px; margin:0; accent-color:var(--coral); cursor:pointer; }
+  .custom-item .c-btn{
+    font:inherit; font-weight:800; font-size:.9rem; cursor:pointer;
+    border:2px solid var(--line); background:var(--surface); color:var(--ink);
+    border-radius:999px; padding:8px 15px;
+  }
+  .custom-item .c-btn.now{ background:var(--coral); border-color:var(--coral); color:#fff; }
+  .custom-item .c-btn:hover{ border-color:#c2255c; }
+  .panel .row-btns{ display:flex; gap:8px; margin-top:12px; }
+  .panel .row-btns button{
+    font:inherit; font-weight:800; cursor:pointer; flex:1; font-size:.9rem;
+    border:2px solid var(--line); background:var(--surface); color:var(--ink);
+    border-radius:12px; padding:10px 6px;
+  }
+  .howto{ margin:0; padding-left:1.3em; color:var(--muted); font-weight:700; line-height:1.8; font-size:.92rem; }
+  .sound-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; font-weight:800; }
+  .sound-row button{
+    font:inherit; font-weight:800; cursor:pointer; border:2px solid var(--line);
+    background:var(--surface2); color:var(--ink); border-radius:999px; padding:7px 16px;
+  }
+  .toast{
+    position:fixed; left:50%; transform:translate(-50%,20px); z-index:50;
+    bottom:calc(22px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    background:var(--ink); color:var(--bg); font-weight:800; border-radius:999px;
+    padding:12px 22px; opacity:0; pointer-events:none; transition:opacity .25s ease, transform .25s ease;
+    max-width:min(92vw,480px); text-align:center; box-shadow:0 12px 28px rgba(0,0,0,.3);
+  }
+  .toast.show{ opacity:1; transform:translate(-50%,0); }
+  @media (max-width:560px){
+    .stage{ padding:24px 14px 118px; min-height:410px; }
+    .cannon{ width:104px; }
+    .theme-card{ padding:24px 18px 20px; }
+    .pool{ margin-left:0; width:100%; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="lead">
+    <h1>何を話すか迷ったら、<span class="nowrap"><span class="pop">射出</span>しよう。</span></h1>
+    <p>カテゴリと濃さを選んで、ボタンを押すだけ。</p>
+  </div>
+
+  <div class="toolbar" aria-label="テーマの設定">
+    <div class="tool-row" id="catRow">
+      <span class="tool-label">カテゴリ</span>
+    </div>
+    <div class="tool-row">
+      <span class="tool-label">濃さ</span>
+      <div class="seg" id="levelSeg" role="group" aria-label="濃さ">
+        <button type="button" data-level="1" aria-pressed="false">さわやか</button>
+        <button type="button" data-level="2" aria-pressed="true">ふつう</button>
+        <button type="button" data-level="3" aria-pressed="false">濃いめ</button>
+      </div>
+      <span class="pool">残り <b id="poolCount">–</b> テーマ</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <main>
+      <section class="stage" id="stage" aria-label="射出ステージ">
+        <div class="speaker-badge" id="speakerBadge"></div>
+        <div class="theme-card" id="themeCard">
+          <div class="card-tags" id="cardTags" hidden>
+            <span class="tag" id="tagCat"></span>
+            <span class="tag level" id="tagLevel"></span>
+          </div>
+          <p class="theme-text placeholder" id="themeText" aria-live="polite">ボタンを押すと、トークテーマが飛び出します</p>
+          <div class="followup" id="followup"><small>深掘り質問</small><span id="followupText"></span></div>
+          <label class="asked-toggle" id="askedToggle" hidden>
+            <input type="checkbox" id="askedCheck">もう聞いた
+          </label>
+        </div>
+        <p class="triple-note" id="tripleNote">3つ飛び出しました。話したいものをタップしてください。</p>
+        <div class="triple" id="triple"></div>
+        <div class="stage-foot">
+          <svg class="cannon" id="cannon" viewBox="0 0 200 150" role="img" aria-label="テーマを射出する大砲">
+            <g transform="rotate(-24 70 105)">
+              <rect x="52" y="52" width="118" height="52" rx="24" fill="#ff5a5f"/>
+              <rect x="52" y="52" width="118" height="18" rx="9" fill="#ff8a8e"/>
+              <rect x="148" y="44" width="26" height="68" rx="12" fill="#ffc53d"/>
+              <rect x="148" y="44" width="26" height="16" rx="8" fill="#ffd97a"/>
+              <circle cx="86" cy="78" r="11" fill="#fff3d6"/>
+              <path d="M86 70l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="#ffc53d"/>
+            </g>
+            <path d="M38 128 L86 84 L118 128 Z" fill="#6c5ce7"/>
+            <circle cx="66" cy="122" r="24" fill="#2b3a8f" stroke="#ffc53d" stroke-width="7"/>
+            <circle cx="66" cy="122" r="6" fill="#ffc53d"/>
+            <circle cx="122" cy="132" r="14" fill="#2b3a8f" stroke="#00a99a" stroke-width="6"/>
+            <circle cx="122" cy="132" r="4" fill="#00a99a"/>
+          </svg>
+          <button type="button" class="shoot" id="shootBtn">射出！</button>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button type="button" class="act" id="tripleBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20L14 6M10 20L18 8M16 20l4-9"/><circle cx="15" cy="4.5" r="1.6" fill="currentColor"/><circle cx="19.5" cy="6" r="1.6" fill="currentColor"/><circle cx="21" cy="9.5" r="1.6" fill="currentColor"/></svg>
+          3連射して選ぶ
+        </button>
+        <button type="button" class="act" id="deepenBtn" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg>
+          深掘り質問
+        </button>
+        <button type="button" class="act" id="copyBtn" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          チャット用にコピー
+        </button>
+      </div>
+    </main>
+
+    <aside>
+      <section class="panel">
+        <h2><span class="no">1</span>誰が話す？</h2>
+        <p class="hint">名前を入れておくと、ランダムに一人を指名します。空欄なら「みんなで答える」回に。</p>
+        <textarea id="namesInput" rows="2" placeholder="例：トラウト、Aさん、Bさん" aria-label="参加者の名前"></textarea>
+        <button type="button" class="wide-btn" id="pickBtn">話す人を指名する</button>
+        <div class="speaker-result" id="speakerResult"></div>
+      </section>
+
+      <section class="panel">
+        <h2><span class="no">2</span>飛び出したテーマ</h2>
+        <p class="empty" id="historyEmpty">まだ何も射出されていません。</p>
+        <ul class="history" id="historyList"></ul>
+        <div class="row-btns">
+          <button type="button" id="copyHistoryBtn">履歴をまとめてコピー</button>
+          <button type="button" id="clearHistoryBtn">履歴を消す</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>遊び方</h2>
+        <ol class="howto">
+          <li>カテゴリと濃さを選んで「射出！」</li>
+          <li>話す人を指名するか、みんなで答える</li>
+          <li>話す。答えにくいテーマは遠慮なく引き直してOK</li>
+          <li>話が止まったら「深掘り質問」で一押し</li>
+          <li>もう聞いた質問は、下の質問リストでチェックすると次から射出されなくなります</li>
+          <li>誰かがみんなに聞きたいことは、一番下の「みんなに聞きたいこと」から追加できます</li>
+        </ol>
+        <div class="sound-row" style="margin-top:14px">
+          <span>射出音</span>
+          <button type="button" id="soundBtn" aria-pressed="true">ON</button>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <section class="panel qpanel" id="qPanel" aria-label="質問リスト">
+    <div class="q-head">
+      <h2>質問リスト</h2>
+      <span class="q-count">もう聞いた <b id="qCount">0</b> / <span id="qTotal">–</span> 問</span>
+      <button type="button" class="q-toggle" id="qToggle" aria-expanded="false" aria-controls="qBody"><span id="qToggleLabel">開く</span><span class="chev" aria-hidden="true">▾</span></button>
+    </div>
+    <div class="q-body" id="qBody" hidden>
+      <p class="hint">もう聞いた質問にチェックを入れてください。チェックした質問は、射出されなくなります。カテゴリ名をタップすると、そのカテゴリだけ開閉できます。</p>
+      <div class="q-controls">
+        <input type="search" class="q-search" id="qSearch" placeholder="質問を検索" aria-label="質問を検索">
+        <button type="button" id="qHideBtn" aria-pressed="false">チェック済みを隠す</button>
+        <button type="button" id="qResetBtn">チェックを全部外す</button>
+      </div>
+      <div id="qList"></div>
+      <p class="empty" id="qEmpty" hidden>該当する質問がありません。</p>
+    </div>
+  </section>
+
+  <section class="panel custom-panel" id="customPanel" aria-label="みんなに聞きたいこと">
+    <div class="q-head">
+      <h2>みんなに聞きたいこと</h2>
+      <span class="q-count">追加済み <b id="customCount">0</b> 件</span>
+    </div>
+    <p class="hint" style="margin-top:10px">誰か一人がみんなに聞きたい質問を、ここから追加できます。追加した質問は「全部まぜこぜ」の射出に混ざります。カテゴリ「みんなへの質問」を選ぶと、追加した質問だけを射出できます。複数行に書くと、1行に1つずつまとめて追加できます。</p>
+    <div class="custom-form">
+      <label>聞きたい人（任意）
+        <input type="text" id="customName" maxlength="20" placeholder="例：トラウト" autocomplete="off">
+      </label>
+      <label>みんなに聞きたいこと
+        <textarea id="customText" rows="2" maxlength="600" placeholder="例：最近、誰にも言ってない小さな楽しみは？"></textarea>
+      </label>
+      <button type="button" class="custom-add" id="customAddBtn">追加する</button>
+    </div>
+    <p class="empty" id="customEmpty" style="margin-top:14px">まだ追加されていません。聞いてみたいことを入れてみてください。</p>
+    <ul class="custom-list" id="customList"></ul>
+  </section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+"use strict";
+/* テーマデータ: [カテゴリ, 濃さ(1=さわやか 2=ふつう 3=濃いめ), 本文] */
+var CATS = [
+  { id:"daily",  name:"日常",        color:"#00a99a" },
+  { id:"memory", name:"思い出",      color:"#f39c2c" },
+  { id:"whatif", name:"もしも",      color:"#6c5ce7" },
+  { id:"values", name:"価値観・深い", color:"#3b6fd4" },
+  { id:"chaos",  name:"笑い・カオス", color:"#ff5a5f" },
+  { id:"love",   name:"恋愛・ドキドキ", color:"#ef6fb0" },
+  { id:"custom", name:"みんなへの質問", color:"#c2255c" }
+];
+var THEMES = [
+["daily",1,"最近買ってよかったものは？値段も含めて自慢して"],
+["daily",1,"朝起きて最初にすること、理想と現実の差は？"],
+["daily",1,"冷蔵庫に必ず入っているものは？"],
+["daily",1,"最近ハマっている小さな習慣は？"],
+["daily",1,"休日は予定を入れる派？空けておく派？"],
+["daily",1,"コンビニでつい買ってしまうものは？"],
+["daily",1,"家の中で一番落ち着く場所は？理由もどうぞ"],
+["daily",1,"最近笑った、どうでもいい出来事は？"],
+["daily",1,"寝る前に必ずチェックしてしまうものは？"],
+["daily",1,"自分の部屋を一言で表すと？"],
+["daily",1,"得意料理は？料理しない人は、誰かに作ってほしい一品を"],
+["daily",1,"最近覚えた便利な言葉・機能・裏技は？"],
+["daily",1,"移動時間には何をしている？"],
+["daily",1,"季節の中で一番好きな瞬間は？（夕方の風、とか）"],
+["daily",1,"お風呂・シャワーのこだわりは？"],
+["daily",1,"スマホで一番よく開くアプリは？"],
+["daily",1,"最近の「地味にうれしかったこと」は？"],
+["daily",1,"自分の名前の由来、知っている範囲で教えて"],
+["daily",1,"苦手だけど避けられない日常の作業は？"],
+["daily",1,"一週間だけ生活リズムを自由にできるなら、どう過ごす？"],
+["daily",1,"最近食べたもので一番おいしかったものは？"],
+["daily",1,"部屋に一つだけ高級品を置けるなら何を置く？"],
+["daily",1,"「これがあると安心」という自分だけのグッズは？"],
+["daily",2,"最近、自分が大人になった／子どもだなと思った瞬間は？"],
+
+["memory",1,"子どもの頃のあだ名と、その由来は？"],
+["memory",1,"給食で一番好きだったメニューは？"],
+["memory",1,"初めて一人でできたことの思い出は？"],
+["memory",1,"旅行で忘れられない場面は？"],
+["memory",1,"子どもの頃怖かったもの、今は平気になった？"],
+["memory",1,"昔ハマっていた遊び・おもちゃ・ゲームは？"],
+["memory",1,"写真を見返して笑ってしまう一枚の話を"],
+["memory",1,"先生や先輩に言われて、今も残っている言葉は？"],
+["memory",1,"初めてのお小遣い／バイト代の使い道は？"],
+["memory",1,"忘れられない誕生日の過ごし方は？"],
+["memory",1,"昔の自分のファッション、今見るとどう思う？"],
+["memory",1,"引っ越し・転校など、環境が変わったときの話"],
+["memory",1,"友達と大笑いした事件を、言える範囲で"],
+["memory",1,"子どもの頃の夢と、今の自分との距離は？"],
+["memory",1,"昔苦手だった食べ物、今はどうなった？"],
+["memory",1,"修学旅行・合宿・遠足のハイライトは？"],
+["memory",1,"初めて買った本・CD・ゲームの思い出は？"],
+["memory",1,"実家の独特なルールや、家族の口癖は？"],
+["memory",2,"大失敗したけど、今は笑える話は？"],
+["memory",2,"昔の自分に一言だけアドバイスするなら？"],
+["memory",2,"人生で一番緊張した場面は？"],
+["memory",2,"誰かにもらって今も覚えている言葉は？"],
+["memory",1,"思い出の場所、今も行ける？また行きたい？"],
+["memory",3,"誰にも言っていない小さな黒歴史、言える範囲でどうぞ"],
+
+["whatif",1,"宝くじで1億円当たったら、最初の買い物は？"],
+["whatif",1,"明日一日だけ透明人間になれたら何をする？"],
+["whatif",1,"過去に戻れるなら何歳のいつへ？何をする？"],
+["whatif",1,"未来を一つだけ見られるなら、何を見る？"],
+["whatif",1,"無人島に道具を一つだけ持っていくなら？"],
+["whatif",1,"動物と話せるようになったら、最初に何を聞く？"],
+["whatif",1,"空を飛べるのと水中で呼吸できるの、どっちがいい？"],
+["whatif",1,"一週間だけ誰かと入れ替われるなら、どんな人と？"],
+["whatif",1,"自分のクローンがいたら、何を任せる？"],
+["whatif",1,"世界中の言語が話せるようになったら何をする？"],
+["whatif",1,"一日だけ王様／社長／市長になれたら、最初の命令は？"],
+["whatif",1,"魔法を一つ使えるなら。ただし地味な魔法限定で"],
+["whatif",1,"10年後の自分から手紙が届いたら、何が書いてありそう？"],
+["whatif",1,"宇宙旅行に行けるなら、月？火星？それとも無重力だけでいい？"],
+["whatif",1,"映画・アニメ・ゲームの世界に入れるなら、どこへ？"],
+["whatif",1,"寝なくても平気になったら、増えた時間で何をする？"],
+["whatif",1,"お金は無限でも時間は有限。どう使う？"],
+["whatif",1,"自分の人生が映画化されるなら、タイトルと主演は？"],
+["whatif",1,"どんな家にも住めるなら、場所と間取りは？"],
+["whatif",2,"超能力を一つ。ただし副作用つきなら何を選ぶ？"],
+["whatif",2,"死ぬまでに一度はやってみたいことは？"],
+["whatif",2,"人生をやり直せるけど記憶は全部消える。やる？やらない？"],
+["whatif",2,"大切な人と最後に一日過ごすなら、何をする？"],
+["whatif",1,"有名人になるなら、どんなことで有名になりたい／なりたくない？"],
+
+["values",1,"幸せって、結局何だと思う？"],
+["values",1,"お金と時間、どっちが大事？理由も"],
+["values",1,"友達に求めるもの、一番は？"],
+["values",1,"嘘も方便。どこまで許せると思う？"],
+["values",1,"努力と才能、どっちを信じている？"],
+["values",1,"自由と安定、選ぶならどっち？"],
+["values",1,"人にどう思われているか、どのくらい気になる？"],
+["values",1,"仕事・趣味・人間関係、人生の配分の理想は？"],
+["values",1,"失敗したときの切り替え方は？"],
+["values",1,"褒められるのと頼られるの、どっちがうれしい？"],
+["values",1,"一人の時間と誰かといる時間、理想の比率は？"],
+["values",1,"変わりたい自分と、変わりたくない自分は？"],
+["values",1,"正義感が強い方？空気を読む方？"],
+["values",1,"人生で大事にしているマイルールは？"],
+["values",1,"年を取ることについて、楽しみ？不安？"],
+["values",2,"許せないことと、許せるようになったことは？"],
+["values",2,"愛情と依存の違いって、何だと思う？"],
+["values",2,"自分を好きになれる瞬間・なれない瞬間は？"],
+["values",2,"誰かのために我慢するのは、どこまでならできる？"],
+["values",3,"死について考えることはある？どんなイメージを持っている？"],
+["values",2,"人は変われると思う？変われない部分はどこ？"],
+["values",2,"孤独は寂しいもの？それとも必要なもの？"],
+["values",2,"自分の弱さを人に見せるのは得意？苦手？"],
+["values",3,"理想の老後や最期を想像したことはある？"],
+
+["chaos",1,"自分の必殺技に名前をつけるなら？"],
+["chaos",1,"自分を動物に例えると何？理由もどうぞ"],
+["chaos",1,"自分の取扱説明書があったら、注意事項には何て書く？"],
+["chaos",1,"無駄な特技・地味な自慢を披露してください"],
+["chaos",1,"今まで見た一番変な夢の話"],
+["chaos",1,"自分がRPGの村人だったら、何て言う？"],
+["chaos",1,"1年間スマホ禁止で100万円もらえる。やる？"],
+["chaos",1,"自分を食べ物に例えると何？"],
+["chaos",1,"嫌いな家事ランキングと、その理由"],
+["chaos",1,"言葉の言い間違い・聞き間違い事件簿"],
+["chaos",1,"自分の口癖、指摘されたことはある？"],
+["chaos",1,"自分がコンビニの商品になったら、商品名とキャッチコピーは？"],
+["chaos",1,"一番どうでもいい自分のこだわりは？"],
+["chaos",1,"誰にも理解されない好きなもの・食べ物の組み合わせは？"],
+["chaos",1,"自分が妖怪／怪獣になったら、名前と能力は？"],
+["chaos",1,"3秒で答えて。冷蔵庫の中で一番古そうなものは？"],
+["chaos",1,"変なあだ名をつけられた／つけた話"],
+["chaos",1,"自分の人生のBGM、場面ごとに選ぶなら？"],
+["chaos",2,"SNSが全部なくなったら、最初に何をする？"],
+["chaos",2,"恥ずかしかった勘違いエピソードをどうぞ"],
+["chaos",1,"自分にキャッチコピーをつけるなら？盛ってOK"],
+["chaos",1,"部屋の中で一番カオスな場所・物は？"],
+["chaos",2,"未来の自分が笑いそうな、今の悩みは？"],
+["chaos",2,"喧嘩したときの自分の戦い方と、謝り方は？"],
+
+["love",1,"好きな人のどんな仕草にドキッとする？"],
+["love",1,"理想のデートは王道派？変化球派？"],
+["love",1,"告白はする派？される派？理想のシチュエーションは？"],
+["love",1,"好きになると態度に出る？それとも隠す？"],
+["love",1,"恋人に求めるものベスト3は？"],
+["love",1,"恋人との連絡頻度、理想はどれくらい？"],
+["love",1,"プレゼントでもらってうれしいもの・困るものは？"],
+["love",1,"一目惚れを信じる？経験はある？"],
+["love",1,"好きな恋愛映画・ラブソングは？"],
+["love",1,"手をつなぐタイミングは早い派？慎重派？"],
+["love",2,"嫉妬するタイプ？どんな場面で？"],
+["love",2,"元恋人の話、どこまで聞きたい／聞きたくない？"],
+["love",2,"恋人と友達の境界線って、どこにあると思う？"],
+["love",2,"好きな人にだけ見せる自分はいる？"],
+["love",2,"恋愛で一番大事なのは、安心感？ときめき？尊敬？"],
+["love",2,"振られた／振った経験で学んだことは？言える範囲で"],
+["love",2,"恋人のスマホ、見たいと思う？自分のを見せられる？"],
+["love",2,"長く付き合うコツだと思うものは？"],
+["love",2,"自分の恋愛の失敗パターン、心当たりはある？"],
+["love",2,"理想の距離感は？結婚・同棲する／しないも含めて"],
+["love",3,"自分の性癖、言える範囲で。どこまでなら言える？"],
+["love",3,"手つなぎ・ハグ・キス、好きな順番とその理由は？"],
+["love",3,"恋人にされたら弱い言葉や呼び方は？"],
+["love",3,"二人きりの時間で一番大事にしたい雰囲気は？"]
+];
+var FOLLOWUPS = {
+  daily:["それ、昔からそうだった？最近変わった？","具体的にどんな場面か、もう少し詳しく","他の人と比べて、自分は少数派だと思う？","それがなくなったら、生活はどう変わる？"],
+  memory:["そのときの気持ち、今でも思い出せる？","今の自分なら、その場面でどうする？","その思い出、誰かと共有している？","もう一度その時間に戻れたら、何を変える？"],
+  whatif:["その選択、一番の決め手は何だった？","逆の選択肢を選ぶとしたら、どんな条件があれば？","現実の生活に少しだけ取り入れるなら、どうする？","周りの人はその答えを意外だと思う？"],
+  values:["そう考えるようになったきっかけはある？","反対の意見の人には、どう説明する？","10年前の自分も同じ答えだったと思う？","具体例を一つ挙げるなら？"],
+  chaos:["それ、実際にやらかしたことがある？","周りの反応はどうだった？","もっと盛るなら、どう盛る？","その話、他の誰かにもしたことある？"],
+  love:["それは経験から？それとも理想？","相手が真逆のタイプだったらどうする？","昔と今で、その答えは変わった？","言葉にすると恥ずかしいけど、本音は？"],
+  custom:["聞いた人は、なぜそれを聞きたかった？","みんなの答えを聞いて、どう思った？","聞いた人自身の答えも聞いてみよう","その質問、次に誰に聞いてみたい？"]
+};
+var GENERIC_FOLLOWUPS = ["なぜそう思う？理由をもう一歩だけ","具体例を一つ挙げるなら？","他の人の答えを聞いて、どう思った？","それ、10年後も同じ答えだと思う？"];
+var LEVEL_NAMES = {1:"さわやか",2:"ふつう",3:"濃いめ"};
+
+var state = {
+  cat:"all", level:2, used:{}, asked:{}, current:null, speaker:null,
+  history:[], followIdx:0, sound:true, shooting:false, customFrom:{},
+  qQuery:"", qHideChecked:false, qOpen:{}
+};
+var $ = function(id){ return document.getElementById(id); };
+var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function catOf(id){ for(var i=0;i<CATS.length;i++) if(CATS[i].id===id) return CATS[i]; return CATS[0]; }
+function subLabel(t){
+  if(t[0]==="custom"){
+    var from = state.customFrom[t[2]];
+    return from ? from + "さんから" : "みんなへ";
+  }
+  return LEVEL_NAMES[t[1]];
+}
+function customThemes(){ return THEMES.filter(function(t){ return t[0]==="custom"; }); }
+function candidates(){
+  return THEMES.filter(function(t){
+    return (state.cat==="all" || t[0]===state.cat) && t[1]<=state.level;
+  });
+}
+function remaining(){
+  return candidates().filter(function(t){ return !state.used[t[2]] && !state.asked[t[2]]; });
+}
+function updatePool(){ $("poolCount").textContent = remaining().length; }
+function toast(msg){
+  var el = $("toast"); el.textContent = msg; el.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(function(){ el.classList.remove("show"); }, 2400);
+}
+
+/* ---- sound ---- */
+var audioCtx = null;
+function tone(freqFrom, freqTo, dur, type, vol, delay){
+  if(!state.sound) return;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    var t = audioCtx.currentTime + (delay||0);
+    var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = type||"sine";
+    osc.frequency.setValueAtTime(freqFrom, t);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(freqTo,1), t+dur);
+    gain.gain.setValueAtTime(vol||0.16, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t+dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t+dur+0.02);
+  }catch(e){}
+}
+function popSound(){ tone(180, 720, 0.18, "triangle", 0.22); tone(880, 1320, 0.14, "sine", 0.12, 0.1); }
+
+/* ---- category chips ---- */
+function renderChips(){
+  var row = $("catRow");
+  row.querySelectorAll(".chip").forEach(function(x){ x.remove(); });
+  if(state.cat==="custom" && !customThemes().length) state.cat = "all";
+  var all = document.createElement("button");
+  all.type="button"; all.className="chip"; all.dataset.cat="all";
+  all.setAttribute("aria-pressed", state.cat==="all" ? "true" : "false");
+  all.textContent="全部まぜこぜ";
+  row.appendChild(all);
+  CATS.forEach(function(c){
+    if(c.id==="custom" && !customThemes().length) return;
+    var b = document.createElement("button");
+    b.type="button"; b.className="chip"; b.dataset.cat=c.id;
+    b.setAttribute("aria-pressed", state.cat===c.id ? "true" : "false");
+    b.innerHTML = '<span class="dot" style="--c:'+c.color+'"></span>';
+    b.appendChild(document.createTextNode(c.name));
+    row.appendChild(b);
+  });
+}
+(function buildChips(){
+  var row = $("catRow");
+  renderChips();
+  row.addEventListener("click", function(e){
+    var btn = e.target.closest(".chip"); if(!btn) return;
+    state.cat = btn.dataset.cat;
+    row.querySelectorAll(".chip").forEach(function(x){
+      x.setAttribute("aria-pressed", x===btn ? "true" : "false");
+    });
+    updatePool();
+  });
+  $("levelSeg").addEventListener("click", function(e){
+    var btn = e.target.closest("button"); if(!btn) return;
+    state.level = parseInt(btn.dataset.level,10);
+    $("levelSeg").querySelectorAll("button").forEach(function(x){
+      x.setAttribute("aria-pressed", x===btn ? "true" : "false");
+    });
+    updatePool();
+  });
+})();
+
+/* ---- shooting ---- */
+function drawThemes(n){
+  var pool = remaining();
+  if(pool.length < n){
+    var hadUsed = candidates().some(function(t){ return state.used[t[2]] && !state.asked[t[2]]; });
+    candidates().forEach(function(t){ delete state.used[t[2]]; });
+    pool = remaining();
+    if(hadUsed && pool.length) toast("テーマを一巡したので、シャッフルし直しました（チェック済みは除きます）");
+  }
+  var picked = [];
+  pool = pool.slice();
+  for(var i=0;i<n && pool.length;i++){
+    var idx = Math.floor(Math.random()*pool.length);
+    picked.push(pool.splice(idx,1)[0]);
+  }
+  picked.forEach(function(t){ state.used[t[2]] = true; });
+  updatePool();
+  return picked;
+}
+function burst(){
+  if(reduced) return;
+  var stage = $("stage"), colors = ["#ff5a5f","#ffc53d","#00a99a","#6c5ce7","#ef6fb0","#ffffff"];
+  var card = $("themeCard");
+  var cx = card.offsetLeft + card.offsetWidth/2, cy = card.offsetTop + 30;
+  for(var i=0;i<22;i++){
+    var p = document.createElement("span");
+    p.className = "particle";
+    var ang = Math.random()*Math.PI*2, dist = 90 + Math.random()*170;
+    p.style.left = cx+"px"; p.style.top = cy+"px";
+    p.style.background = colors[i % colors.length];
+    p.style.setProperty("--dx", Math.cos(ang)*dist+"px");
+    p.style.setProperty("--dy", (Math.sin(ang)*dist - 40)+"px");
+    p.style.setProperty("--rot", (Math.random()*540-270)+"deg");
+    if(i%3===0) p.style.borderRadius = "50%";
+    stage.appendChild(p);
+    (function(el){ setTimeout(function(){ el.remove(); }, 900); })(p);
+  }
+}
+function showTheme(t, record){
+  state.current = t; state.followIdx = 0;
+  var c = catOf(t[0]);
+  $("cardTags").hidden = false;
+  var tagCat = $("tagCat");
+  tagCat.textContent = c.name; tagCat.style.setProperty("--c", c.color);
+  $("tagLevel").textContent = subLabel(t);
+  var txt = $("themeText");
+  txt.textContent = t[2]; txt.classList.remove("placeholder");
+  $("followup").classList.remove("show");
+  $("askedToggle").hidden = false;
+  $("askedCheck").checked = !!state.asked[t[2]];
+  $("deepenBtn").disabled = false;
+  $("copyBtn").disabled = false;
+  if(record) addHistory(t);
+}
+function addHistory(t){
+  state.history.unshift({ theme:t, speaker:state.speaker });
+  renderHistory();
+}
+function renderHistory(){
+  var list = $("historyList");
+  list.innerHTML = "";
+  $("historyEmpty").style.display = state.history.length ? "none" : "";
+  state.history.forEach(function(h){
+    var li = document.createElement("li");
+    var c = catOf(h.theme[0]);
+    var head = document.createElement("span");
+    head.className = "h-cat"; head.style.setProperty("--c", c.color);
+    head.textContent = c.name + "・" + subLabel(h.theme);
+    li.appendChild(head);
+    var body = document.createElement("span");
+    body.className = "h-text";
+    if(h.speaker){
+      var who = document.createElement("span");
+      who.className = "h-who"; who.textContent = h.speaker + "：";
+      body.appendChild(who);
+    }
+    body.appendChild(document.createTextNode(h.theme[2]));
+    li.appendChild(body);
+    li.appendChild(document.createElement("br"));
+    var checkLabel = document.createElement("label");
+    checkLabel.className = "history-check";
+    var check = document.createElement("input");
+    check.type = "checkbox";
+    check.dataset.askedFor = h.theme[2];
+    check.checked = !!state.asked[h.theme[2]];
+    checkLabel.appendChild(check);
+    checkLabel.appendChild(document.createTextNode("もう聞いた"));
+    li.appendChild(checkLabel);
+    if(state.asked[h.theme[2]]) li.classList.add("done");
+    list.appendChild(li);
+  });
+}
+function noThemes(){
+  if(!candidates().length){
+    toast("このカテゴリにはまだ質問がありません。下の「みんなに聞きたいこと」で追加できます");
+    $("customPanel").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block:"start" });
+    return;
+  }
+  toast("チェックされていない質問が残っていません。質問リストでチェックを外してください");
+  setQuestionListOpen(true);
+  $("qPanel").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block:"start" });
+}
+function recoil(){
+  var cannon = $("cannon");
+  cannon.classList.remove("recoil"); void cannon.offsetWidth;
+  cannon.classList.add("recoil");
+}
+function shoot(){
+  if(state.shooting) return;
+  state.shooting = true;
+  $("shootBtn").disabled = true;
+  $("triple").classList.remove("show");
+  $("tripleNote").classList.remove("show");
+  var picked = drawThemes(1)[0];
+  if(!picked){
+    state.shooting = false; $("shootBtn").disabled = false;
+    noThemes();
+    return;
+  }
+  recoil(); popSound();
+  var card = $("themeCard"), txt = $("themeText");
+  var pool = candidates();
+  if(reduced){
+    showTheme(picked, true); burst();
+    state.shooting = false; $("shootBtn").disabled = false;
+    return;
+  }
+  card.classList.remove("flying"); card.classList.add("roulette");
+  txt.classList.remove("placeholder");
+  var ticks = 0;
+  var iv = setInterval(function(){
+    txt.textContent = pool[Math.floor(Math.random()*pool.length)][2];
+    ticks++;
+    if(ticks >= 9){
+      clearInterval(iv);
+      card.classList.remove("roulette");
+      void card.offsetWidth;
+      card.classList.add("flying");
+      showTheme(picked, true);
+      burst();
+      state.shooting = false; $("shootBtn").disabled = false;
+    }
+  }, 75);
+}
+$("shootBtn").addEventListener("click", shoot);
+
+$("tripleBtn").addEventListener("click", function(){
+  if(state.shooting) return;
+  var picked = drawThemes(3);
+  if(!picked.length){
+    noThemes();
+    return;
+  }
+  recoil(); popSound();
+  setTimeout(popSound, 140); setTimeout(popSound, 280);
+  var box = $("triple"); box.innerHTML = "";
+  picked.forEach(function(t){
+    var c = catOf(t[0]);
+    var b = document.createElement("button");
+    b.type = "button";
+    var head = document.createElement("span");
+    head.className = "t-cat"; head.style.setProperty("--c", c.color);
+    head.textContent = c.name + "・" + subLabel(t);
+    b.appendChild(head);
+    b.appendChild(document.createTextNode(t[2]));
+    b.addEventListener("click", function(){
+      box.classList.remove("show");
+      $("tripleNote").classList.remove("show");
+      var card = $("themeCard");
+      card.classList.remove("flying"); void card.offsetWidth; card.classList.add("flying");
+      showTheme(t, true);
+      burst();
+    });
+    box.appendChild(b);
+  });
+  box.classList.add("show");
+  $("tripleNote").textContent = picked.length + "つ飛び出しました。話したいものをタップしてください。";
+  $("tripleNote").classList.add("show");
+  box.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block:"nearest" });
+});
+
+$("deepenBtn").addEventListener("click", function(){
+  if(!state.current) return;
+  var list = (FOLLOWUPS[state.current[0]] || []).concat(GENERIC_FOLLOWUPS);
+  var q = list[state.followIdx % list.length];
+  state.followIdx++;
+  $("followupText").textContent = q;
+  var box = $("followup");
+  box.classList.remove("show"); void box.offsetWidth; box.classList.add("show");
+});
+
+/* ---- copy ---- */
+function copyText(text, okMsg){
+  function done(){ toast(okMsg); }
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); done(); }
+    catch(e){ toast("コピーできませんでした"); }
+    ta.remove();
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, fallback);
+  } else fallback();
+}
+$("copyBtn").addEventListener("click", function(){
+  if(!state.current) return;
+  var lines = ["【トークテーマ】" + state.current[2]];
+  if(state.current[0]==="custom" && state.customFrom[state.current[2]])
+    lines.push("聞きたい人：" + state.customFrom[state.current[2]] + "さん");
+  if(state.speaker) lines.push("話す人：" + state.speaker);
+  if($("followup").classList.contains("show"))
+    lines.push("深掘り質問：" + $("followupText").textContent);
+  copyText(lines.join("\n"), "テーマをコピーしました。チャットに貼れます");
+});
+$("copyHistoryBtn").addEventListener("click", function(){
+  if(!state.history.length){ toast("まだ履歴がありません"); return; }
+  var lines = state.history.slice().reverse().map(function(h,i){
+    return (i+1) + ". " + (h.speaker ? h.speaker + "：" : "") + h.theme[2];
+  });
+  copyText("【今日のトークテーマ】\n" + lines.join("\n"), "履歴をコピーしました");
+});
+$("clearHistoryBtn").addEventListener("click", function(){
+  state.history = []; renderHistory(); toast("履歴を消しました");
+});
+
+/* ---- speaker picker ---- */
+function parseNames(){
+  return $("namesInput").value.split(/[,、\n]/)
+    .map(function(s){ return s.trim(); }).filter(Boolean);
+}
+$("pickBtn").addEventListener("click", function(){
+  var names = parseNames();
+  var result = $("speakerResult"), badge = $("speakerBadge");
+  if(!names.length){
+    state.speaker = null;
+    result.innerHTML = "名前が入っていないので、<span>みんなで答える</span>回にします";
+    result.classList.add("show");
+    badge.textContent = "みんなで答える回";
+    badge.classList.remove("show"); void badge.offsetWidth; badge.classList.add("show");
+    return;
+  }
+  var chosen = names[Math.floor(Math.random()*names.length)];
+  tone(520, 880, 0.15, "triangle", 0.16);
+  if(reduced || names.length === 1){
+    finishPick(chosen); return;
+  }
+  var ticks = 0;
+  result.classList.add("show");
+  var iv = setInterval(function(){
+    result.innerHTML = "指名中… <span></span>";
+    result.querySelector("span").textContent = names[Math.floor(Math.random()*names.length)];
+    ticks++;
+    if(ticks >= 10){ clearInterval(iv); finishPick(chosen); }
+  }, 80);
+  function finishPick(name){
+    state.speaker = name;
+    result.innerHTML = "話す人は <span></span> さん！";
+    result.querySelector("span").textContent = name;
+    result.classList.add("show");
+    badge.textContent = "話す人：" + name + " さん";
+    badge.classList.remove("show"); void badge.offsetWidth; badge.classList.add("show");
+    burst();
+  }
+});
+
+/* ---- question list: もう聞いたチェック ---- */
+function askedCount(){
+  return THEMES.filter(function(t){ return state.asked[t[2]]; }).length;
+}
+function syncAskedUI(){
+  document.querySelectorAll("input[data-asked-for]").forEach(function(input){
+    var done = !!state.asked[input.dataset.askedFor];
+    input.checked = done;
+    var item = input.closest(".q-item, li");
+    if(item) item.classList.toggle("done", done);
+    var qItem = input.closest(".q-item");
+    if(qItem) qItem.style.display = (done && state.qHideChecked) ? "none" : "";
+  });
+  document.querySelectorAll(".q-group").forEach(function(group){
+    var inputs = group.querySelectorAll("input[data-asked-for]");
+    var done = 0, visible = 0;
+    inputs.forEach(function(input){
+      if(state.asked[input.dataset.askedFor]) done++;
+      if(input.closest(".q-item").style.display !== "none") visible++;
+    });
+    var gCount = group.querySelector(".g-count");
+    if(gCount) gCount.textContent = done + " / " + inputs.length + " 問チェック済み";
+    group.style.display = visible ? "" : "none";
+  });
+  var anyVisible = false;
+  document.querySelectorAll(".q-item").forEach(function(item){
+    if(item.style.display !== "none") anyVisible = true;
+  });
+  $("qEmpty").hidden = anyVisible;
+  if(state.current) $("askedCheck").checked = !!state.asked[state.current[2]];
+  $("qCount").textContent = askedCount();
+  $("qTotal").textContent = THEMES.length;
+  updatePool();
+}
+function setAsked(text, done){
+  if(done){
+    state.asked[text] = true;
+  } else {
+    delete state.asked[text];
+    delete state.used[text];
+  }
+  syncAskedUI();
+}
+function renderQuestionList(){
+  var box = $("qList");
+  box.innerHTML = "";
+  var query = state.qQuery.trim();
+  var shown = 0;
+  CATS.forEach(function(c){
+    var items = THEMES.filter(function(t){
+      return t[0] === c.id && (!query || t[2].indexOf(query) !== -1);
+    });
+    if(!items.length) return;
+    var group = document.createElement("div");
+    group.className = "q-group";
+    var isOpen = query ? true : !!state.qOpen[c.id];
+    if(!isOpen) group.classList.add("closed");
+    var h = document.createElement("h3");
+    var headBtn = document.createElement("button");
+    headBtn.type = "button";
+    headBtn.className = "q-group-head";
+    headBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    var dot = document.createElement("span");
+    dot.className = "dot"; dot.style.setProperty("--c", c.color);
+    headBtn.appendChild(dot);
+    headBtn.appendChild(document.createTextNode(c.name));
+    var gCount = document.createElement("span");
+    gCount.className = "g-count";
+    var doneInGroup = items.filter(function(t){ return state.asked[t[2]]; }).length;
+    gCount.textContent = doneInGroup + " / " + items.length + " 問チェック済み";
+    headBtn.appendChild(gCount);
+    var chev = document.createElement("span");
+    chev.className = "chev"; chev.setAttribute("aria-hidden", "true");
+    chev.textContent = "▾";
+    headBtn.appendChild(chev);
+    headBtn.addEventListener("click", function(){
+      var nowOpen = group.classList.contains("closed");
+      state.qOpen[c.id] = nowOpen;
+      group.classList.toggle("closed", !nowOpen);
+      headBtn.setAttribute("aria-expanded", nowOpen ? "true" : "false");
+    });
+    h.appendChild(headBtn);
+    group.appendChild(h);
+    var ul = document.createElement("ul");
+    ul.className = "q-items";
+    items.forEach(function(t){
+      shown++;
+      var li = document.createElement("li");
+      li.className = "q-item";
+      var label = document.createElement("label");
+      var check = document.createElement("input");
+      check.type = "checkbox";
+      check.dataset.askedFor = t[2];
+      check.checked = !!state.asked[t[2]];
+      check.setAttribute("aria-label", "もう聞いた：" + t[2]);
+      var text = document.createElement("span");
+      text.className = "q-text"; text.textContent = t[2];
+      var level = document.createElement("span");
+      level.className = "q-level"; level.textContent = subLabel(t);
+      label.appendChild(check);
+      label.appendChild(text);
+      label.appendChild(level);
+      li.appendChild(label);
+      ul.appendChild(li);
+    });
+    group.appendChild(ul);
+    box.appendChild(group);
+  });
+  $("qEmpty").hidden = shown > 0;
+  syncAskedUI();
+}
+function setQuestionListOpen(open){
+  $("qBody").hidden = !open;
+  $("qToggle").setAttribute("aria-expanded", open ? "true" : "false");
+  $("qToggleLabel").textContent = open ? "閉じる" : "開く";
+}
+$("qToggle").addEventListener("click", function(){
+  setQuestionListOpen($("qBody").hidden);
+});
+$("qList").addEventListener("change", function(e){
+  var input = e.target.closest("input[data-asked-for]");
+  if(!input) return;
+  setAsked(input.dataset.askedFor, input.checked);
+});
+$("historyList").addEventListener("change", function(e){
+  var input = e.target.closest("input[data-asked-for]");
+  if(!input) return;
+  setAsked(input.dataset.askedFor, input.checked);
+});
+$("askedCheck").addEventListener("change", function(){
+  if(!state.current) return;
+  setAsked(state.current[2], this.checked);
+  toast(this.checked
+    ? "チェックしました。この質問はもう射出されません"
+    : "チェックを外しました。また射出されるようになります");
+});
+$("qSearch").addEventListener("input", function(){
+  state.qQuery = this.value;
+  renderQuestionList();
+});
+$("qHideBtn").addEventListener("click", function(){
+  state.qHideChecked = !state.qHideChecked;
+  this.setAttribute("aria-pressed", state.qHideChecked ? "true" : "false");
+  syncAskedUI();
+});
+$("qResetBtn").addEventListener("click", function(){
+  if(!askedCount()){ toast("チェックされている質問はありません"); return; }
+  state.asked = {};
+  state.used = {};
+  renderQuestionList();
+  toast("チェックを全部外しました");
+});
+
+/* ---- custom questions: みんなに聞きたいこと ---- */
+function renderCustomList(){
+  var list = $("customList");
+  var items = customThemes();
+  list.innerHTML = "";
+  $("customCount").textContent = items.length;
+  $("customEmpty").style.display = items.length ? "none" : "";
+  items.forEach(function(t){
+    var li = document.createElement("li");
+    li.className = "custom-item";
+    if(state.asked[t[2]]) li.classList.add("done");
+    var from = state.customFrom[t[2]];
+    if(from){
+      var badge = document.createElement("span");
+      badge.className = "c-from";
+      badge.textContent = from + "さんから";
+      li.appendChild(badge);
+    }
+    var text = document.createElement("span");
+    text.className = "c-text"; text.textContent = t[2];
+    li.appendChild(text);
+    var checkLabel = document.createElement("label");
+    checkLabel.className = "c-check";
+    var check = document.createElement("input");
+    check.type = "checkbox";
+    check.dataset.askedFor = t[2];
+    check.checked = !!state.asked[t[2]];
+    check.setAttribute("aria-label", "もう聞いた：" + t[2]);
+    checkLabel.appendChild(check);
+    checkLabel.appendChild(document.createTextNode("もう聞いた"));
+    li.appendChild(checkLabel);
+    var nowBtn = document.createElement("button");
+    nowBtn.type = "button"; nowBtn.className = "c-btn now";
+    nowBtn.textContent = "今すぐ出す";
+    nowBtn.addEventListener("click", function(){ shootCustomNow(t); });
+    li.appendChild(nowBtn);
+    var delBtn = document.createElement("button");
+    delBtn.type = "button"; delBtn.className = "c-btn";
+    delBtn.textContent = "削除";
+    delBtn.setAttribute("aria-label", "削除：" + t[2]);
+    delBtn.addEventListener("click", function(){ deleteCustom(t); });
+    li.appendChild(delBtn);
+    list.appendChild(li);
+  });
+}
+function refreshCustomUI(){
+  renderChips();
+  renderCustomList();
+  renderQuestionList();
+  updatePool();
+}
+function addCustom(){
+  var from = $("customName").value.trim().slice(0, 20);
+  var lines = $("customText").value.split(/\n/)
+    .map(function(s){ return s.trim().slice(0, 120); }).filter(Boolean);
+  if(!lines.length){
+    toast("聞きたいことを入れてください");
+    $("customText").focus();
+    return;
+  }
+  var existing = {};
+  THEMES.forEach(function(t){ existing[t[2]] = true; });
+  var added = 0, skipped = 0;
+  lines.forEach(function(text){
+    if(existing[text]){ skipped++; return; }
+    existing[text] = true;
+    THEMES.push(["custom", 1, text]);
+    if(from) state.customFrom[text] = from;
+    added++;
+  });
+  if(added){
+    $("customText").value = "";
+    refreshCustomUI();
+    toast(added + "件追加しました。「全部まぜこぜ」の射出に混ざります"
+      + (skipped ? "（同じ質問 " + skipped + "件は除きました）" : ""));
+  } else {
+    toast("その質問はすでにあります");
+  }
+  $("customText").focus();
+}
+function shootCustomNow(t){
+  if(state.shooting) return;
+  state.used[t[2]] = true;
+  updatePool();
+  $("triple").classList.remove("show");
+  $("tripleNote").classList.remove("show");
+  recoil(); popSound();
+  var card = $("themeCard");
+  card.classList.remove("flying", "roulette"); void card.offsetWidth;
+  card.classList.add("flying");
+  showTheme(t, true);
+  burst();
+  $("stage").scrollIntoView({ behavior: reduced ? "auto" : "smooth", block:"start" });
+}
+function deleteCustom(t){
+  var idx = THEMES.indexOf(t);
+  if(idx !== -1) THEMES.splice(idx, 1);
+  delete state.customFrom[t[2]];
+  delete state.asked[t[2]];
+  delete state.used[t[2]];
+  refreshCustomUI();
+  toast("削除しました");
+}
+$("customAddBtn").addEventListener("click", addCustom);
+$("customText").addEventListener("keydown", function(e){
+  if(e.key === "Enter" && (e.ctrlKey || e.metaKey)){
+    e.preventDefault(); addCustom();
+  }
+});
+$("customList").addEventListener("change", function(e){
+  var input = e.target.closest("input[data-asked-for]");
+  if(!input) return;
+  setAsked(input.dataset.askedFor, input.checked);
+});
+
+/* ---- sound toggle / keyboard ---- */
+$("soundBtn").addEventListener("click", function(){
+  state.sound = !state.sound;
+  this.textContent = state.sound ? "ON" : "OFF";
+  this.setAttribute("aria-pressed", state.sound ? "true" : "false");
+});
+document.addEventListener("keydown", function(e){
+  if(e.code === "Space" && !/INPUT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)){
+    e.preventDefault(); shoot();
+  }
+});
+
+renderQuestionList();
+renderCustomList();
+updatePool();
+</script>
+</body>
+</html>
