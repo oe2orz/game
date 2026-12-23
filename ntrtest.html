@@ -1,0 +1,955 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>榊ネスNTR回避ゲーム お試し版</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme:dark;
+    --bg:#0c0514; --panel:#170b26; --panel2:#211136; --ink:#f3eafd; --sub:#bda8d6;
+    --line:#3d2560; --accent:#e83e6b; --accent2:#8e1e4f; --poison:#9fe870; --gold:#e3b34e;
+    --good:#5fd68b; --bad:#ff6b81; --choice:#1d0f33; --choice-hover:#2a1547; --bubble:#1d0f33;
+    --shadow:0 18px 44px rgba(0,0,0,.55);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;color:var(--ink);font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",sans-serif;
+    background:
+      radial-gradient(900px 520px at 88% -10%, rgba(142,30,79,.38), transparent 60%),
+      radial-gradient(760px 520px at -12% 112%, rgba(80,40,160,.42), transparent 60%),
+      radial-gradient(420px 300px at 55% 115%, rgba(159,232,112,.10), transparent 65%),
+      var(--bg);
+    min-height:100dvh;
+    padding:20px 16px calc(28px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  button{font:inherit;cursor:pointer;min-height:48px}
+  button:focus-visible{outline:3px solid var(--poison);outline-offset:2px}
+  .wrap{max-width:1060px;margin:0 auto}
+  .layout{display:grid;grid-template-columns:330px 1fr;gap:18px;align-items:start}
+
+  /* ---------- visual panel ---------- */
+  .visual{position:relative;border-radius:22px;overflow:hidden;min-height:600px;border:1px solid var(--line);
+    background:linear-gradient(180deg,#150826 0%,#241040 48%,#160a2c 78%,#0a0416 100%);
+    box-shadow:var(--shadow);color:#f3eafd}
+  .visual svg.scene{position:absolute;inset:0;width:100%;height:100%}
+  .v-name{position:absolute;top:26px;right:24px;writing-mode:vertical-rl;
+    font-family:"Shippori Mincho B1",serif;font-size:34px;font-weight:800;letter-spacing:.28em;
+    text-shadow:0 2px 14px rgba(0,0,0,.7)}
+  .v-sub{position:absolute;top:26px;left:24px;font-size:11.5px;letter-spacing:.3em;color:#cdb4ea;line-height:2}
+  .v-sub .poison{color:var(--poison)}
+  .v-bottom{position:absolute;left:22px;right:22px;bottom:20px}
+  .mood-chip{display:inline-flex;align-items:center;gap:8px;background:rgba(12,4,24,.72);
+    border:1px solid rgba(205,180,234,.4);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;backdrop-filter:blur(4px)}
+  .mood-dot{width:9px;height:9px;border-radius:50%;background:var(--poison);flex:none;box-shadow:0 0 10px var(--poison)}
+  .shadows{margin-top:14px;font-size:12px;font-weight:900;letter-spacing:.14em;color:#cdb4ea}
+  .shadows .dots{display:flex;gap:9px;margin-top:8px}
+  .shadows .dot{width:32px;height:32px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:900;
+    background:rgba(10,4,20,.75);border:1.5px solid rgba(232,62,107,.75);color:#ffb3c4;
+    transition:opacity .5s,border-color .5s,color .5s,transform .13s,background .13s}
+  
+  
+  
+  
+  .shadows .dot.off{opacity:.28;border-color:rgba(205,180,234,.35);color:#8f7bab;text-decoration:line-through}
+  .shadows-hint{margin-top:8px;font-size:11.5px;font-weight:700;letter-spacing:.04em;color:#cdb4ea;min-height:16px}
+  .shadows-hint:empty{display:none}
+  .burst{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .burst span{position:absolute;bottom:16%;color:#ff7d9c;font-size:20px;animation:rise 1.5s ease-out forwards;opacity:0}
+  @keyframes rise{0%{transform:translateY(0) scale(.6);opacity:0}18%{opacity:1}100%{transform:translateY(-240px) scale(1.25) rotate(14deg);opacity:0}}
+  .visual.shake{animation:shake .45s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}55%{transform:translateX(5px)}80%{transform:translateX(-3px)}}
+  @media (prefers-reduced-motion:reduce){.burst span,.visual.shake{animation:none}*{transition:none !important}}
+
+  /* ---------- content panel ---------- */
+  .panel{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:22px;
+    box-shadow:var(--shadow);padding:28px 28px 30px;min-height:600px}
+  .ver{position:absolute;top:14px;right:18px;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--sub);opacity:.8}
+  h1{font-family:"Shippori Mincho B1",serif;font-size:clamp(28px,4.6vw,40px);line-height:1.3;margin:0 0 10px;font-weight:800}
+  h1 .pink{color:var(--accent)} h1 .poison{color:var(--poison)}
+  .r18{display:inline-grid;place-items:center;vertical-align:middle;margin-left:12px;padding:5px 12px;
+    border:2px solid var(--accent);border-radius:999px;background:var(--accent2);color:#fff;
+    font-family:"Zen Kaku Gothic New",sans-serif;font-size:13px;font-weight:900;letter-spacing:.1em;
+    line-height:1;transform:rotate(-3deg);box-shadow:0 4px 14px rgba(232,62,107,.35)}
+
+  .lead{color:var(--sub);line-height:1.9;margin:0 0 20px;font-size:15.5px}
+  .lead strong{color:var(--ink)}
+  .how{display:grid;gap:10px;margin:0 0 22px;padding:0;list-style:none}
+  .how li{display:flex;gap:12px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;
+    padding:13px 15px;line-height:1.65;font-size:14.5px}
+  .how .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;
+    font-weight:900;display:grid;place-items:center;font-size:13px;margin-top:1px}
+  .mode-label{font-weight:900;margin:0 0 10px;font-size:15px}
+  .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+  .mode{text-align:left;background:var(--choice);color:var(--ink);border:2px solid var(--line);
+    border-radius:16px;padding:14px 14px 12px;transition:border-color .15s,background .15s}
+  .mode:hover{border-color:var(--accent)}
+  .mode[aria-pressed="true"]{border-color:var(--accent);background:var(--choice-hover)}
+  .mode b{display:block;font-size:16px;margin-bottom:3px}
+  .mode span{display:block;color:var(--sub);font-size:12.5px;line-height:1.55}
+  .mode .goal{color:var(--accent);font-weight:900}
+  .mode .lock-note{color:var(--gold);font-weight:900;margin-top:4px}
+  .mode .lock-note.open{color:var(--poison)}
+  .mode:disabled{opacity:.48;cursor:not-allowed}
+  .mode:disabled:hover{border-color:var(--line)}
+  .unlock-note{background:rgba(159,232,112,.1);border:1px solid rgba(159,232,112,.45);
+    border-radius:14px;padding:13px 16px;line-height:1.75;font-size:14.5px;font-weight:700;margin:0 0 18px;clear:both}
+  .unlock-note strong{color:var(--poison)}
+  .btn-primary{width:100%;border:none;border-radius:16px;padding:16px 20px;font-size:17px;font-weight:900;color:#fff;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    box-shadow:0 10px 24px rgba(232,62,107,.32);transition:transform .12s,filter .12s}
+  .btn-primary:hover{filter:brightness(1.08)}
+  .btn-primary:active{transform:scale(.985)}
+  .btn-ghost{background:transparent;color:var(--sub);border:1px solid var(--line);border-radius:14px;padding:12px 18px;font-weight:700}
+  .btn-ghost:hover{color:var(--ink);border-color:var(--accent)}
+  .note{color:var(--sub);font-size:12px;line-height:1.75;margin:16px 0 0;text-align:center}
+
+  /* ---------- HUD ---------- */
+  .hud{display:grid;gap:12px;margin-bottom:18px}
+  .hud-top{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+  .hud .turn{font-weight:900;font-size:15px;white-space:nowrap}
+  .hud .turn small{color:var(--sub);font-weight:700}
+  .stage{font-size:12.5px;font-weight:900;color:var(--gold);white-space:nowrap}
+  .meters{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .meter-label{display:flex;justify-content:space-between;font-size:12.5px;font-weight:900;margin-bottom:5px}
+  .meter-label .val{color:var(--accent)}
+  .meter-label .val.danger{color:var(--poison)}
+  .meter{height:14px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
+  .meter-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#ff8fab,var(--accent));
+    transition:width .7s cubic-bezier(.2,.8,.25,1)}
+  .meter-fill.danger{background:linear-gradient(90deg,#5da83a,var(--poison))}
+  .phone{display:flex;gap:10px;align-items:flex-start;background:rgba(159,232,112,.07);
+    border:1px solid rgba(159,232,112,.35);border-radius:14px;padding:11px 14px;font-size:13.5px;line-height:1.6}
+  .phone .ico{flex:none;font-size:16px}
+  .phone b{color:var(--poison)}
+  .phone span{color:var(--sub)}
+
+  /* ---------- dialogue ---------- */
+  .speaker{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .speaker .face{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:900;
+    font-family:"Shippori Mincho B1",serif;font-size:17px;
+    background:radial-gradient(circle at 32% 28%,#6b2d8f,#1d0b38 72%);border:2px solid rgba(232,62,107,.65)}
+  .speaker b{font-size:15px}
+  .speaker .tag{font-size:11.5px;color:var(--sub);font-weight:700}
+  .bubble{position:relative;background:var(--bubble);border:1px solid var(--line);border-radius:18px;
+    padding:20px 22px;font-family:"Shippori Mincho B1",serif;font-size:clamp(19px,3vw,24px);
+    line-height:1.65;font-weight:700;margin-bottom:8px;animation:fadein .35s ease}
+  .bubble.action{border-color:var(--accent);background:var(--choice-hover)}
+  .bubble-sub{color:var(--sub);font-size:13.5px;line-height:1.7;margin:0 2px 16px}
+  @keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .choices{display:grid;gap:10px}
+  .choice{display:flex;align-items:center;gap:13px;text-align:left;width:100%;
+    background:var(--choice);color:var(--ink);border:1.5px solid var(--line);border-radius:15px;
+    padding:14px 16px;font-size:15.5px;font-weight:700;line-height:1.55;
+    transition:border-color .13s,background .13s,transform .13s}
+  .choice:hover{border-color:var(--accent);background:var(--choice-hover);transform:translateY(-1px)}
+  .choice .key{flex:none;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;
+    background:var(--panel2);border:1px solid var(--line);font-size:12.5px;font-weight:900;color:var(--sub)}
+  .choice:hover .key{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .choices.actions{grid-template-columns:1fr 1fr}
+  .choice.act{flex-direction:column;align-items:flex-start;gap:3px;padding:16px}
+  .choice.act b{font-size:17px}
+  .choice.act span{color:var(--sub);font-size:12.5px;font-weight:500;line-height:1.5}
+  .choice.act .heart{color:var(--accent);font-size:15px}
+
+  /* ---------- reaction ---------- */
+  .your-line{background:var(--panel2);border:1px dashed var(--line);border-radius:14px;
+    padding:12px 16px;font-size:14.5px;line-height:1.65;margin-bottom:14px}
+  .your-line small{display:block;color:var(--sub);font-weight:900;font-size:11.5px;letter-spacing:.08em;margin-bottom:3px}
+  .delta-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 18px}
+  .delta{font-weight:900;font-size:15px;border-radius:999px;padding:7px 16px}
+  .delta.plus{background:rgba(95,214,139,.14);color:var(--good)}
+  .delta.minus{background:rgba(255,107,129,.14);color:var(--bad)}
+  .delta.zero{background:var(--panel2);color:var(--sub)}
+  .delta.poison{background:rgba(159,232,112,.13);color:var(--poison)}
+  .combo{font-size:13px;font-weight:900;color:var(--gold)}
+  details.history{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+  details.history summary{cursor:pointer;font-weight:900;font-size:13.5px;color:var(--sub);
+    min-height:36px;display:flex;align-items:center}
+  .history ul{margin:8px 0 0;padding-left:18px;color:var(--sub);font-size:13.5px;line-height:1.9}
+  .quit-row{margin-top:16px;text-align:right}
+  .quit-row button{background:none;border:none;color:var(--sub);font-size:13px;font-weight:700;
+    text-decoration:underline;min-height:40px;padding:6px 4px}
+
+
+  /* ---------- result ---------- */
+  .result-kicker{font-weight:900;color:var(--accent);letter-spacing:.14em;font-size:13px;margin:0 0 8px}
+  .result-kicker.true{color:var(--poison)}
+  .result-line{font-family:"Shippori Mincho B1",serif;font-size:clamp(25px,5vw,37px);
+    font-weight:800;line-height:1.55;margin:0 0 14px}
+  .night-epilogue{font-family:"Shippori Mincho B1",serif;font-size:clamp(17px,2.8vw,21px);font-weight:700;
+    line-height:1.85;background:var(--choice-hover);border:1px solid var(--accent);
+    border-radius:16px;padding:16px 20px;margin:0 0 16px;animation:fadein .5s ease}
+  .night-epilogue small{display:block;font-family:"Zen Kaku Gothic New",sans-serif;font-size:11.5px;
+    font-weight:900;letter-spacing:.14em;color:var(--accent);margin-bottom:4px}
+  .result-desc{color:var(--sub);line-height:1.95;margin:0 0 22px;font-size:15px;white-space:pre-line}
+  .result-desc strong{color:var(--ink)}
+  .rank{display:inline-grid;place-items:center;width:74px;height:74px;border-radius:50%;float:right;margin:0 0 10px 16px;
+    border:3px solid var(--gold);color:var(--gold);font-family:"Shippori Mincho B1",serif;
+    font-size:30px;font-weight:800;background:var(--panel2)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:20px;clear:both}
+  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:15px;padding:14px;text-align:center}
+  .stat b{display:block;font-size:21px;margin-bottom:3px}
+  .stat span{color:var(--sub);font-size:12px;font-weight:700;line-height:1.5;display:block}
+  .result-btns{display:grid;gap:10px}
+  .result-btns .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .copied{color:var(--good);font-weight:900;font-size:13px;text-align:center;min-height:20px;margin:10px 0 0}
+  [hidden]{display:none !important}
+
+  @media (max-width:820px){
+    body{padding:12px 12px calc(22px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+    .layout{grid-template-columns:1fr;gap:12px}
+    .visual{min-height:205px}
+    .v-name{font-size:23px;top:16px;right:16px}
+    .v-sub{display:none}
+    .v-bottom{left:16px;right:16px;bottom:14px}
+    .shadows{margin-top:10px}
+    .panel{min-height:0;padding:22px 18px 24px}
+    .modes{grid-template-columns:1fr}
+    .mode{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+    .mode b{margin:0}
+    .meters{grid-template-columns:1fr}
+    .choices.actions{grid-template-columns:1fr 1fr}
+    .choice.act{padding:13px}
+    .choice.act b{font-size:15.5px}
+    .result-btns .row{grid-template-columns:1fr}
+  }
+
+  .trial-badge{display:inline-grid;place-items:center;vertical-align:middle;margin-left:10px;padding:5px 12px;
+    border:2px solid var(--poison);border-radius:999px;color:var(--poison);
+    font-family:"Zen Kaku Gothic New",sans-serif;font-size:13px;font-weight:900;letter-spacing:.1em;line-height:1}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="layout">
+
+    <!-- visual -->
+    <aside class="visual" id="visual">
+      <svg class="scene" viewBox="0 0 330 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fdf6d8" stop-opacity=".85"/>
+            <stop offset="45%" stop-color="#e8c8f5" stop-opacity=".28"/>
+            <stop offset="100%" stop-color="#e8c8f5" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="city" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#2a1450"/><stop offset="100%" stop-color="#0d0520"/>
+          </linearGradient>
+        </defs>
+        <g fill="#e6d5fb">
+          <circle cx="38" cy="70" r="1.8" opacity=".9"/><circle cx="96" cy="42" r="1.3" opacity=".7"/>
+          <circle cx="152" cy="88" r="1.6" opacity=".8"/><circle cx="214" cy="48" r="1.2" opacity=".6"/>
+          <circle cx="52" cy="152" r="1.4" opacity=".7"/><circle cx="124" cy="186" r="1.1" opacity=".55"/>
+          <circle cx="262" cy="150" r="1.4" opacity=".65"/><circle cx="292" cy="84" r="1.2" opacity=".6"/>
+        </g>
+        <circle cx="238" cy="118" r="86" fill="url(#moonGlow)"/>
+        <circle cx="238" cy="118" r="34" fill="#f7ead0"/>
+        <circle cx="226" cy="106" r="7" fill="#e8d5ae" opacity=".7"/>
+        <circle cx="250" cy="130" r="5" fill="#e8d5ae" opacity=".6"/>
+        <!-- poison apple -->
+        <g transform="translate(88 268)">
+          <path d="M0,-34 C4,-52 20,-62 38,-60 C36,-42 22,-30 4,-28 Z" fill="#9fe870" opacity=".9"/>
+          <path d="M2,-30 C0,-44 4,-54 12,-62" stroke="#5da83a" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <path d="M0,-26 C-30,-46 -62,-22 -58,14 C-54,48 -26,72 -6,66 C-2,65 2,65 6,66 C26,72 54,48 58,14 C62,-22 30,-46 0,-26 Z" fill="#c21847"/>
+          <ellipse cx="-24" cy="2" rx="13" ry="24" fill="#ff7d9c" opacity=".55" transform="rotate(-18 -24 2)"/>
+          <path d="M14,-14 q16,4 18,22 q-14,2 -22,-8 q-2,-10 4,-14 Z" fill="#9fe870" opacity=".85"/>
+        </g>
+        <!-- hotel skyline -->
+        <path d="M0,600 L0,452 L42,452 L42,408 L86,408 L86,470 L128,470 L128,388 L176,388 L176,446 L222,446 L222,402 L268,402 L268,462 L330,462 L330,600 Z" fill="url(#city)"/>
+        <g fill="#ffd98a">
+          <rect x="14" y="468" width="9" height="12" opacity=".9"/><rect x="56" y="426" width="9" height="12" opacity=".75"/>
+          <rect x="98" y="486" width="9" height="12" opacity=".85"/><rect x="142" y="406" width="9" height="12" opacity=".95"/>
+          <rect x="156" y="432" width="9" height="12" opacity=".6"/><rect x="192" y="462" width="9" height="12" opacity=".8"/>
+          <rect x="236" y="420" width="9" height="12" opacity=".9"/><rect x="282" y="480" width="9" height="12" opacity=".7"/>
+          <rect x="302" y="486" width="9" height="12" opacity=".55"/><rect x="60" y="452" width="9" height="12" opacity=".5"/>
+        </g>
+        <rect x="142" y="406" width="9" height="12" fill="#ff5c85"/>
+      </svg>
+      <div class="v-sub">SAKAKI NESU<br><span class="poison">POISON&nbsp;NIGHT</span></div>
+      <div class="v-name">榊ネス</div>
+      <div class="burst" id="burst"></div>
+      <div class="v-bottom">
+        <span class="mood-chip"><span class="mood-dot" id="moodDot"></span><span id="moodText">今夜も、誰かと約束があるらしい</span></span>
+        <div class="shadows">七人の影
+          <div class="dots" id="shadowDots"></div>
+          <div class="shadows-hint" id="shadowHint">七人の影は、お試し版では眠っている</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- content -->
+    <section class="panel">
+      <span class="ver">お試し版</span>
+
+      <!-- title -->
+      <div id="screen-title">
+        <h1>榊ネス<span class="pink">NTR</span><span class="poison">回避</span>ゲーム<span class="r18" role="img" aria-label="成人向け">成人向け</span><span class="trial-badge">お試し版</span></h1>
+        <p class="lead">
+          俺は、ネスくんの後輩ライバー。片思いしてる。……それだけなら、まだ可愛い話だった。<br>
+          ネスくんには、<strong>男のセフレが七人</strong>いる。白雪姫かよ。<br>
+          今夜もネスくんのスマホは震え続けている。誰かのところへ行ってしまう前に、
+          俺の隣に留まってもらわなきゃいけない。<strong>好感度を上げて、危険度を下げろ。</strong>
+          失敗したら――ネスくんは、他の男とホテルへ消える。
+        </p>
+        <ul class="how">
+          <li><span class="n">1</span><span>ネスくんの<strong>固定の質問</strong>に答えて好感度を上げよう。答えごとに、上がる好感度は決まっている。</span></li>
+          <li><span class="n">2</span><span>いつ出てくるか分からないタイミングで、ネスくんが<strong>煽ったり誘ってきたり</strong>する。そちらは<strong>その時の気分</strong>で好感度が変わる。様子をよく見て。外すと<strong>危険度</strong>が上がり、七人の影が近づいてくる。</span></li>
+          <li><span class="n">3</span><span>最終ターンまでに好感度が目標へ届けばクリア。届かなければ……<strong>NTR</strong>。危険度が100になっても、その時点で終わりだ。</span></li>
+        </ul>
+        <p class="edition-note" style="color:var(--sub);font-size:13px;line-height:1.7;margin:0 0 14px"><strong style="color:var(--gold)">お試し版</strong>：短期決戦だけが遊べる、難易度低めのサンプル。通常の夜とじっくりは Coming Soon。</p>
+        <p class="mode-label">今夜の作戦を選ぶ</p>
+        <div class="modes" id="modeBtns">
+          <button type="button" class="mode" aria-pressed="true">
+            <b>短期決戦</b><span class="turns">8ターン</span><span class="goal">目標 好感度62</span>
+            <span>今夜だけ、留まってほしい</span><span class="lock-note open">お試し版・難易度低め</span>
+          </button>
+          <button type="button" class="mode" aria-pressed="false" disabled>
+            <b>通常の夜</b><span class="turns">12ターン</span><span class="goal">目標 好感度82</span>
+            <span>チャンスが、ほしい</span><span class="lock-note">Coming Soon</span>
+          </button>
+          <button type="button" class="mode" aria-pressed="false" disabled>
+            <b>じっくり</b><span class="turns">16ターン</span><span class="goal">目標 好感度105</span>
+            <span>束縛してでも、離したくない</span><span class="lock-note">Coming Soon</span>
+          </button>
+        </div>
+        <button type="button" class="btn-primary" id="startBtn">お試しで、ネスくんを止める</button>
+        <p class="note">※ 非公式ファンメイドのフィクションです。実在の人物・団体とは関係ありません。<br>
+        成人向けの示唆とNTR描写を含みます。お試し版で遊べるのは短期決戦のみで、結末も簡素版です。</p>
+      </div>
+
+      <!-- game -->
+      <div id="screen-game" hidden>
+        <div class="hud">
+          <div class="hud-top">
+            <span class="turn" id="turnLabel">ターン 1 <small>/ 8</small></span>
+            <span class="stage" id="stageLabel"></span>
+          </div>
+          <div class="meters">
+            <div>
+              <div class="meter-label"><span>好感度</span><span class="val" id="affVal">22 / 62</span></div>
+              <div class="meter"><div class="meter-fill" id="affFill"></div></div>
+            </div>
+            <div>
+              <div class="meter-label"><span>危険度（セフレ接近中）</span><span class="val danger" id="danVal">20</span></div>
+              <div class="meter"><div class="meter-fill danger" id="danFill"></div></div>
+            </div>
+          </div>
+          <div class="phone" id="phoneBox"><span class="ico">📱</span><div id="phoneText"></div></div>
+        </div>
+        <div id="turnArea"></div>
+        <details class="history" id="historyBox">
+          <summary>今夜の記録</summary>
+          <ul id="historyList"></ul>
+        </details>
+        <div class="quit-row"><button type="button" id="quitBtn">諦めてタイトルへ戻る</button></div>
+      </div>
+
+      <!-- result -->
+      <div id="screen-result" hidden>
+        <div id="resultArea"></div>
+        <div class="result-btns">
+          <button type="button" class="btn-primary" id="retryBtn">お試し版をもう一度遊ぶ</button>
+          <div class="row">
+            <button type="button" class="btn-ghost" id="copyBtn">結果をコピーする</button>
+            <button type="button" class="btn-ghost" id="titleBtn">タイトルへ戻る</button>
+          </div>
+        </div>
+        <p class="copied" id="copiedMsg"></p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+"use strict";
+/* ================= お試し版 =================
+   短期決戦のみ・難易度低め。通常の夜とじっくりは Coming Soon。
+   固定の質問15種・気分で好感度が変わる煽り/誘い込み10種・選択肢5つ。
+   1プレイでは固定質問6問と煽り/誘い込み2回が出る（全8ターン）。
+   煽り/誘い込みは前半と後半に1回ずつ、出現ターンも内容も毎回ランダム。 */
+var TURNS = 8, GOAL = 62, CHOICES = 5;
+
+var RIVALS = [
+  { name:"逞しい男",           desc:"自分より逞しい男",                 msg:"今夜、空いてる？ 迎えに行くよ" },
+  { name:"落ち着いた年上の男", desc:"自分より年上で落ち着いた男",       msg:"無理しなくていい。でも、待ってる" },
+  { name:"顔の整った男",       desc:"自分よりも顔立ちの整った男",       msg:"昨日の続き、したくない？" },
+  { name:"スパチャ常連の紳士", desc:"スパチャ常連の紳士",               msg:"今夜の分、もう振り込んであります" },
+  { name:"筋肉質なトレーナー", desc:"筋肉質なトレーナー",               msg:"今日は逃がさないからな" },
+  { name:"甘い声のボーカリスト", desc:"甘い声のボーカリスト",           msg:"新曲、ベッドで聴かせてあげる" },
+  { name:"金持ちのプロデューサー", desc:"金持ちのプロデューサー",       msg:"スイート、押さえてある。来る？" }
+];
+
+var PHONE_HOT = ["ホテル取った。何時に来る？","もうロビーで待ってる","今夜は朝まで、いいよね？","早く来て。待ちきれない"];
+
+
+var MOODS = [
+  { id:"amae",    hint:"ネスくんの声が、少しだけ柔らかい",       love:"sweet",      hate:"cold",       color:"#ff8fab" },
+  { id:"dokusen", hint:"試すように、他の男の名前を出してくる",   love:"possessive", hate:"respect",    color:"#e83e6b" },
+  { id:"jiyu",    hint:"指先でスマホを弄んでいる",               love:"respect",    hate:"possessive", color:"#9fe870" },
+  { id:"honne",   hint:"まっすぐ、俺の目を見てくる",             love:"honest",     hate:"teasing",    color:"#ffd98a" },
+  { id:"taikutsu",hint:"あくびを噛み殺している",                 love:"bold",       hate:"sweet",      color:"#b79ced" },
+  { id:"ijiwaru", hint:"口元だけ、笑っている",                   love:"teasing",    hate:"cold",       color:"#7dd3fc" }
+];
+
+
+/* fixed questions (15): options [text, tag, base]。好感度は base のまま固定。 */
+var QUESTIONS = [
+{ q:"ねえ、後輩くん。俺に何したい？　正直に言ってみて", sub:"笑ってるけど、目は笑ってない。試されてる。",
+   opts:[["今夜は、俺の隣にいてほしい","sweet",5],["他の男のとこには、行かせたくない","possessive",5],
+         ["ネスくんが決めていい。俺は合わせる","respect",3],["……抱きたい。ずっと前から","honest",6],
+         ["そのスマホ、没収したい","bold",5],["言ったら、責任取ってくれるんですか？","teasing",4]] },
+{ q:"ねえ、俺に何をしてほしい？　正直に言って", sub:"耳元で囁くみたいに聞いてくる。心臓がうるさい。",
+   opts:[["頭、撫でてほしいです","sweet",4],["俺だけ見てほしい","possessive",6],
+         ["無理のない範囲で、隣にいてほしい","respect",3],["朝まで、俺のものになってほしい","honest",6],
+         ["今すぐキスしてほしい","bold",5],["先輩の得意なやつ、お願いします","teasing",4]] },
+{ q:"……ねえ。俺が他の男と会うの、そんなに嫌？", sub:"スマホの通知が、また光った。",
+   opts:[["嫌です。……すごく","sweet",5],["嫌に決まってる。俺だけのネスくんでいて","possessive",6],
+         ["ネスくんの自由だとは、思ってます","respect",3],["嫌すぎて、眠れない夜がある","honest",6],
+         ["今度会ったら、そいつ殴ります","bold",3],["嫌って言ったら、やめてくれますか？","teasing",5]] },
+{ q:"後輩くんって、俺のことどう思ってるの？", sub:"配信のノリじゃない。本気で聞いてる顔だ。",
+   opts:[["大好きです。先輩として、だけじゃなく","sweet",6],["誰にも渡したくない人です","possessive",5],
+         ["尊敬してます。……それ以上は、言っていいですか","respect",4],["片思いしてます。もう、ずっと","honest",6],
+         ["今夜、答えを体で教えてあげます","bold",4],["どう思ってほしいですか？","teasing",4]] },
+{ q:"俺、束縛されるの嫌いなんだよね。……知ってる？", sub:"牽制だ。ここで引いたら、終わる気がする。",
+   opts:[["知ってます。だから、優しく捕まえます","sweet",5],["嫌いでも、俺の隣にいてほしい","possessive",4],
+         ["知ってます。無理に縛ったりしません","respect",6],["知ってる。でも、諦められないんです","honest",5],
+         ["じゃあ、束縛じゃなくて溺愛で","bold",5],["嫌いなのに、試してくるんですね","teasing",5]] },
+{ q:"ねえ、俺のどこが好き？　……ちゃんと答えて", sub:"甘えるみたいな声。でも、答え次第で機嫌が変わる。",
+   opts:[["声も、笑い方も、全部です","sweet",6],["俺にだけ見せる顔が、好きです","possessive",6],
+         ["自由で、誰にも縛られないところ","respect",4],["好きに理由なんて、ないんです","honest",4],
+         ["全部。だから今夜、独り占めしたい","bold",5],["好きなとこ、多すぎて朝までかかります","teasing",5]] },
+{ q:"もし俺が今、他の男のとこ行くって言ったら？", sub:"立ち上がりかけて、俺の反応を見ている。",
+   opts:[["……行かないで。お願い","sweet",6],["行かせない。絶対に","possessive",6],
+         ["止める権利、俺にはないけど……寂しいです","respect",4],["泣きます。本気で","honest",5],
+         ["ドアの前に立ちます。体で止めます","bold",4],["行く前に、俺を満足させてからにしてください","teasing",4]] },
+{ q:"後輩くん、嫉妬してる？　……ふふ、正直に", sub:"楽しんでる。この人は、俺の嫉妬が好きらしい。",
+   opts:[["してます。……笑わないでください","sweet",5],["してます。七人全員に","possessive",6],
+         ["嫉妬で縛りたくは、ないんです","respect",3],["嫉妬で頭がおかしくなりそうです","honest",6],
+         ["嫉妬してるから、今夜は帰しません","bold",5],["先輩が嫉妬させるのが、上手いんですよ","teasing",5]] },
+{ q:"俺と、あの人たち。……何が違うと思う？", sub:"残酷な質問だ。でも、答えなきゃいけない。",
+   opts:[["俺は、ネスくんを大切にしたいんです","sweet",5],["俺は、ネスくんを独り占めしたい","possessive",5],
+         ["俺は、ネスくんの帰る場所になりたい","respect",6],["俺は、本気で好きなんです","honest",6],
+         ["俺の方が、気持ちいい思いさせます","bold",4],["後輩の特権で、一番近くにいます","teasing",4]] },
+{ q:"ねえ、今夜俺が泊まったら……どうする？", sub:"試すような目。喉が、鳴った。",
+   opts:[["朝まで、大切にします","sweet",5],["誰にも渡さない。朝まで俺のもの","possessive",6],
+         ["ネスくんのペースに、合わせます","respect",4],["……めちゃくちゃに、したいです","honest",6],
+         ["寝かせません。覚悟してください","bold",5],["先輩の望む通りに、どうぞ","teasing",4]] },
+{ q:"……俺、悪い男だよ？　それでもいいの？", sub:"自嘲みたいに笑う。少しだけ、寂しそうだ。",
+   opts:[["悪いところも、含めて好きです","sweet",6],["悪い男なら、俺が捕まえます","possessive",5],
+         ["ネスくんは、ネスくんのままでいい","respect",5],["それでも、がいいんです","honest",6],
+         ["悪い男には、悪い後輩がお似合いです","bold",5],["悪い男に、たぶらかされてみたいです","teasing",4]] },
+{ q:"明日も、明後日も。……俺の隣、空いてる？", sub:"冗談みたいな言い方。でも、目は真剣だ。",
+   opts:[["空いてます。ずっと、空けてます","sweet",6],["他の男の席は、もうありません","possessive",5],
+         ["ネスくんが来たい時、いつでも","respect",5],["空いてる。……俺の隣は、ネスくん専用です","honest",6],
+         ["空いてるから、今夜から住んでください","bold",4],["予約制です。先輩は、永年無料で","teasing",5]] },
+{ q:"ねえ、俺のスマホ、見たい？　……誰と何してるか", sub:"スマホを差し出してくる。毒のある誘いだ。",
+   opts:[["見たくないです。……怖いから","sweet",4],["見たい。全部、知りたい","possessive",4],
+         ["見ません。ネスくんを信じたい","respect",6],["見たいけど、見たら壊れそうです","honest",6],
+         ["見る前に、全員ブロックしてください","bold",5],["見たら、嫉妬で先輩を襲いますよ","teasing",4]] },
+{ q:"俺のこと、独り占めしたい？　……できるかな", sub:"挑発だ。でも、どこか期待も混じっている。",
+   opts:[["したいです。優しく、大切に","sweet",5],["したい。七人全員から、奪います","possessive",6],
+         ["独り占めより、選ばれたいです","respect",6],["したい。ずっと、そう思ってました","honest",6],
+         ["今夜、証明します","bold",5],["できるか、試してみますか？","teasing",5]] },
+{ q:"……ねえ。俺が泣いたら、どうする？", sub:"不意打ちだった。声が、少しだけ震えている。",
+   opts:[["抱きしめて、落ち着くまで離しません","sweet",6],["泣かせる男は、俺が許しません","possessive",4],
+         ["理由は聞かずに、隣にいます","respect",6],["俺も泣きます。……一緒に","honest",5],
+         ["泣く前に、笑わせます。絶対に","bold",4],["可愛い泣き顔、独り占めしちゃいます","teasing",3]] }
+];
+
+/* random teasing / invitations (10): 好感度はその時の気分で変わる。
+   1プレイではこの中から重複なしで2つが出る。 */
+var RANDOM_EVENTS = [
+{ q:"「ねえ、ドキドキしてる？　……聞こえるよ」", sub:"ソファで、肩が触れる距離まで近づいてきた。煽られてる。",
+   follow:null,
+   opts:[["……バレましたか。ネスくんのせいです","sweet",5],["他の男の前では、こんな顔しません","possessive",5],
+         ["嫌なら、離れます","respect",4],["好きな人の隣で、平常心なわけないです","honest",5],
+         ["じゃあ、もっと近くで聞いてください","bold",6],["先輩も、ドキドキしてますよね？","teasing",4]] },
+{ q:"「今夜、帰らなくていいんだよ？」", sub:"誘い込みだ。笑ってるけど、目は本気に見える。",
+   follow:"push",
+   opts:[["……本当に、いいんですか","sweet",5],["帰りません。誰にも渡しません","possessive",6],
+         ["無理してないなら、嬉しいです","respect",4],["帰りたくなかったんです、ずっと","honest",5],
+         ["じゃあ、朝まで離しません","bold",5],["帰さないって、言ってほしいんですか？","teasing",4]] },
+{ q:"「ねえ、袖、掴んじゃった。……離してほしい？」", sub:"帰ろうとしたら、シャツの袖を指先で摘ままれている。離す気なんて、なさそうだ。",
+   follow:null,
+   opts:[["離してほしくないです。このまま、いてください","sweet",5],["離さないで。俺の隣から、動かないで","possessive",6],
+         ["ネスくんが離したい時に、離していいですよ","respect",4],["掴まれた瞬間、帰る気なんて消えました","honest",5],
+         ["じゃあ、手を繋ぎ直しましょう","bold",6],["離してほしいって言ったら、どうします？","teasing",4]] },
+{ q:"「俺の声、配信より近くで聞きたい？」", sub:"ヘッドホンを外して、耳元まで顔を寄せてくる。囁く準備ができてる。",
+   follow:null,
+   opts:[["聞きたいです。……心臓に悪いけど","sweet",5],["俺だけに、聞かせてください","possessive",6],
+         ["無理しなくていいです。でも、嬉しい","respect",4],["聞きたい。ずっと、独り占めしたかった","honest",5],
+         ["じゃあ、もっと耳元でお願いします","bold",6],["先輩の声で、眠れなくなりそうです","teasing",4]] },
+{ q:"「ねえ、俺を捕まえられる？　逃げるよ？」", sub:"笑いながら一歩下がる。捕まえてほしい顔を、隠しきれていない。",
+   follow:null,
+   opts:[["捕まえます。優しく、離さないように","sweet",5],["逃がしません。今夜は、絶対に","possessive",6],
+         ["追いかけていいなら、追いかけます","respect",4],["捕まえたいです。ずっと前から","honest",5],
+         ["（手首を掴んで、引き寄せる）","bold",6],["逃げるなら、本気で追いますよ","teasing",5]] },
+{ q:"「あの人たちより、俺を楽しませられる？」", sub:"他の男を引き合いに出してくる挑発だ。答え方次第で、機嫌が変わる。",
+   follow:"push",
+   opts:[["楽しませます。ネスくんの笑顔、独り占めしたい","sweet",5],["あの人たちのこと、忘れさせます","possessive",6],
+         ["比べなくていいくらい、大切にします","respect",5],["自信はないけど、本気なのは負けません","honest",5],
+         ["今夜、証明させてください","bold",6],["楽しませる自信、試してみますか？","teasing",4]] },
+{ q:"「好きって言って。俺が満足するまで」", sub:"見上げてくる目が、甘えているのか試しているのか分からない。",
+   follow:"kiss",
+   opts:[["好きです。……何回でも言います","sweet",6],["好きです。誰にも渡したくないくらい","possessive",6],
+         ["好きです。重かったら、止めてください","respect",4],["好きです。片思いで、ずっと苦しいくらい","honest",6],
+         ["好きです。……言葉だけじゃ、足りません","bold",6],["満足するまでって、朝までかかりますよ","teasing",5]] },
+{ q:"「隣、空いてるよ。……座るだけ？」", sub:"ソファの端を、ぽんぽんと叩く。座るだけで済むわけがない。",
+   follow:"push",
+   opts:[["隣に座ります。……近くても、いいですか","sweet",5],["座ります。そこは、俺の場所にしてください","possessive",6],
+         ["座っていいなら、嬉しいです","respect",4],["座るだけじゃ、済まないかもしれません","honest",6],
+         ["座ります。……そのまま、押し倒しても？","bold",6],["座るだけで済むと思いますか？","teasing",5]] },
+{ q:"「一口ちょうだい。……同じグラスでいいよ」", sub:"間接キス狙いが見え見えだ。グラスを差し出す手が、少し震える。",
+   follow:"kiss",
+   opts:[["どうぞ。……ネスくんの唇が触れたところで","sweet",5],["俺のグラスは、ネスくん専用にします","possessive",5],
+         ["新しいグラス、持ってきますか？","respect",3],["間接キス、狙ってますよね。……嬉しいです","honest",5],
+         ["一口じゃなくて、直接どうですか","bold",6],["飲んだら、責任取ってくださいね","teasing",4]] },
+{ q:"「ねえ、いい匂いする？　近くで確かめて」", sub:"首筋を傾けて、誘うように笑う。香水と、体温の匂い。",
+   follow:"kiss",
+   opts:[["します。……落ち着く匂いです","sweet",5],["他の男に、嗅がせたくないです","possessive",6],
+         ["近づいても、いいんですか","respect",4],["確かめたいです。……理性が心配です","honest",5],
+         ["（首筋に顔を寄せる）……甘い匂いがします","bold",6],["確かめたら、噛みたくなりますよ","teasing",5]] }
+];
+
+/* 選択後のネスくんの台詞：好感度が下がる場合は5パターン、
+   上がる場合は数値ごとに3パターン（+3〜+6＝固定の質問／通常の答え、
+   +10〜+12＝気分に刺さった答え、+13〜+14＝コンボ込み）。 */
+var REACT_DOWN = [
+  "「……ふーん」ネスくんの指が、スマホに伸びた。",
+  "「つまんないなぁ」あくびと一緒に、距離が開いた。",
+  "「……そう」笑顔が、少しだけ冷たくなった。",
+  "「そういうの、冷めるんだけど」視線が、通知の方へ逸れた。",
+  "「……じゃあ、他の人のとこ行こっかな」冗談みたいな声で、笑っていない。"
+];
+var REACT_UP = {
+  3:[
+    "「……ふーん。まあ、悪くはないけど」",
+    "「ん、そっか」頷いたけど、スマホはまだ手の中だ。",
+    "「ふふ、無難だね、後輩くん」"
+  ],
+  4:[
+    "「……悪くないじゃん」口元が、少し緩んだ。",
+    "「ん。そういうの、嫌いじゃない」視線が、戻ってきた。",
+    "「ふふ、まあまあかな」でも、距離は縮まった気がする。"
+  ],
+  5:[
+    "「……ふふ。いい答え」ネスくんが、満足そうに笑った。",
+    "「ん。……そういうの、好き」スマホの通知が、遠くなった気がした。",
+    "「後輩くん、わかってるじゃん」視線が、少しだけ柔らかくなった。"
+  ],
+  6:[
+    "「……っ。ねえ、今の、ずるい」ネスくんの耳が、赤い。",
+    "「ん……。もうちょっと、ここにいようかな」袖を、掴まれた。",
+    "「……そういうの、弱いんだよね」視線を逸らして、照れている。"
+  ],
+  10:[
+    "「……ねえ、今の本気？」ネスくんの声が、少し震えた。",
+    "「ふふ……参ったな」スマホを伏せて、俺だけを見ている。",
+    "「……そういうこと言うんだ、後輩くん」耳まで、赤い。"
+  ],
+  11:[
+    "「……っ、ずるいって」袖を掴む指に、力が入った。",
+    "「ん……。他の人のこと、忘れちゃいそう」肩が、触れたまま離れない。",
+    "「ねえ、もっと言って」甘えるみたいに、寄りかかってきた。"
+  ],
+  12:[
+    "「……ダメだ、俺、君に弱い」額が、肩に預けられた。",
+    "「ふふ……通知、全部無視しちゃお」スマホが、裏返しに置かれた。",
+    "「……今夜は、君の隣がいい」囁く声が、耳に残る。"
+  ],
+  13:[
+    "「……ねえ、もう離れたくないんだけど」腕に、指が絡んだ。",
+    "「後輩くんのくせに……俺をこんなにさせるんだ」熱い視線が、逸らされない。",
+    "「ん……。もっと、近くにいて」距離が、ほとんどなくなった。"
+  ],
+  14:[
+    "「……もう、他の誰のとこにも行きたくない」抱きつくみたいに、寄りかかってきた。",
+    "「君といると、ダメになるなぁ……」笑いながら、袖を離さない。",
+    "「ねえ、今夜は朝まで、俺を独り占めして」耳元で、甘く囁かれた。"
+  ]
+};
+function reactionFor(delta){
+  if (delta < 0) return pick(REACT_DOWN);
+  if (REACT_UP[delta]) return pick(REACT_UP[delta]);
+  /* 想定外の数値でも、近くの強さの台詞で返す */
+  if (delta >= 10) return pick(REACT_UP[10]);
+  if (delta >= 5) return pick(REACT_UP[5]);
+  return pick(REACT_UP[3]);
+}
+
+
+/* ================= state ================= */
+var G = null;
+var lastResultText = "";
+var currentScreen = "title";
+
+function $(id){ return document.getElementById(id); }
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+function clamp(v,lo,hi){ return Math.max(lo,Math.min(hi,v)); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function showScreen(name){
+  currentScreen = name;
+  ["title","game","result"].forEach(function(n){ $("screen-"+n).hidden = (n!==name); });
+  refreshDots();
+  window.scrollTo(0,0);
+}
+
+/* left numbered shadows: in the trial they only show how close the seven are */
+function refreshDots(){
+  var dots = $("shadowDots").children;
+  var hint = "七人の影は、お試し版では眠っている";
+  for (var i=0;i<dots.length;i++){
+    var cls = "dot";
+    if (currentScreen==="title") cls += " off";
+    else if (G){
+      var lit = Math.round(G.danger/100*7);
+      if (i>=lit) cls += " off";
+    } else cls += " off";
+    dots[i].className = cls;
+  }
+  if (currentScreen!=="title") hint = "";
+  $("shadowHint").textContent = hint;
+}
+
+function stageOf(){
+  var r = G.affection / G.goal;
+  if (r>=1) return "今夜は、俺の勝ちが見えてきた";
+  if (r>=0.8) return "ネスくんの心が、傾いてきている";
+  if (r>=0.55) return "スマホより、俺を見てくれている";
+  if (r>=0.35) return "まだ、七人の影が濃い";
+  return "このままだと、誰かに取られる";
+}
+
+function updateHUD(){
+  $("turnLabel").innerHTML = "ターン " + Math.min(G.turn+1,G.totalTurns) + " <small>/ " + G.totalTurns + "（お試し版・短期決戦）</small>";
+  $("stageLabel").textContent = stageOf();
+  $("affVal").textContent = G.affection + " / " + G.goal;
+  $("affFill").style.width = clamp(G.affection/G.goal*100,0,100) + "%";
+  $("danVal").textContent = G.danger;
+  $("danFill").style.width = clamp(G.danger,0,100) + "%";
+  refreshDots();
+}
+
+function burstHearts(n){
+  var box = $("burst");
+  for (var i=0;i<n;i++){
+    var s=document.createElement("span");
+    s.textContent = Math.random()<0.25 ? "☠" : "♥";
+    s.style.left = (8+Math.random()*84)+"%";
+    s.style.animationDelay = (Math.random()*0.35)+"s";
+    s.style.fontSize = (15+Math.random()*16)+"px";
+    box.appendChild(s);
+    (function(el){ setTimeout(function(){ el.remove(); },2100); })(s);
+  }
+}
+function shakeVisual(){
+  var v=$("visual"); v.classList.remove("shake"); void v.offsetWidth; v.classList.add("shake");
+}
+function logHistory(text){
+  var li=document.createElement("li"); li.textContent=text;
+  $("historyList").appendChild(li);
+}
+
+/* ================= game flow ================= */
+function startGame(){
+  /* 煽り・誘い込みは前半（2〜4ターン目）と後半（5〜8ターン目）に
+     1回ずつ、出現ターンは毎回ランダム */
+  var pattern=[];
+  for (var i=0;i<TURNS;i++) pattern.push("q");
+  pattern[pick([1,2,3])] = "r";
+  pattern[pick([4,5,6,7])] = "r";
+  G = {
+    totalTurns:TURNS, goal:GOAL, pattern:pattern,
+    turn:0, affection:22, danger:20,
+    combo:0, bestCombo:0, jackpot:0, landmine:0,
+    mood:null, rival:null, finalRival:null,
+    questions:shuffle(QUESTIONS).slice(0,6),
+    randomEvents:shuffle(RANDOM_EVENTS),
+    qi:0, ri:0, over:false
+  };
+  $("historyList").innerHTML="";
+  showScreen("game");
+  renderTurn();
+}
+
+function renderTurn(){
+  G.mood = pick(MOODS);
+  G.rival = pick(RIVALS);
+  $("moodText").textContent = G.mood.hint;
+  $("moodDot").style.background = G.mood.color;
+  $("moodDot").style.boxShadow = "0 0 10px " + G.mood.color;
+  var msg = G.danger>=65 ? pick(PHONE_HOT) : G.rival.msg;
+  $("phoneText").innerHTML = "<b>" + esc(G.rival.name) + "</b> <span>からメッセージ：「" + esc(msg) + "」</span>";
+  updateHUD();
+
+  var kind = G.pattern[G.turn];
+  var area = $("turnArea");
+  var item, opts;
+  if (kind==="q"){
+    item = G.questions[G.qi++ % G.questions.length];
+    opts = item.opts.slice();
+    if (opts.length > CHOICES){
+      /* 選択肢を減らすときも、最も好感度の高い答えは残す */
+      var best = Math.max.apply(null, opts.map(function(o){ return o[2]; }));
+      var droppable = opts.filter(function(o){ return o[2] < best; });
+      if (droppable.length){ var drop=pick(droppable); opts = opts.filter(function(o){ return o!==drop; }); }
+    }
+  } else {
+    item = G.randomEvents[G.ri++ % G.randomEvents.length];
+    opts = item.opts.slice();
+    if (opts.length > CHOICES){
+      /* 気分に刺さる答えと、地雷の答えは残す */
+      var droppableR = opts.filter(function(o){ return o[1]!==G.mood.love && o[1]!==G.mood.hate; });
+      if (droppableR.length){ var dropR=pick(droppableR); opts = opts.filter(function(o){ return o!==dropR; }); }
+    }
+  }
+  opts = shuffle(opts);
+  var html = speakerHtml() +
+    '<div class="bubble' + (kind==="r" ? " action" : "") + '">' + esc(item.q) + '</div>' +
+    '<p class="bubble-sub">' + esc(item.sub) +
+    (kind==="r" ? '<br><strong>煽り／誘い込み：好感度は、その時の気分で変わる。</strong>' : '') +
+    '</p><div class="choices">';
+  opts.forEach(function(o,i){
+    html += '<button type="button" class="choice" data-i="'+i+'"><span class="key">'+(i+1)+'</span><span>'+esc(o[0])+'</span></button>';
+  });
+  html += '</div>';
+  area.innerHTML = html;
+  Array.prototype.forEach.call(area.querySelectorAll(".choice"), function(btn){
+    btn.addEventListener("click", function(){
+      var o = opts[+btn.dataset.i];
+      choose(o[0], o[1], o[2], kind==="r" ? item.follow : null, kind);
+    });
+  });
+}
+
+function speakerHtml(){
+  return '<div class="speaker"><span class="face">ネ</span><b>榊ネス</b><span class="tag">先輩ライバー・片思い中</span></div>';
+}
+
+function score(tag, base, kind){
+  /* 固定の質問は base のまま。煽り・誘い込みだけ気分で変わる。
+     増減は完全版と同じ幅で、外すと好感度が実際に下がる。
+     お試し版の緩さは、開始好感度の高さと危険度の上がり方（半分）で付ける。 */
+  if (kind==="q") return { delta:base, jackpot:false, bad:false };
+  var delta = base, jackpot=false, bad=false;
+  if (tag===G.mood.love){ delta += 6; jackpot=true; }
+  else if (tag===G.mood.hate || tag==="cold"){ delta -= 7; bad=true; }
+  return { delta:delta, jackpot:jackpot, bad:bad };
+}
+
+function dangerDelta(delta, bad, kind){
+  var dd;
+  if (kind==="q"){
+    dd = delta>=6 ? -5 : delta>=5 ? -3 : delta>=4 ? 0 : 6;
+  } else if (bad) dd = 16;
+  else if (delta>=11) dd = -11;
+  else if (delta>=7) dd = -7;
+  else if (delta>=3) dd = -3;
+  else if (delta>=0) dd = 5;
+  else dd = 12;
+  if (dd>0) dd = Math.ceil(dd/2); /* お試し版は危険度の上がり方が半分 */
+  return dd;
+}
+
+function choose(yourText, tag, base, followKind, kind){
+  if (G.over) return;
+  var s = score(tag, base, kind);
+  var delta = s.delta;
+  var comboBonus = 0;
+  if (kind==="r"){
+    if (delta>=7){ G.combo++; if (G.combo>=2){ comboBonus = Math.min(G.combo,4); delta += comboBonus; } }
+    else G.combo = 0;
+    G.bestCombo = Math.max(G.bestCombo, G.combo);
+  }
+  if (s.jackpot) G.jackpot++;
+  if (s.bad) G.landmine++;
+  G.affection = clamp(G.affection + delta, 0, 999);
+  var dd = dangerDelta(delta, s.bad, kind);
+  G.danger = clamp(G.danger + dd, 0, 100);
+
+  var reaction = reactionFor(delta);
+
+  logHistory("ターン"+(G.turn+1)+(kind==="r"?"（煽り/誘い込み）":"")+"：「"+yourText+"」 好感度"+(delta>=0?"+":"")+delta+"／危険度"+(dd>=0?"+":"")+dd);
+  updateHUD();
+  if (delta>=6) burstHearts(s.jackpot?9:5);
+  if (delta<0) shakeVisual();
+
+  var follow = null;
+  if (followKind && delta>=5 && Math.random()<0.45){
+    follow = followKind;
+  }
+  showReaction(yourText, reaction, delta, dd, comboBonus, s.jackpot, follow, kind);
+}
+
+function showReaction(yourText, reaction, delta, dd, comboBonus, jackpot, follow, kind){
+  var area = $("turnArea");
+  var dClass = delta>0 ? "plus" : (delta<0 ? "minus" : "zero");
+  var html = '<div class="your-line"><small>俺</small>' + esc(yourText) + '</div>' +
+    speakerHtml() +
+    '<div class="bubble">' + esc(reaction) + '</div>' +
+    '<div class="delta-row">' +
+      '<span class="delta '+dClass+'">好感度 '+(delta>=0?"+":"")+delta+(kind==="q" ? "（固定）" : "")+'</span>' +
+      '<span class="delta poison">危険度 '+(dd>=0?"+":"")+dd+'</span>' +
+      (jackpot ? '<span class="combo">気分に刺さった！</span>' : '') +
+      (comboBonus ? '<span class="combo">'+G.combo+'連続で好感触（+'+comboBonus+'）</span>' : '') +
+    '</div>';
+
+  if (follow==="kiss"){
+    html += '<p class="bubble-sub">ネスくんが、離れようとしない。唇が触れたまま、囁いた。</p>' +
+      '<div class="bubble action">「もっと……深いのがいい」</div><div class="choices">' +
+      '<button type="button" class="choice" id="followYes"><span class="key">1</span><span>続ける。深く、長く</span></button>' +
+      '<button type="button" class="choice" id="followNo"><span class="key">2</span><span>ここで止める</span></button></div>';
+    area.innerHTML = html;
+    $("followYes").addEventListener("click", function(){ followResult("深くキスを続けた","「んっ……ふふ、後輩くんのくせに」ネスくんが、満足そうに笑った。",6,-6); });
+    $("followNo").addEventListener("click", function(){ followResult("キスを止めた","「……え、止めるの？」不満そうに、唇を尖らせた。",-5,7); });
+    return;
+  }
+  if (follow==="push"){
+    html += '<p class="bubble-sub">押し倒したまま見つめ合う。ネスくんが、上目遣いで聞いてくる。</p>' +
+      '<div class="bubble action">「……抱いてくれないんだ？」</div><div class="choices">' +
+      '<button type="button" class="choice" id="followYes"><span class="key">1</span><span>「抱きます。今夜、絶対に」</span></button>' +
+      '<button type="button" class="choice" id="followNo"><span class="key">2</span><span>「……まだ、大切にしたいんです」</span></button></div>';
+    area.innerHTML = html;
+    $("followYes").addEventListener("click", function(){ followResult("「抱きます」と答えた","「ふふ、楽しみにしてる」耳元で囁かれて、理性が溶けそうだ。",6,-6); });
+    $("followNo").addEventListener("click", function(){
+      if (Math.random()<0.5) followResult("「大切にしたい」と答えた","「……そういうとこ、ずるい」ネスくんが、俺の胸に顔を埋めた。",5,-5);
+      else followResult("「大切にしたい」と答えた","「ふーん。……じゃあ、他の人に抱かれちゃおうかな」意地悪く笑われた。",-4,8);
+    });
+    return;
+  }
+
+  var last = (G.turn+1 >= G.totalTurns) || G.danger>=100;
+  html += '<button type="button" class="btn-primary" id="nextBtn">' + (last ? "今夜の結末を見る" : "次のターンへ") + '</button>';
+  area.innerHTML = html;
+  $("nextBtn").addEventListener("click", nextTurn);
+}
+
+function followResult(yourText, reaction, delta, dd){
+  G.affection = clamp(G.affection + delta, 0, 999);
+  G.danger = clamp(G.danger + dd, 0, 100);
+  logHistory("　└「"+yourText+"」 好感度"+(delta>=0?"+":"")+delta+"／危険度"+(dd>=0?"+":"")+dd);
+  updateHUD();
+  if (delta>0) burstHearts(7); else shakeVisual();
+  showReaction(yourText, reaction, delta, dd, 0, false, null, "r");
+}
+
+function nextTurn(){
+  G.turn++;
+  if (G.danger>=100 || G.turn>=G.totalTurns){ finish(); return; }
+  renderTurn();
+}
+
+/* ================= endings（簡素版） ================= */
+function finish(){
+  G.over = true;
+  var success = G.affection>=G.goal && G.danger<100;
+  if (!success){ renderNtrScene(); return; }
+  finalize({
+    kicker:"お試し版ED ― 行かないで", rank: G.affection>=G.goal+12 ? "S" : "A",
+    line:"「他のやつのとこ？　ううん、今は君と一緒にいるのが楽しいから行かない」",
+    desc:"今夜は、勝った。ネスくんは俺の隣で眠そうにあくびをしている。\n\nお試し版はここまで。完全版では、短期決戦をクリアすると通常の夜が、さらにじっくり、七人の影と解放されていく。",
+    unlockNote:"<strong>お試し版クリア。</strong>通常の夜とじっくりは、完全版で解放していく形だよ。"
+  });
+  burstHearts(10);
+}
+
+function renderNtrScene(){
+  $("moodText").textContent = "退屈しちゃった、らしい";
+  var rival = G.rival || pick(RIVALS);
+  G.finalRival = rival;
+  var area = $("turnArea");
+  area.innerHTML =
+    speakerHtml() +
+    '<div class="bubble">「退屈しちゃった。悪いけど遊びに行くね」</div>' +
+    '<p class="bubble-sub">ネスくんは、' + esc(rival.desc) + 'の腕に抱かれて、ホテルへと消えて行く。' +
+    '振り返りもしない。俺の伸ばした手は、空を切った。</p>' +
+    '<div class="choices">' +
+    '<button type="button" class="choice" id="ntrFollow"><span class="key">1</span><span>あとをつける</span></button>' +
+    '<button type="button" class="choice" id="ntrGiveup"><span class="key">2</span><span>諦めて帰る</span></button>' +
+    '</div>';
+  updateHUD();
+  $("ntrFollow").addEventListener("click", function(){
+    finalize({
+      kicker:"お試し版 NTR ED ― 悪い夢", rank:"C",
+      line:"「きっとあれは悪い夢なんだ」",
+      desc:"あとをつけて、ドアの前まで来てしまった。中からは、聞いたことのないネスくんの甘い声。\n俺の記憶はここで途切れていた。\n\nお試し版はここまで。完全版では、もっと先の夜が待っている。"
+    });
+  });
+  $("ntrGiveup").addEventListener("click", function(){
+    finalize({
+      kicker:"お試し版 NTR ED ― 半年前の動画", rank:"C",
+      line:"「きっとあれは悪い夢なんだ」",
+      desc:"帰宅したあと、Discordに動画が送られてきた。再生すると、ネスくんのあられもない声。\n俺の記憶はここで途切れていた。\n\nお試し版はここまで。完全版では、もっと先の夜が待っている。"
+    });
+  });
+}
+
+function finalize(end){
+  showScreen("result");
+  $("moodText").textContent = (end.rank==="C") ? "もう、届かない" : "今夜は、俺の隣";
+  var html =
+    '<p class="result-kicker">'+esc(end.kicker)+'</p>' +
+    '<div class="rank">'+esc(end.rank)+'</div>' +
+    '<p class="result-line">'+esc(end.line)+'</p>' +
+    '<p class="result-desc">'+esc(end.desc)+'</p>' +
+    (end.unlockNote ? '<div class="unlock-note">'+end.unlockNote+'</div>' : '') +
+    '<div class="stats">' +
+      '<div class="stat"><b>'+G.affection+'</b><span>最終好感度（目標 '+G.goal+'）</span></div>' +
+      '<div class="stat"><b>'+G.danger+'</b><span>最終危険度</span></div>' +
+      '<div class="stat"><b>'+G.jackpot+'回</b><span>気分に刺さった答え</span></div>' +
+      '<div class="stat"><b>'+G.bestCombo+'連続</b><span>最高の好感触コンボ</span></div>' +
+    '</div>';
+  $("resultArea").innerHTML = html;
+  $("copiedMsg").textContent = "";
+  lastResultText = "【榊ネスNTR回避ゲーム】お試し版・短期決戦モード\n" +
+    end.kicker + "（ランク" + end.rank + "）\n" + end.line + "\n" +
+    "好感度 " + G.affection + "/" + G.goal + "・危険度 " + G.danger;
+}
+
+/* ================= wiring ================= */
+(function init(){
+  var dots = $("shadowDots");
+  for (var i=0;i<7;i++){
+    var d=document.createElement("span");
+    d.className="dot off"; d.textContent=String(i+1);
+    dots.appendChild(d);
+  }
+  refreshDots();
+  $("startBtn").addEventListener("click", startGame);
+  $("retryBtn").addEventListener("click", startGame);
+  $("titleBtn").addEventListener("click", function(){
+    G = null;
+    $("moodText").textContent = "今夜も、誰かと約束があるらしい";
+    showScreen("title");
+  });
+  $("quitBtn").addEventListener("click", function(){
+    G = null;
+    $("moodText").textContent = "今夜も、誰かと約束があるらしい";
+    showScreen("title");
+  });
+  $("copyBtn").addEventListener("click", function(){
+    function done(){ $("copiedMsg").textContent = "コピーしました。チャットに貼って自慢（or 供養）してね。"; }
+    function fallback(){
+      var ta=document.createElement("textarea");
+      ta.value=lastResultText; document.body.appendChild(ta);
+      ta.select();
+      try{ document.execCommand("copy"); done(); }catch(e){ $("copiedMsg").textContent="コピーできませんでした。"; }
+      ta.remove();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(lastResultText).then(done, fallback);
+    } else fallback();
+  });
+})();
+</script>
+</body>
+</html>
