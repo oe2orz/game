@@ -1,0 +1,1174 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>恋愛観分析ゲーム</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+</style>
+<style>
+  :root{
+    --bg:#dfe8f2;
+    --bg2:#cddcf0;
+    --sheet:#fdfcf8;
+    --sheet2:#f3efe4;
+    --ink:#1c2a44;
+    --ink-soft:#4a5a76;
+    --ink-faint:#7c8aa3;
+    --line:#d8d2c2;
+    --line-strong:#b9b09a;
+    --rose:#c94f6d;
+    --rose-deep:#a83a56;
+    --rose-soft:#f7e3e8;
+    --navy:#22365c;
+    --gold:#b8862e;
+    --shadow:0 18px 44px rgba(28,42,68,.20), 0 3px 10px rgba(28,42,68,.12);
+    --btn-ink:#fff;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b1424;
+      --bg2:#101d33;
+      --sheet:#16233c;
+      --sheet2:#1b2a47;
+      --ink:#eef2fa;
+      --ink-soft:#b9c6dd;
+      --ink-faint:#8496b5;
+      --line:#2c3f61;
+      --line-strong:#41597f;
+      --rose:#e87a95;
+      --rose-deep:#d65f7e;
+      --rose-soft:#33202e;
+      --navy:#9db8e6;
+      --gold:#d9a84e;
+      --shadow:0 18px 44px rgba(0,0,0,.5), 0 3px 10px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  button:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN",sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1100px 520px at 85% -10%, color-mix(in srgb, var(--rose) 16%, transparent), transparent 60%),
+      radial-gradient(900px 600px at -10% 30%, color-mix(in srgb, var(--navy) 20%, transparent), transparent 60%),
+      linear-gradient(180deg,var(--bg),var(--bg2));
+    min-height:100vh;
+    line-height:1.65;
+  }
+  .wrap{max-width:880px;margin:0 auto;padding:22px 16px 64px}
+  .hidden{display:none !important}
+
+  /* ---------- sheet ---------- */
+  .sheet{
+    background:var(--sheet);
+    border:1px solid var(--line);
+    border-radius:6px;
+    box-shadow:var(--shadow);
+    position:relative;
+    overflow:hidden;
+  }
+  .sheet::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(180deg,transparent 0 31px,color-mix(in srgb,var(--line) 34%,transparent) 31px 32px);
+    opacity:.5;
+  }
+  .sheet-inner{position:relative;padding:30px 30px 34px}
+  @media(max-width:560px){.sheet-inner{padding:22px 18px 26px}}
+  .sheet-head{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:10px;margin-bottom:20px;
+    font-size:12px;letter-spacing:.18em;color:var(--ink-soft);font-weight:700;
+  }
+  .stamp{
+    flex:none;border:2px solid var(--rose);color:var(--rose);border-radius:4px;
+    padding:2px 10px;font-family:"Shippori Mincho",serif;font-weight:800;letter-spacing:.3em;
+    transform:rotate(-3deg);font-size:13px;
+  }
+
+  /* ---------- intro ---------- */
+  .venn{display:block;margin:2px auto 6px;width:min(300px,70vw);height:auto}
+  h1{
+    font-family:"Shippori Mincho",serif;font-weight:800;text-align:center;
+    font-size:clamp(30px,6.4vw,46px);line-height:1.3;margin:8px 0 6px;letter-spacing:.04em;
+  }
+  .subtitle{text-align:center;color:var(--ink-soft);margin:0 auto 8px;max-width:560px;font-size:15px}
+  .subtitle strong{color:var(--rose-deep)}
+  .note{
+    max-width:600px;margin:16px auto 0;text-align:center;font-size:13px;color:var(--ink-faint);
+  }
+  .section-label{
+    font-family:"Shippori Mincho",serif;font-weight:700;font-size:16px;margin:30px 0 12px;
+    display:flex;align-items:center;gap:12px;
+  }
+  .section-label::after{content:"";flex:1;border-top:1px solid var(--line-strong)}
+  .cat-chips{display:flex;flex-wrap:wrap;gap:8px}
+  .cat-chip{
+    display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border-radius:999px;
+    border:1px solid var(--line-strong);font-size:13.5px;font-weight:700;background:var(--sheet2);
+  }
+  .cat-chip .dot{width:9px;height:9px;border-radius:50%;flex:none}
+  .cat-chip .chip-name{white-space:nowrap;flex:none}
+  .cat-chip small{color:var(--ink-faint);font-weight:500}
+  @media(max-width:560px){
+    .cat-chips{display:grid;grid-template-columns:1fr}
+    .cat-chip{border-radius:14px}
+  }
+
+  .mode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media(max-width:560px){.mode-grid{grid-template-columns:1fr}}
+  .mode-card{
+    text-align:left;cursor:pointer;font:inherit;color:var(--ink);
+    background:var(--sheet2);border:2px solid var(--line);border-radius:10px;padding:16px 16px 14px;
+    transition:border-color .15s, background .15s, transform .15s;min-height:44px;
+  }
+  .mode-card:hover{border-color:var(--line-strong)}
+  .mode-card[aria-pressed="true"]{border-color:var(--rose);background:var(--rose-soft)}
+  .mode-card .m-name{font-family:"Shippori Mincho",serif;font-weight:800;font-size:18px}
+  .mode-card .m-count{font-size:26px;font-weight:900;color:var(--rose-deep);line-height:1.2}
+  .mode-card .m-count small{font-size:13px;color:var(--ink-soft);font-weight:700}
+  .mode-card .m-desc{font-size:13px;color:var(--ink-soft);margin-top:4px;line-height:1.55}
+
+  .target-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:560px){.target-row{grid-template-columns:1fr}}
+  .target-card{
+    text-align:left;cursor:pointer;font:inherit;color:var(--ink);
+    background:var(--sheet2);border:2px solid var(--line);border-radius:10px;padding:14px 16px;min-height:44px;
+    transition:border-color .15s, background .15s;
+  }
+  .target-card[aria-pressed="true"]{border-color:var(--navy);background:color-mix(in srgb,var(--navy) 10%,var(--sheet2))}
+  .target-card .t-name{font-weight:900;font-size:15.5px}
+  .target-card .t-desc{font-size:13px;color:var(--ink-soft)}
+
+  .start-btn{
+    display:block;width:100%;margin-top:32px;cursor:pointer;font:inherit;
+    background:var(--rose);color:var(--btn-ink);border:none;border-radius:12px;
+    padding:18px 20px;font-size:19px;font-weight:900;letter-spacing:.12em;min-height:56px;
+    box-shadow:0 10px 24px color-mix(in srgb,var(--rose) 40%,transparent);
+    transition:background .15s, transform .15s;
+  }
+  .start-btn:hover{background:var(--rose-deep)}
+  .start-btn:active{transform:translateY(1px)}
+
+  /* ---------- quiz ---------- */
+  .quiz-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .q-count{font-size:13px;font-weight:700;color:var(--ink-faint);letter-spacing:.08em}
+  .q-count b{font-size:20px;color:var(--ink)}
+  .quit-btn{
+    background:none;border:none;cursor:pointer;font:inherit;font-size:13px;color:var(--ink-faint);
+    text-decoration:underline;text-underline-offset:3px;padding:8px 4px;min-height:36px;
+  }
+  .progress{height:8px;border-radius:99px;background:var(--sheet2);border:1px solid var(--line);overflow:hidden;margin:10px 0 18px}
+  .progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--navy),var(--rose));border-radius:99px;transition:width .3s ease}
+  .cat-dots{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px}
+  .cat-dot{
+    font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;
+    border:1px solid var(--line);color:var(--ink-faint);background:var(--sheet2);
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .cat-dot .dot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.5}
+  .cat-dot.now{color:var(--ink);border-color:var(--ink-soft)}
+  .cat-dot.now .dot{opacity:1}
+  .cat-dot.done{color:var(--ink-soft)}
+  .cat-dot.done .dot{opacity:1}
+
+  .cat-banner{
+    display:flex;align-items:center;gap:12px;margin-bottom:16px;
+    animation:bannerIn .35s ease;
+  }
+  @keyframes bannerIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .cat-no{
+    flex:none;font-family:"Shippori Mincho",serif;font-weight:800;font-size:13px;letter-spacing:.14em;
+    color:#fff;padding:5px 12px;border-radius:4px;
+  }
+  .cat-name{font-family:"Shippori Mincho",serif;font-weight:800;font-size:clamp(19px,4.4vw,24px)}
+  .cat-desc{font-size:13px;color:var(--ink-soft)}
+  .q-text{
+    font-family:"Shippori Mincho",serif;font-weight:700;
+    font-size:clamp(21px,5vw,29px);line-height:1.55;margin:6px 0 26px;min-height:3.1em;
+  }
+  .q-text:focus{outline:none}
+  .options{display:grid;gap:10px}
+  .opt{
+    display:flex;align-items:center;gap:14px;text-align:left;cursor:pointer;font:inherit;color:var(--ink);
+    background:var(--sheet2);border:2px solid var(--line);border-radius:12px;
+    padding:14px 18px;font-size:16.5px;font-weight:700;min-height:56px;width:100%;
+    transition:border-color .12s, background .12s, transform .12s;
+  }
+  .opt:hover{border-color:var(--line-strong)}
+  .opt .num{
+    flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+    border:2px solid var(--line-strong);font-size:14px;font-weight:900;color:var(--ink-soft);
+    background:var(--sheet);
+  }
+  .opt.picked{border-color:var(--rose);background:var(--rose-soft)}
+  .opt.picked .num{background:var(--rose);border-color:var(--rose);color:#fff}
+  .opt .scale-note{margin-left:auto;font-size:12px;color:var(--ink-faint);font-weight:500;flex:none}
+  .quiz-nav{display:flex;justify-content:space-between;align-items:center;margin-top:24px;gap:12px}
+  .nav-btn{
+    cursor:pointer;font:inherit;font-weight:700;font-size:14.5px;color:var(--ink-soft);
+    background:none;border:1px solid var(--line-strong);border-radius:10px;padding:11px 18px;min-height:46px;
+  }
+  .nav-btn:disabled{opacity:.35;cursor:default}
+  .skip-btn{border:none;text-decoration:underline;text-underline-offset:3px;color:var(--ink-faint)}
+  .key-hint{text-align:center;font-size:12px;color:var(--ink-faint);margin-top:14px}
+  @media(max-width:560px){.key-hint{display:none}.opt .scale-note{display:none}}
+
+  /* ---------- result ---------- */
+  .result-kicker{text-align:center;font-size:13px;letter-spacing:.3em;color:var(--ink-faint);font-weight:700}
+  .type-name{
+    font-family:"Shippori Mincho",serif;font-weight:800;text-align:center;
+    font-size:clamp(26px,6vw,40px);line-height:1.4;margin:10px 0 4px;
+  }
+  .type-name .x{color:var(--rose)}
+  .type-desc{text-align:center;color:var(--ink-soft);max-width:600px;margin:8px auto 0;font-size:15px}
+  .result-meta{text-align:center;font-size:12.5px;color:var(--ink-faint);margin-top:12px}
+
+  .result-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:34px;align-items:start}
+  @media(max-width:720px){.result-grid{grid-template-columns:1fr}}
+  .panel-title{
+    font-family:"Shippori Mincho",serif;font-weight:800;font-size:17px;margin:0 0 14px;
+    display:flex;align-items:center;gap:12px;
+  }
+  .panel-title::after{content:"";flex:1;border-top:1px solid var(--line-strong)}
+  .radar-wrap{display:grid;place-items:center}
+  .radar-wrap svg{width:min(360px,88vw);height:auto}
+
+  .donut-flex{display:flex;gap:18px;align-items:center}
+  @media(max-width:420px){.donut-flex{flex-direction:column}}
+  .donut-wrap{position:relative;flex:none;width:168px;height:168px}
+  .donut-wrap svg{width:168px;height:168px;transform:rotate(-90deg)}
+  .donut-center{
+    position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;
+  }
+  .donut-center .dc-main{font-family:"Shippori Mincho",serif;font-weight:800;font-size:17px;line-height:1.35}
+  .donut-center .dc-sub{font-size:11px;color:var(--ink-faint);letter-spacing:.14em}
+  .legend{display:grid;gap:8px;flex:1;min-width:0}
+  .legend-row{display:flex;align-items:center;gap:9px;font-size:14px}
+  .legend-row .sw{width:12px;height:12px;border-radius:3px;flex:none}
+  .legend-row .lg-name{font-weight:700}
+  .legend-row .lg-pct{margin-left:auto;font-weight:900;font-variant-numeric:tabular-nums}
+  .comp-note{font-size:12.5px;color:var(--ink-faint);margin-top:14px;line-height:1.6}
+
+  .score-list{display:grid;gap:0;margin-top:8px}
+  .score-row{border-bottom:1px dashed var(--line-strong);padding:14px 2px}
+  .score-row:last-child{border-bottom:none}
+  .score-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .score-head .dot{width:10px;height:10px;border-radius:50%;flex:none;align-self:center}
+  .score-name{font-family:"Shippori Mincho",serif;font-weight:800;font-size:17px}
+  .score-desc{font-size:12.5px;color:var(--ink-faint)}
+  .score-val{margin-left:auto;font-size:24px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+  .score-val small{font-size:12px;color:var(--ink-faint);font-weight:700}
+  .score-level{font-size:12px;font-weight:900;padding:3px 10px;border-radius:999px;border:1.5px solid currentColor}
+  .bar{height:10px;border-radius:99px;background:var(--sheet2);border:1px solid var(--line);margin:9px 0 8px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:99px;transition:width .7s ease}
+  .score-text{font-size:14px;color:var(--ink-soft);margin:0}
+
+  .insight-box{
+    margin-top:30px;border:2px solid var(--ink);border-radius:10px;padding:20px 22px;background:var(--sheet2);
+  }
+  .insight-box h3{font-family:"Shippori Mincho",serif;margin:0 0 12px;font-size:18px}
+  .insight-box ul{margin:0;padding-left:1.2em;display:grid;gap:10px;font-size:14.5px;color:var(--ink-soft)}
+  .insight-box li::marker{color:var(--rose)}
+  .insight-box strong{color:var(--ink)}
+
+  .boundary-box{
+    margin-top:18px;border:1.5px dashed var(--rose);border-radius:10px;padding:18px 22px;background:var(--rose-soft);
+  }
+  .boundary-box h3{font-family:"Shippori Mincho",serif;margin:0 0 6px;font-size:17px}
+  .boundary-box p{margin:0;font-size:14.5px;color:var(--ink-soft)}
+  .boundary-box .b-rank{color:var(--rose-deep);font-weight:900}
+
+  .result-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:32px}
+  @media(max-width:560px){.result-actions{grid-template-columns:1fr}}
+  .action-btn{
+    cursor:pointer;font:inherit;font-weight:900;font-size:15.5px;border-radius:12px;
+    padding:15px 18px;min-height:54px;border:2px solid var(--ink);background:var(--sheet);color:var(--ink);
+    transition:background .15s;
+  }
+  .action-btn.primary{background:var(--rose);border-color:var(--rose);color:#fff}
+  .action-btn.primary:hover{background:var(--rose-deep)}
+  .action-btn:hover{background:var(--sheet2)}
+  .action-btn.primary:hover{background:var(--rose-deep)}
+  .copied-msg{text-align:center;font-size:13.5px;color:var(--rose-deep);font-weight:700;min-height:1.6em;margin-top:10px}
+
+  /* ---------- review ---------- */
+  .review-cat{font-family:"Shippori Mincho",serif;font-weight:800;font-size:17px;margin:26px 0 8px;display:flex;align-items:center;gap:10px}
+  .review-cat .dot{width:10px;height:10px;border-radius:50%}
+  .review-row{
+    display:flex;gap:12px;align-items:center;width:100%;text-align:left;cursor:pointer;font:inherit;color:var(--ink);
+    background:none;border:none;border-bottom:1px dashed var(--line);padding:11px 4px;min-height:46px;
+  }
+  .review-row:hover{background:var(--sheet2)}
+  .review-q{flex:1;font-size:14.5px;min-width:0}
+  .review-a{flex:none;font-size:13px;font-weight:900;color:var(--rose-deep);white-space:nowrap}
+  .review-a.skipped{color:var(--ink-faint);font-weight:500}
+  .review-edit{flex:none;font-size:12px;color:var(--ink-faint);text-decoration:underline;text-underline-offset:3px}
+
+  .footer-note{text-align:center;font-size:12.5px;color:var(--ink-faint);margin-top:26px;line-height:1.7}
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important;transition:none !important}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <!-- ============ INTRO ============ -->
+  <section id="screen-intro" class="sheet">
+    <div class="sheet-inner">
+      <div class="sheet-head"><span>恋愛観・分析シート</span><span class="stamp">診断</span></div>
+
+      <svg class="venn" viewBox="0 0 300 170" role="img" aria-label="重なり合う二つの円">
+        <circle cx="118" cy="85" r="66" fill="none" stroke="var(--rose)" stroke-width="2.5"/>
+        <circle cx="182" cy="85" r="66" fill="none" stroke="var(--navy)" stroke-width="2.5"/>
+        <path d="M150 27.3 A66 66 0 0 1 150 142.7 A66 66 0 0 1 150 27.3 Z" fill="var(--rose)" opacity="0.18"/>
+        <circle cx="150" cy="85" r="4" fill="var(--rose)"/>
+      </svg>
+
+      <h1>恋愛観分析ゲーム</h1>
+      <p class="subtitle">恋人に求めるもの、求められたい気持ち、接触の多さ、相手の友人、モテへの不安——<strong>10のカテゴリ</strong>から質問をばーっと投げます。答え終わると、あなたの恋愛観がスコアで浮かび上がります。</p>
+      <p class="note">正解はありません。今の気持ちに一番近いものを選んでください。<br>結果は「決めつけ」ではなく、自分の輪郭を見るための目安です。</p>
+
+      <h2 class="section-label">カテゴリ</h2>
+      <div class="cat-chips" id="cat-chips"></div>
+
+      <h2 class="section-label">質問の量</h2>
+      <div class="mode-grid" id="mode-grid">
+        <button type="button" class="mode-card" data-mode="40" aria-pressed="false">
+          <div class="m-name">さっくり</div>
+          <div class="m-count">40<small> 問</small></div>
+          <div class="m-desc">各カテゴリ4問。約3分で全体の傾向がつかめます。</div>
+        </button>
+        <button type="button" class="mode-card" data-mode="70" aria-pressed="true">
+          <div class="m-name">しっかり</div>
+          <div class="m-count">70<small> 問</small></div>
+          <div class="m-desc">各カテゴリ7問。約5〜6分。バランスのよい標準版。</div>
+        </button>
+        <button type="button" class="mode-card" data-mode="100" aria-pressed="false">
+          <div class="m-name">全部入り</div>
+          <div class="m-count">100<small> 問</small></div>
+          <div class="m-desc">各カテゴリ10問、思いつく質問全部。約8〜10分。</div>
+        </button>
+      </div>
+
+      <h2 class="section-label">答え方</h2>
+      <div class="target-row" id="target-row">
+        <button type="button" class="target-card" data-target="person" aria-pressed="true">
+          <div class="t-name">特定の人を思い浮かべて</div>
+          <div class="t-desc">今好きな人・気になる人との関係を想像して答える</div>
+        </button>
+        <button type="button" class="target-card" data-target="general" aria-pressed="false">
+          <div class="t-name">一般的な恋愛観として</div>
+          <div class="t-desc">相手を決めず、自分の恋愛の傾向として答える</div>
+        </button>
+      </div>
+
+      <button type="button" class="start-btn" id="start-btn">分析をはじめる</button>
+      <p class="footer-note">答えたくない質問はスキップできます。途中で戻って答え直すこともできます。</p>
+    </div>
+  </section>
+
+  <!-- ============ QUIZ ============ -->
+  <section id="screen-quiz" class="sheet hidden">
+    <div class="sheet-inner">
+      <div class="quiz-top">
+        <div class="q-count">QUESTION <b id="q-now">1</b> / <span id="q-total">70</span></div>
+        <button type="button" class="quit-btn" id="quit-btn">やめて最初に戻る</button>
+      </div>
+      <div class="progress"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="cat-dots" id="cat-dots"></div>
+
+      <div class="cat-banner" id="cat-banner">
+        <span class="cat-no" id="cat-no">カテゴリ 1/10</span>
+        <div>
+          <div class="cat-name" id="cat-name"></div>
+          <div class="cat-desc" id="cat-desc"></div>
+        </div>
+      </div>
+
+      <p class="q-text" id="q-text" tabindex="-1" aria-live="polite"></p>
+      <div class="options" id="options"></div>
+
+      <div class="quiz-nav">
+        <button type="button" class="nav-btn" id="back-btn">← 前の質問</button>
+        <button type="button" class="nav-btn skip-btn" id="skip-btn">わからない／スキップ</button>
+      </div>
+      <p class="key-hint">キーボードの 1〜5 でも答えられます</p>
+    </div>
+  </section>
+
+  <!-- ============ RESULT ============ -->
+  <section id="screen-result" class="sheet hidden">
+    <div class="sheet-inner">
+      <div class="sheet-head"><span>恋愛観・分析結果</span><span class="stamp">結果</span></div>
+
+      <p class="result-kicker">あなたの恋愛観タイプ</p>
+      <h2 class="type-name" id="type-name"></h2>
+      <p class="type-desc" id="type-desc"></p>
+      <p class="result-meta" id="result-meta"></p>
+
+      <div class="result-grid">
+        <div>
+          <h3 class="panel-title">カテゴリ別スコア</h3>
+          <div class="radar-wrap" id="radar-wrap"></div>
+        </div>
+        <div>
+          <h3 class="panel-title">「好き」の成分</h3>
+          <div class="donut-flex">
+            <div class="donut-wrap" id="donut-wrap"></div>
+            <div class="legend" id="legend"></div>
+          </div>
+          <p class="comp-note" id="comp-note"></p>
+        </div>
+      </div>
+
+      <h3 class="panel-title" style="margin-top:36px">スコアの読み解き</h3>
+      <div class="score-list" id="score-list"></div>
+
+      <div class="insight-box">
+        <h3>あなたの恋愛観のポイント</h3>
+        <ul id="insight-list"></ul>
+      </div>
+
+      <div class="boundary-box">
+        <h3>浮気判定シート</h3>
+        <p id="boundary-text"></p>
+      </div>
+
+      <div class="result-actions">
+        <button type="button" class="action-btn primary" id="copy-btn">結果をコピーする</button>
+        <button type="button" class="action-btn" id="download-btn">結果をテキストで保存</button>
+        <button type="button" class="action-btn" id="review-btn">回答を見直す・変更する</button>
+        <button type="button" class="action-btn" id="restart-btn">最初からやり直す</button>
+      </div>
+      <p class="copied-msg" id="copied-msg" aria-live="polite"></p>
+      <p class="footer-note">スコアは今の答えから計算した目安です。相手や時期によって変わるのが自然です。</p>
+    </div>
+  </section>
+
+  <!-- ============ REVIEW ============ -->
+  <section id="screen-review" class="sheet hidden">
+    <div class="sheet-inner">
+      <div class="sheet-head"><span>回答一覧</span><span class="stamp">確認</span></div>
+      <p style="color:var(--ink-soft);font-size:14.5px;margin:0">質問をタップすると、その質問に答え直せます。変更すると結果も更新されます。</p>
+      <div id="review-list"></div>
+      <div class="result-actions" style="grid-template-columns:1fr">
+        <button type="button" class="action-btn primary" id="review-back-btn">結果に戻る</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+"use strict";
+
+/* ================= データ ================= */
+var CATEGORIES = [
+  { id:"demand", name:"求めるもの", short:"求める", color:"#c94f6d",
+    desc:"恋人に何を、どれだけ期待するか",
+    adj:"期待を言葉にする",
+    low:"恋人への期待は控えめで、「こうしてほしい」という圧が少ないタイプ。相手は自由にいられますが、物足りなさを飲み込んでいないかだけ注意。",
+    mid:"求めるものは標準的。必要なときは伝え、相手のペースも尊重できるバランス型です。",
+    high:"恋人に求めるものが多く、期待の解像度が高いタイプ。愛情の受け取り方がはっきりしている分、相手に伝わらないと物足りなさが溜まりやすい。",
+    questions:[
+      "恋人には、求めるものが多いほうだと思う",
+      "恋人には、私の気持ちを察してほしい",
+      "困ったときは、恋人に真っ先に助けてほしい",
+      "恋人には、時間も気持ちも優先してほしい",
+      "誕生日や記念日は、きちんと祝ってほしい",
+      "恋人の言動で、物足りなさを感じることが多い",
+      "相手に変わってほしいところは、はっきり伝えるべきだ",
+      "恋人なら、私の好みやこだわりを覚えていてほしい",
+      "何かあったら、恋人が味方でいてくれるのが当然だと思う",
+      {t:"求めるものが少ない関係のほうが長続きすると思う", rev:true}
+    ]},
+  { id:"wanted", name:"求められたい", short:"求められたい", color:"#e07a4f",
+    desc:"相手から欲しがられ、特別扱いされたい気持ち",
+    adj:"求められて輝く",
+    low:"相手から強く求められることへの欲求は控えめ。愛情表現が少なくても平気で、自分のペースを守れるタイプ。",
+    mid:"求められたい気持ちは標準的。「好き」と言われればうれしいけれど、それがなくても不安定にはなりにくい。",
+    high:"相手から強く求められ、特別でありたい気持ちが強いタイプ。愛されている実感が恋愛の燃料になるので、表現の少ない相手だと不安が育ちやすい。",
+    questions:[
+      "恋人からは、強く求められたい",
+      "「好き」「会いたい」と言葉で言ってほしい",
+      "相手が私に夢中になっていると感じるとうれしい",
+      "恋人にとって、私が一番特別でありたい",
+      "相手から誘われたり、追いかけられたりしたい",
+      "私がいないと寂しいと言われると、心が動く",
+      "相手の視線や態度で、愛されているか確かめたくなる",
+      "誰よりも私を選んでほしい",
+      {t:"求められすぎると、重く感じてしまう", rev:true},
+      "相手の気持ちが分からない時間があると不安になる"
+    ]},
+  { id:"contact", name:"接触・距離感", short:"接触", color:"#d9a441",
+    desc:"連絡や会う回数は、多いほうがいいか",
+    adj:"近くにいたい",
+    low:"連絡や会う頻度は少なくても平気なタイプ。距離があっても気持ちは揺れにくく、自立した関係が向いています。",
+    mid:"接触の頻度は標準的。連絡が取れていれば安心でき、多少の間隔にも耐えられます。",
+    high:"連絡も会う回数も多いほうがいい、接触欲求の強いタイプ。日常を共有することで愛情を感じるので、返信の遅さや会えない期間がストレスになりやすい。",
+    questions:[
+      "恋人とは、連絡も会う回数も多いほうがいい",
+      "毎日少しでも連絡を取り合いたい",
+      "会えるなら、できるだけ長く一緒にいたい",
+      "返信が遅いと、気持ちが冷めたのかと気になる",
+      "一緒にいる時間が短いと、物足りなく感じる",
+      "用事がなくても、相手の声を聞きたくなる",
+      "離れている時間も、相手のことをよく考えている",
+      "週に何度も会える関係が理想だ",
+      {t:"一人の時間がないと、恋愛に疲れてしまう", rev:true},
+      "相手と何をしているか、日常を共有したい"
+    ]},
+  { id:"jealous", name:"独占・嫉妬・不安", short:"独占・嫉妬", color:"#8a5fb0",
+    desc:"相手がモテることや、他の誰かとの親しさへの反応",
+    adj:"独占で守る",
+    low:"嫉妬や独占欲は弱め。相手の交友関係を信頼して見守れる、器の大きいタイプです。",
+    mid:"嫉妬心は標準的。気になる場面はあっても、相手を縛るほどではありません。",
+    high:"独占欲と嫉妬、不安が強いタイプ。それだけ相手が大事だという裏返しでもありますが、不安が行動に出ると関係を圧迫しやすいので、気持ちの伝え方が鍵になります。",
+    questions:[
+      "相手がモテると、不安になる",
+      "恋人が他の誰かと親しくしていると、嫉妬してしまう",
+      "相手のスマホや交友関係が気になってしまう",
+      "恋人の過去の恋愛を知ると、もやもやする",
+      "相手が私以外の誰かを特別扱いすると苦しい",
+      "恋人は、私だけを見ていてほしい",
+      "相手が楽しそうにしていると、自分が置いていかれた気がする",
+      "不安になると、相手を試すようなことをしたくなる",
+      {t:"相手に自由な交友関係があっても、平気でいられる", rev:true},
+      "嫉妬は、好きだからこそ出てくるものだと思う"
+    ]},
+  { id:"body", name:"身体・性欲", short:"身体・性欲", color:"#d6455b",
+    desc:"触れたい、身体的に惹かれたい気持ちの強さ",
+    adj:"身体から近づく",
+    low:"身体的な欲求は恋愛の中で控えめな位置。触れ合いが少なくても、気持ちのつながりで満たされるタイプ。",
+    mid:"身体への欲求は標準的。触れ合いは大事だけれど、それがすべてではありません。",
+    high:"身体的な惹かれや性欲が、恋愛の大きな原動力になっているタイプ。触れ合うことで愛情を確かめるので、身体の距離が心の距離に直結しやすい。",
+    questions:[
+      "恋人には、身体的にも強く惹かれていたい",
+      "好きな人には、触れたい、抱きしめたいと思う",
+      "身体を重ねることは、愛情を確かめる大切な方法だ",
+      "相手から身体を求められると、愛されていると感じる",
+      "性的な相性は、恋愛の満足度に大きく関わると思う",
+      "触れ合う時間が少ないと、距離を感じてしまう",
+      "相手の身体や仕草に、ドキッとすることが多い",
+      {t:"性的なことがなくても、恋愛は十分成り立つと思う", rev:true},
+      "身体だけの関係でも、相手によってはありだと思う",
+      "相手と身体的に近づくほど、心も近づくと感じる"
+    ]},
+  { id:"attachment", name:"安心・愛着", short:"安心・愛着", color:"#3d9a8a",
+    desc:"そばにいる安心感、存在そのものへの愛着",
+    adj:"安心に根を張る",
+    low:"安心感への依存は弱め。相手がいなくても自分の生活で満たされる、自立した愛し方です。",
+    mid:"愛着は標準的。そばにいれば安心し、離れていても自分の生活を保てます。",
+    high:"相手の存在そのものへの愛着が深く、そばにいる安心感が恋愛の核になっているタイプ。穏やかに長く続く関係を望む反面、失う怖さも大きくなりやすい。",
+    questions:[
+      "恋人のそばにいると、ほっと安心する",
+      "何もしないで一緒にいる時間が、一番好きだ",
+      "相手がそばにいるだけで、満たされた気持ちになる",
+      "恋人とは、家族のような安心感もほしい",
+      "離れていても、つながっていると感じられると落ち着く",
+      "相手の存在そのものが、私の支えになっている",
+      "恋愛では、ときめきより安心感のほうが大事だ",
+      "相手がいなくなったらどうしようと考えることがある",
+      {t:"一緒にいなくても、自分の生活で十分満たされている", rev:true},
+      "相手と長く穏やかに続く関係を望んでいる"
+    ]},
+  { id:"giving", name:"与える・尽くす", short:"与える", color:"#5d9e57",
+    desc:"相手のために何かしたい、支えたい気持ち",
+    adj:"与えて愛する",
+    low:"尽くすことへの欲求は控えめ。対等で、互いに自立した関係を好むタイプです。",
+    mid:"与える気持ちは標準的。相手を支えつつ、自分のことも大事にできます。",
+    high:"好きな人に尽くし、支えることで愛情を表現するタイプ。相手の喜びが自分の喜びになる反面、与えすぎて疲れたり、見返りのなさに傷ついたりしやすい。",
+    questions:[
+      "好きな人には、できるだけ尽くしたい",
+      "相手が喜ぶ顔を見ると、自分も幸せになる",
+      "恋人のためなら、時間や手間を惜しまない",
+      "相手の悩みは、一緒に抱えてあげたい",
+      "プレゼントやサプライズを考えるのが好きだ",
+      "相手の夢や挑戦を、そばで支えたい",
+      "自分が我慢しても、相手が楽になるならそうしたい",
+      "愛情は、言葉より行動で示すものだと思う",
+      {t:"与えるばかりの関係は、長くは続かないと思う", rev:true},
+      "相手に何かしてあげられると、自分の価値を感じる"
+    ]},
+  { id:"freedom", name:"自由・相手の世界", short:"自由", color:"#4a86c4",
+    desc:"相手の友人や、私の知らない世界をどう見るか",
+    adj:"自由を信じる",
+    low:"相手の自由や交友関係には慎重なタイプ。相手の世界が広いほど不安になりやすく、把握していたい気持ちが強い。",
+    mid:"自由の尊重は標準的。相手の世界を認めつつ、最低限の共有はほしいタイプです。",
+    high:"相手の友人が多いことや、私の知らない世界を持つことを肯定的に捉えるタイプ。信頼して自由を渡せるので、相手は窮屈さを感じにくい。",
+    questions:[
+      "相手の友人は、多いほうがいいと思う",
+      "恋人にも、私の知らない世界や時間が必要だと思う",
+      "相手の趣味や交友関係を、尊重したい",
+      "恋人同士でも、互いの自由を縛るべきではない",
+      "相手が自分の世界を楽しんでいる姿が好きだ",
+      "連絡が取れない時間があっても、信頼していられる",
+      "恋人とはいえ、すべてを共有しなくてもいいと思う",
+      "相手の友人や同僚と仲良くするのは、自然なことだと思う",
+      {t:"相手の行動は、できるだけ把握しておきたい", rev:true},
+      "自由にさせてくれる相手のほうが、長く好きでいられる"
+    ]},
+  { id:"boundary", name:"浮気の境界線", short:"境界線", color:"#5b5fc4",
+    desc:"どこからが浮気か——判定の厳しさ",
+    adj:"線引きがはっきりした",
+    low:"浮気の判定はゆるやか。身体の関係など、はっきりした一線を越えなければ問題にしないタイプです。",
+    mid:"浮気の判定は標準的。隠しごとや身体の関係は許せないけれど、交友の範囲は認められます。",
+    high:"浮気の判定が厳しく、二人きりの食事や頻繁な連絡の段階から気になるタイプ。線引きが明確な分、相手と基準を共有しておくことが大事です。",
+    questions:[
+      "二人きりで食事に行くのは、浮気に近いと思う",
+      "毎日連絡を取り合う相手がいるのは、浮気だと思う",
+      "手をつないだり抱き合ったりしたら、浮気だと思う",
+      "キスをしたら、理由があっても浮気だと思う",
+      "身体の関係を持ったら、絶対に許せない",
+      "元恋人と連絡を取り続けるのは、浮気に近いと思う",
+      "相手に隠れて誰かと会うのは、浮気だと思う",
+      "SNSで誰かに好意的な反応を送るのは、気になる",
+      {t:"心が惹かれていなければ、身体だけの関係は浮気ではない", rev:true},
+      "私に言えないことは、すべて浮気の始まりだと思う"
+    ]},
+  { id:"future", name:"将来・生活", short:"将来", color:"#9a7b4f",
+    desc:"将来や生活の価値観を、どこまで重視するか",
+    adj:"生活を一緒に作る",
+    low:"将来より今の気持ちを重視するタイプ。先のことを考えすぎず、その時々の関係を楽しめます。",
+    mid:"将来への意識は標準的。今を楽しみつつ、方向性が合うかどうかも見ています。",
+    high:"将来や生活の価値観を強く重視するタイプ。恋愛を人生のパートナー選びとして捉えていて、方向性のズレに敏感です。",
+    questions:[
+      "恋人とは、将来のことも一緒に考えたい",
+      "生活リズムや価値観が合うことは、とても大事だ",
+      "お金の使い方の感覚が合わないと、長くは続かないと思う",
+      "同棲や結婚を視野に入れて付き合いたい",
+      "相手の家族や生活背景も含めて受け入れたい",
+      "恋愛は、人生のパートナーを選ぶことだと思う",
+      "将来が見えない関係は、不安になってしまう",
+      "日常を一緒に作っていける相手が理想だ",
+      {t:"将来のことは考えず、今が楽しければいい", rev:true},
+      "相手と人生の方向性が違ったら、好きでも離れるべきだと思う"
+    ]}
+];
+
+var SCALE = [
+  { v:5, label:"とても当てはまる", note:"強くそう思う" },
+  { v:4, label:"かなり当てはまる", note:"だいたいそう" },
+  { v:3, label:"どちらともいえない", note:"半々・状況次第" },
+  { v:2, label:"あまり当てはまらない", note:"あまりそう思わない" },
+  { v:1, label:"まったく当てはまらない", note:"全然違う" }
+];
+var SCALE_LABEL = {5:"とても当てはまる",4:"かなり当てはまる",3:"どちらともいえない",2:"あまり当てはまらない",1:"まったく当てはまらない"};
+
+/* ================= 状態 ================= */
+var mode = 70;
+var target = "person";
+var questions = [];   // {qid, catIndex, text, rev}
+var answers = {};     // qid -> 1..5 | null
+var idx = 0;
+var editingFromReview = false;
+var lastCatIndex = -1;
+var scores = {};      // catId -> 0..100 | null
+var advanceTimer = null;
+var advancing = false;
+
+function $(id){ return document.getElementById(id); }
+function show(id){
+  ["screen-intro","screen-quiz","screen-result","screen-review"].forEach(function(s){
+    $(s).classList.toggle("hidden", s !== id);
+  });
+  window.scrollTo({top:0, behavior:"instant"});
+}
+
+/* ================= イントロ ================= */
+(function initIntro(){
+  var chips = $("cat-chips");
+  CATEGORIES.forEach(function(c){
+    var el = document.createElement("span");
+    el.className = "cat-chip";
+    el.innerHTML = '<span class="dot" style="background:'+c.color+'"></span>' +
+      '<span class="chip-name">'+c.name+'</span> <small>'+c.desc+'</small>';
+    chips.appendChild(el);
+  });
+
+  $("mode-grid").addEventListener("click", function(e){
+    var btn = e.target.closest(".mode-card"); if(!btn) return;
+    mode = parseInt(btn.dataset.mode, 10);
+    this.querySelectorAll(".mode-card").forEach(function(b){
+      b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+    });
+  });
+  $("target-row").addEventListener("click", function(e){
+    var btn = e.target.closest(".target-card"); if(!btn) return;
+    target = btn.dataset.target;
+    this.querySelectorAll(".target-card").forEach(function(b){
+      b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+    });
+  });
+  $("start-btn").addEventListener("click", startQuiz);
+})();
+
+function buildQuestions(){
+  var per = mode / 10;
+  questions = [];
+  CATEGORIES.forEach(function(cat, ci){
+    cat.questions.slice(0, per).forEach(function(q, qi){
+      var text = (typeof q === "string") ? q : q.t;
+      var rev  = (typeof q === "string") ? false : !!q.rev;
+      questions.push({ qid: cat.id + "-" + qi, catIndex: ci, text: text, rev: rev });
+    });
+  });
+}
+
+function startQuiz(){
+  buildQuestions();
+  answers = {};
+  idx = 0;
+  editingFromReview = false;
+  lastCatIndex = -1;
+  show("screen-quiz");
+  renderQuestion();
+}
+
+/* ================= クイズ ================= */
+function renderQuestion(){
+  var q = questions[idx];
+  var cat = CATEGORIES[q.catIndex];
+
+  $("q-now").textContent = idx + 1;
+  $("q-total").textContent = questions.length;
+  $("progress-fill").style.width = (idx / questions.length * 100) + "%";
+  $("back-btn").disabled = (idx === 0 && !editingFromReview);
+
+  // カテゴリドット
+  var dots = $("cat-dots");
+  dots.innerHTML = "";
+  CATEGORIES.forEach(function(c, ci){
+    var d = document.createElement("span");
+    d.className = "cat-dot" + (ci === q.catIndex ? " now" : (ci < q.catIndex ? " done" : ""));
+    d.innerHTML = '<span class="dot" style="background:'+c.color+'"></span>' + c.short;
+    dots.appendChild(d);
+  });
+
+  // バナー（カテゴリが変わったときだけアニメーション）
+  var banner = $("cat-banner");
+  $("cat-no").textContent = "カテゴリ " + (q.catIndex + 1) + "/10";
+  $("cat-no").style.background = cat.color;
+  $("cat-name").textContent = cat.name;
+  $("cat-desc").textContent = cat.desc;
+  if (q.catIndex !== lastCatIndex){
+    banner.style.animation = "none";
+    void banner.offsetWidth;
+    banner.style.animation = "";
+    lastCatIndex = q.catIndex;
+  }
+
+  $("q-text").textContent = q.text;
+
+  var opts = $("options");
+  opts.innerHTML = "";
+  SCALE.forEach(function(s){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "opt" + (answers[q.qid] === s.v ? " picked" : "");
+    b.innerHTML = '<span class="num">' + s.v + '</span><span>' + s.label + '</span>' +
+                  '<span class="scale-note">' + s.note + '</span>';
+    b.addEventListener("click", function(){ answer(s.v, b); });
+    opts.appendChild(b);
+  });
+}
+
+function answer(v, btn){
+  if (advancing) return;
+  advancing = true;
+  var q = questions[idx];
+  answers[q.qid] = v;
+  if (btn){
+    $("options").querySelectorAll(".opt").forEach(function(o){ o.classList.remove("picked"); });
+    btn.classList.add("picked");
+  }
+  clearTimeout(advanceTimer);
+  advanceTimer = setTimeout(advance, 140);
+}
+
+function advance(){
+  advancing = false;
+  if (editingFromReview){
+    editingFromReview = false;
+    finish();
+    return;
+  }
+  if (idx < questions.length - 1){
+    idx++;
+    renderQuestion();
+  } else {
+    finish();
+  }
+}
+
+$("back-btn").addEventListener("click", function(){
+  clearTimeout(advanceTimer); advancing = false;
+  if (editingFromReview){
+    editingFromReview = false;
+    show("screen-review");
+    renderReview();
+    return;
+  }
+  if (idx > 0){ idx--; renderQuestion(); }
+});
+$("skip-btn").addEventListener("click", function(){
+  clearTimeout(advanceTimer); advancing = false;
+  answers[questions[idx].qid] = null;
+  advance();
+});
+$("quit-btn").addEventListener("click", function(){
+  clearTimeout(advanceTimer); advancing = false;
+  show("screen-intro");
+});
+document.addEventListener("keydown", function(e){
+  if ($("screen-quiz").classList.contains("hidden")) return;
+  var n = parseInt(e.key, 10);
+  if (n >= 1 && n <= 5){
+    var btn = $("options").children[5 - n];
+    answer(n, btn);
+  }
+});
+
+/* ================= スコア計算 ================= */
+function computeScores(){
+  scores = {};
+  CATEGORIES.forEach(function(cat){
+    var vals = [];
+    questions.forEach(function(q){
+      if (CATEGORIES[q.catIndex].id !== cat.id) return;
+      var a = answers[q.qid];
+      if (a == null) return;
+      vals.push(q.rev ? 6 - a : a);
+    });
+    if (!vals.length){ scores[cat.id] = null; return; }
+    var avg = vals.reduce(function(s,x){return s+x;},0) / vals.length;
+    scores[cat.id] = Math.round((avg - 1) / 4 * 100);
+  });
+}
+function levelOf(v){
+  if (v == null) return "—";
+  if (v >= 75) return "とても強い";
+  if (v >= 58) return "強め";
+  if (v >= 43) return "標準";
+  if (v >= 26) return "弱め";
+  return "とても弱い";
+}
+function textOf(cat, v){
+  if (v == null) return "このカテゴリは未回答のため、スコアが出ていません。";
+  if (v >= 58) return cat.high;
+  if (v >= 43) return cat.mid;
+  return cat.low;
+}
+function ranked(){
+  return CATEGORIES
+    .map(function(c){ return { cat:c, v:scores[c.id] }; })
+    .filter(function(x){ return x.v != null; })
+    .sort(function(a,b){ return b.v - a.v; });
+}
+
+function components(){
+  function g(id){ return scores[id] == null ? 0 : scores[id]; }
+  var list = [
+    { name:"安心・愛着",     color:"#3d9a8a", raw:g("attachment") },
+    { name:"身体・性欲",     color:"#d6455b", raw:g("body") },
+    { name:"独占・特別感",   color:"#8a5fb0", raw:(g("jealous")+g("wanted"))/2 },
+    { name:"期待・接触",     color:"#d9a441", raw:(g("demand")+g("contact"))/2 },
+    { name:"与える・支える", color:"#5d9e57", raw:(g("giving")+g("future"))/2 }
+  ];
+  var sum = list.reduce(function(s,x){return s+x.raw;},0) || 1;
+  var acc = 0;
+  list.forEach(function(x,i){
+    if (i === list.length - 1){ x.pct = 100 - acc; }
+    else { x.pct = Math.round(x.raw / sum * 100); acc += x.pct; }
+  });
+  return list;
+}
+
+/* ================= 結果 ================= */
+function finish(){
+  computeScores();
+  show("screen-result");
+  renderResult();
+}
+
+function renderResult(){
+  var r = ranked();
+  var top = r[0], second = r[1], bottom = r[r.length-1];
+  var answered = questions.filter(function(q){ return answers[q.qid] != null; }).length;
+
+  if (top && second){
+    $("type-name").innerHTML = top.cat.adj + ' <span class="x">×</span> ' + second.cat.adj + "タイプ";
+    var bottomText = "";
+    if (bottom){
+      if (bottom.v >= 58) bottomText = "一番控えめな「" + bottom.cat.name + "」でも" + bottom.v + "と高めで、全体に気持ちの濃い恋愛観です。";
+      else if (bottom.v >= 43) bottomText = "「" + bottom.cat.name + "」（" + bottom.v + "）は標準的で、強弱の差があなたの恋愛観の輪郭を作っています。";
+      else bottomText = "一方で「" + bottom.cat.name + "」（" + bottom.v + "）は控えめで、そこがあなたの恋愛観の輪郭を作っています。";
+    }
+    $("type-desc").textContent =
+      "一番強いのは「" + top.cat.name + "」（" + top.v + "）、次いで「" + second.cat.name + "」（" + second.v + "）。" + bottomText;
+  } else {
+    $("type-name").textContent = "判定保留タイプ";
+    $("type-desc").textContent = "回答が少ないため、タイプは出せませんでした。もう少し答えると輪郭が見えてきます。";
+  }
+  $("result-meta").textContent =
+    (target === "person" ? "特定の人を思い浮かべて" : "一般的な恋愛観として") +
+    " ・ " + questions.length + "問中" + answered + "問回答";
+
+  renderRadar();
+  renderDonut();
+  renderScoreList();
+  renderInsights();
+  renderBoundary();
+  $("copied-msg").textContent = "";
+}
+
+function renderRadar(){
+  var cx = 180, cy = 168, R = 108;
+  var n = CATEGORIES.length;
+  function pt(i, ratio){
+    var ang = -Math.PI/2 + i * 2*Math.PI/n;
+    return [cx + R*ratio*Math.cos(ang), cy + R*ratio*Math.sin(ang)];
+  }
+  var svg = '<svg viewBox="-16 0 392 336" role="img" aria-label="カテゴリ別スコアのレーダーチャート">';
+  [0.25,0.5,0.75,1].forEach(function(ratio){
+    var pts = CATEGORIES.map(function(_,i){ return pt(i,ratio).map(function(x){return x.toFixed(1);}).join(","); }).join(" ");
+    svg += '<polygon points="'+pts+'" fill="none" stroke="var(--line-strong)" stroke-width="1" opacity="'+(ratio===1?0.9:0.45)+'"/>';
+  });
+  CATEGORIES.forEach(function(_,i){
+    var p = pt(i,1);
+    svg += '<line x1="'+cx+'" y1="'+cy+'" x2="'+p[0].toFixed(1)+'" y2="'+p[1].toFixed(1)+'" stroke="var(--line)" stroke-width="1"/>';
+  });
+  var dataPts = CATEGORIES.map(function(c,i){
+    var v = scores[c.id] == null ? 0 : scores[c.id];
+    return pt(i, v/100).map(function(x){return x.toFixed(1);}).join(",");
+  }).join(" ");
+  svg += '<polygon points="'+dataPts+'" fill="var(--rose)" fill-opacity="0.22" stroke="var(--rose)" stroke-width="2.5" stroke-linejoin="round"/>';
+  CATEGORIES.forEach(function(c,i){
+    var v = scores[c.id] == null ? 0 : scores[c.id];
+    var p = pt(i, v/100);
+    svg += '<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="3.5" fill="'+c.color+'" stroke="var(--sheet)" stroke-width="1.5"/>';
+    var lp = pt(i, 1.22);
+    var anchor = Math.abs(lp[0]-cx) < 18 ? "middle" : (lp[0] > cx ? "start" : "end");
+    svg += '<text x="'+lp[0].toFixed(1)+'" y="'+(lp[1]+4).toFixed(1)+'" text-anchor="'+anchor+'" font-size="12.5" font-weight="700" fill="var(--ink-soft)">'+c.short+'</text>';
+  });
+  svg += "</svg>";
+  $("radar-wrap").innerHTML = svg;
+}
+
+function renderDonut(){
+  var comps = components();
+  var R = 70, C = 2*Math.PI*R, offset = 0;
+  var svg = '<svg viewBox="0 0 168 168" role="img" aria-label="好きの成分の円グラフ">';
+  svg += '<circle cx="84" cy="84" r="'+R+'" fill="none" stroke="var(--sheet2)" stroke-width="24"/>';
+  comps.forEach(function(x){
+    var len = x.pct/100*C;
+    if (len > 0){
+      svg += '<circle cx="84" cy="84" r="'+R+'" fill="none" stroke="'+x.color+'" stroke-width="24" ' +
+             'stroke-dasharray="'+Math.max(len-2,0).toFixed(1)+' '+(C-len+2).toFixed(1)+'" ' +
+             'stroke-dashoffset="'+(-offset).toFixed(1)+'"/>';
+    }
+    offset += len;
+  });
+  svg += "</svg>";
+  var topComp = comps.slice().sort(function(a,b){return b.pct-a.pct;})[0];
+  $("donut-wrap").innerHTML = svg +
+    '<div class="donut-center"><div class="dc-sub">一番大きい成分</div>' +
+    '<div class="dc-main">'+topComp.name+'<br>'+topComp.pct+'%</div></div>';
+
+  $("legend").innerHTML = comps.map(function(x){
+    return '<div class="legend-row"><span class="sw" style="background:'+x.color+'"></span>' +
+           '<span class="lg-name">'+x.name+'</span><span class="lg-pct">'+x.pct+'%</span></div>';
+  }).join("");
+
+  var body = scores.body, att = scores.attachment;
+  var note = "「好き」の中身を5つの成分に分けた目安です。";
+  if (body != null && att != null){
+    if (body >= att + 15)
+      note += "身体・性欲（"+body+"）が安心・愛着（"+att+"）を上回っていて、今の「好き」は身体的な惹かれが前に出ている形です。それは愛情が浅いという意味ではなく、近づき方の入口が身体だということです。";
+    else if (att >= body + 15)
+      note += "安心・愛着（"+att+"）が身体・性欲（"+body+"）を上回っていて、今の「好き」はそばにいる安心感が中心です。性欲が小さいわけではなく、愛着のほうが太い形です。";
+    else
+      note += "身体・性欲（"+body+"）と安心・愛着（"+att+"）が近く、触れたい気持ちとそばにいたい気持ちが絡み合った形です。どちらか一方に切り分けにくいのが、むしろ自然な姿かもしれません。";
+  }
+  $("comp-note").textContent = note;
+}
+
+function renderScoreList(){
+  $("score-list").innerHTML = CATEGORIES.map(function(c){
+    var v = scores[c.id];
+    return '<div class="score-row">' +
+      '<div class="score-head">' +
+        '<span class="dot" style="background:'+c.color+'"></span>' +
+        '<span class="score-name">'+c.name+'</span>' +
+        '<span class="score-desc">'+c.desc+'</span>' +
+        '<span class="score-val">'+(v==null?"—":v)+'<small> /100</small></span>' +
+        '<span class="score-level" style="color:'+c.color+'">'+levelOf(v)+'</span>' +
+      '</div>' +
+      '<div class="bar"><div class="bar-fill" style="width:'+(v==null?0:v)+'%;background:'+c.color+'"></div></div>' +
+      '<p class="score-text">'+textOf(c,v)+'</p>' +
+    '</div>';
+  }).join("");
+}
+
+function renderInsights(){
+  var s = scores;
+  function hi(id){ return s[id] != null && s[id] >= 62; }
+  function lo(id){ return s[id] != null && s[id] <= 38; }
+  var list = [];
+
+  if (hi("jealous") && hi("freedom"))
+    list.push("<strong>縛りたくないのに、不安になる。</strong>独占・嫉妬と自由の尊重が両方高く、「相手の世界は認めたい、でも怖い」という葛藤を抱えやすい組み合わせです。不安を隠すより、言葉で渡すほうが関係は安定します。");
+  if (hi("demand") && hi("wanted"))
+    list.push("<strong>双方向に濃い愛情。</strong>求める力も求められたい気持ちも強く、互いに欲し合う関係で一番輝きます。相手の愛情表現が薄いと、一気に物足りなく感じやすい点は自覚しておくと楽です。");
+  if (hi("body") && hi("attachment"))
+    list.push("<strong>身体と安心、両方が欲しい。</strong>触れ合うことと、そばにいる安心感のどちらも恋愛の核です。「性欲か愛情か」ではなく、両方が重なっている形だと言えます。");
+  if (lo("body") && hi("attachment"))
+    list.push("<strong>愛着が中心の好き。</strong>身体的な欲求より、存在への安心感が前に出ています。触れ合いが少ない時期でも気持ちは揺れにくいタイプです。");
+  if (hi("body") && lo("attachment"))
+    list.push("<strong>惹かれが前に出る好き。</strong>身体的な欲求が強く、安心感への依存は弱め。ときめきと欲求で動く分、冷めたときの落差には注意が必要です。");
+  if (hi("contact") && lo("freedom"))
+    list.push("<strong>近くにいて、把握していたい。</strong>接触欲求が強く、相手の自由には慎重です。連絡の間隔や交友関係で不安が育ちやすいので、最初にルールを共有できると安心です。");
+  if (hi("giving") && lo("wanted"))
+    list.push("<strong>見返りを求めない与え方。</strong>尽くす気持ちが強く、求められたい欲求は控えめ。相手は居心地がよい反面、あなたが疲れを溜め込んでいないかだけが心配です。");
+  if (hi("giving") && hi("demand"))
+    list.push("<strong>与える分だけ、返ってきてほしい。</strong>尽くす力と求める力が両方強く、愛情の交換が活発なタイプ。バランスが崩れると不満が一気に噴き出しやすい。");
+  if (hi("boundary") && lo("jealous"))
+    list.push("<strong>嫉妬はしないが、線は引く。</strong>普段は信頼していても、浮気の判定自体は厳しめです。相手と「どこからがダメか」を共有しておくと、すれ違いを防げます。");
+  if (hi("future") && hi("attachment"))
+    list.push("<strong>長く穏やかに、生活を一緒に。</strong>将来志向と愛着が両方強く、恋愛を人生のパートナー選びとして捉えています。方向性の合う相手と組むと非常に安定します。");
+  if (lo("demand") && lo("contact") && hi("freedom"))
+    list.push("<strong>自立した、風通しのよい恋愛観。</strong>求めるものも接触も控えめで、相手の自由を尊重します。束縛のない関係が向いていますが、相手が寂しさを訴えたら受け止めてあげてください。");
+  if (hi("wanted") && hi("jealous"))
+    list.push("<strong>特別でありたい気持ちが強い。</strong>求められたい欲求と独占欲が重なっていて、「一番でいたい」が恋愛の中心テーマです。相手の何気ない言動に心が揺れやすい分、愛情表現の豊かな相手が合います。");
+
+  var r = ranked();
+  if (list.length < 3 && r.length >= 2){
+    list.push("<strong>一番の特徴は「"+r[0].cat.name+"」。</strong>"+textOf(r[0].cat, r[0].v));
+  }
+  if (list.length < 3 && r.length >= 3){
+    var b = r[r.length-1];
+    list.push("<strong>控えめなのは「"+b.cat.name+"」。</strong>"+textOf(b.cat, b.v));
+  }
+  if (!list.length)
+    list.push("全体的にバランスの取れた恋愛観です。突出した項目が少なく、相手に合わせて柔軟に形を変えられます。");
+
+  $("insight-list").innerHTML = list.slice(0,4).map(function(x){ return "<li>"+x+"</li>"; }).join("");
+}
+
+function renderBoundary(){
+  var v = scores.boundary;
+  var el = $("boundary-text");
+  if (v == null){ el.textContent = "浮気の境界線カテゴリは未回答のため、判定は出ていません。"; return; }
+  var rank, desc;
+  if (v >= 75){ rank = "かなり厳しい"; desc = "二人きりの食事や頻繁な連絡の段階から浮気に近いと感じる、厳格な判定です。相手には最初に基準を伝えておかないと、悪気のない行動で衝突しやすいでしょう。"; }
+  else if (v >= 58){ rank = "厳しめ"; desc = "隠れて会うことや身体的な接触に敏感で、交友の範囲にも線を引きたいタイプです。信頼と線引きの両立がテーマになります。"; }
+  else if (v >= 43){ rank = "標準"; desc = "身体の関係や隠しごとは許せないけれど、友人としての交友は認められる、一般的な判定です。"; }
+  else if (v >= 26){ rank = "ゆるやか"; desc = "はっきりした一線を越えなければ問題にしない、寛容な判定です。相手は自由にいられますが、自分の本当の気持ちを後回しにしていないか確認を。"; }
+  else { rank = "かなりゆるやか"; desc = "浮気の判定が非常に緩く、相手の行動をほとんど縛らないタイプです。信頼が前提の関係が向いています。"; }
+  el.innerHTML = 'あなたの浮気判定は <span class="b-rank">'+rank+'（'+v+'/100）</span> です。' + desc;
+}
+
+/* ================= コピー・保存 ================= */
+function resultText(){
+  var r = ranked();
+  var comps = components();
+  var lines = [];
+  lines.push("【恋愛観分析ゲーム 結果】");
+  if (r.length >= 2) lines.push("タイプ：" + r[0].cat.adj + " × " + r[1].cat.adj + "タイプ");
+  lines.push("答え方：" + (target === "person" ? "特定の人を思い浮かべて" : "一般的な恋愛観として"));
+  lines.push("");
+  lines.push("■ カテゴリ別スコア（100点満点）");
+  CATEGORIES.forEach(function(c){
+    var v = scores[c.id];
+    lines.push("・" + c.name + "：" + (v==null?"—":v) + "（" + levelOf(v) + "）");
+  });
+  lines.push("");
+  lines.push("■ 「好き」の成分");
+  comps.forEach(function(x){ lines.push("・" + x.name + "：" + x.pct + "%"); });
+  var v = scores.boundary;
+  if (v != null){
+    var rank = v>=75?"かなり厳しい":v>=58?"厳しめ":v>=43?"標準":v>=26?"ゆるやか":"かなりゆるやか";
+    lines.push("");
+    lines.push("■ 浮気判定：" + rank + "（" + v + "/100）");
+  }
+  return lines.join("\n");
+}
+
+$("copy-btn").addEventListener("click", function(){
+  var text = resultText();
+  function done(){ $("copied-msg").textContent = "結果をコピーしました。そのままチャットに貼れます。"; }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+});
+function fallbackCopy(text){
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch(e){}
+  document.body.removeChild(ta);
+}
+$("download-btn").addEventListener("click", function(){
+  var blob = new Blob([resultText()], {type:"text/plain;charset=utf-8"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "renai-bunseki.txt";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+  $("copied-msg").textContent = "テキストファイルを保存しました。";
+});
+$("restart-btn").addEventListener("click", function(){ show("screen-intro"); });
+
+/* ================= 回答レビュー ================= */
+$("review-btn").addEventListener("click", function(){
+  show("screen-review");
+  renderReview();
+});
+$("review-back-btn").addEventListener("click", function(){
+  computeScores();
+  show("screen-result");
+  renderResult();
+});
+function renderReview(){
+  var html = "";
+  CATEGORIES.forEach(function(cat, ci){
+    html += '<div class="review-cat"><span class="dot" style="background:'+cat.color+'"></span>'+cat.name+'</div>';
+    questions.forEach(function(q, qi){
+      if (q.catIndex !== ci) return;
+      var a = answers[q.qid];
+      html += '<button type="button" class="review-row" data-qi="'+qi+'">' +
+        '<span class="review-q">'+q.text+'</span>' +
+        '<span class="review-a'+(a==null?" skipped":"")+'">'+(a==null?"スキップ":SCALE_LABEL[a])+'</span>' +
+        '<span class="review-edit">変更</span></button>';
+    });
+  });
+  $("review-list").innerHTML = html;
+  $("review-list").querySelectorAll(".review-row").forEach(function(row){
+    row.addEventListener("click", function(){
+      idx = parseInt(row.dataset.qi, 10);
+      editingFromReview = true;
+      lastCatIndex = -1;
+      show("screen-quiz");
+      renderQuestion();
+    });
+  });
+}
+</script>
+</body>
+</html>
