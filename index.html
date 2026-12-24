@@ -141,12 +141,14 @@
       .icon.buffet { background: rgba(179, 55, 47, 0.12); color: var(--red); }
       .icon.tarot { background: color-mix(in srgb, var(--purple) 14%, transparent); color: var(--purple); }
       .icon.drink { background: color-mix(in srgb, var(--blue) 14%, transparent); color: var(--blue); }
-      .icon.spot { background: color-mix(in srgb, var(--green) 14%, transparent); color: var(--green); }
       .icon.compat { background: color-mix(in srgb, var(--red) 12%, transparent); color: var(--red); }
       .icon.wolf { background: color-mix(in srgb, var(--purple) 14%, transparent); color: var(--purple); }
       .icon.seiheki { background: color-mix(in srgb, var(--red) 12%, transparent); color: var(--red); }
       .icon.puzzle { background: color-mix(in srgb, var(--blue) 14%, transparent); color: var(--blue); }
       .icon.wordwolf { background: color-mix(in srgb, var(--purple) 14%, transparent); color: var(--purple); }
+      .icon.synchro { background: color-mix(in srgb, var(--gold) 16%, transparent); color: var(--gold); }
+      .icon.katakana { background: color-mix(in srgb, var(--green) 14%, transparent); color: var(--green); }
+      .icon.r20 { background: color-mix(in srgb, var(--red) 14%, transparent); color: var(--red); }
       .meta-note {
         margin: 14px 6px -6px;
         font-size: 0.82rem;
@@ -222,25 +224,7 @@
       </p>
 
       <nav class="games" aria-label="ゲーム一覧">
-        <a class="game" href="spot.html">
-          <span class="icon spot" aria-hidden="true">
-            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="21" cy="21" r="13" />
-              <path d="M31 31l11 11" />
-              <path d="M21 13l2.4 5 5.4.7-4 3.8 1 5.4-4.8-2.6-4.8 2.6 1-5.4-4-3.8 5.4-.7z" />
-            </svg>
-          </span>
-          <span>
-            <h2>クリスマス間違い探し</h2>
-            <p>5種類の絵から違いを探していく。同じ問題コードなら全員同じ問題で、結果コードからランキング集計もできる。</p>
-            <span class="meta">
-              <span>何人でも</span>
-              <span>約3〜10分</span>
-            </span>
-          </span>
-          <span class="arrow" aria-hidden="true">›</span>
-        </a>
-        <a class="game" href="profile-puzzle.html">
+        <a class="game" href="https://muse.ai/s/zi-ji-shao-jie-pazuru-minnadeban-xns7eaxrd9xb6xp/MbO_efNtk3-Y_2oP3XSbcgrCtbW3eyz0Clj28hGrFTs">
           <span class="icon puzzle" aria-hidden="true">
             <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
               <rect x="7" y="10" width="34" height="28" rx="4" />
@@ -251,9 +235,9 @@
           </span>
           <span>
             <h2>自己紹介パズル</h2>
-            <p>名前と好きなこと・苦手なことを入力し、みんなでピースを当てはめて自己紹介カードを完成させる協力パズル。</p>
+            <p>名前と好きなこと・苦手なことを入力して参加。全員の画面に同じカードが出て、本人以外のみんなが同時にピースを当てはめる協力パズル。</p>
             <span class="meta">
-              <span>推奨 3〜8人</span>
+              <span>3〜10人</span>
               <span>協力プレイ</span>
             </span>
           </span>
@@ -294,6 +278,61 @@
             <span class="meta">
               <span>会話ゲーム</span>
               <span>相談タイマー6分</span>
+            </span>
+          </span>
+          <span class="arrow" aria-hidden="true">›</span>
+        </a>
+        <a class="game" href="https://muse.ai/s/sinkuroansagemu-minnadeban-rxn7e67xpgdxo1/tmlRy-wwd72f_rcfJc0O9A4s2MPAdAfytPNEDe-mLZk">
+          <span class="icon synchro" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="19" cy="24" r="11" />
+              <circle cx="29" cy="24" r="11" />
+            </svg>
+          </span>
+          <span>
+            <h2>シンクロアンサーゲーム</h2>
+            <p>お題に、みんなが言いそうな答えを書く。参加コードで全員に同じお題が出て、同じ答えの人数で得点が決まる。</p>
+            <span class="meta">
+              <span>何人でも</span>
+              <span>5・10・20問</span>
+              <span>1問90秒</span>
+            </span>
+          </span>
+          <span class="arrow" aria-hidden="true">›</span>
+        </a>
+        <a class="game" href="kaburi-r20.html">
+          <span class="icon r20" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="19" cy="24" r="11" />
+              <circle cx="29" cy="24" r="11" />
+              <path d="M24 20.5s-3.4-2.4-3.4-5c0-1.5 1.1-2.5 2.2-2.5.5 0 1 .2 1.2.6.2-.4.7-.6 1.2-.6 1.1 0 2.2 1 2.2 2.5 0 2.6-3.4 5-3.4 5z" fill="currentColor" stroke="none" />
+            </svg>
+          </span>
+          <span>
+            <h2>シンクロアンサーゲームR20</h2>
+            <p>シンクロアンサーゲームの大人のお題版。「甘くてえっち」「夜の本音」「欲望全開」のお題に、みんなが言いそうな答えを書いて被らせよう。</p>
+            <span class="meta">
+              <span>20歳以上</span>
+              <span>何人でも</span>
+              <span>5・10・20問</span>
+            </span>
+          </span>
+          <span class="arrow" aria-hidden="true">›</span>
+        </a>
+        <a class="game" href="https://muse.ai/s/katakanajin-zhi-gemu-xch7e66xoxm0xeo/7mID-zeFd0KBArYZ2qjICoHjcNB0FrZA9NaJiHY27vI">
+          <span class="icon katakana" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 8h28a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4H22l-9 8v-8h-3a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4z" />
+              <path d="M17 16h14M24 16v9M18 29l12-9" />
+              <path d="M15 35l18-18" stroke="var(--red)" />
+            </svg>
+          </span>
+          <span>
+            <h2>カタカナ禁止ゲーム</h2>
+            <p>部屋コードで集まって、それぞれ違うお題をカタカナを使わずに説明する。わかった人が多いほど、説明した人の得点アップ。</p>
+            <span class="meta">
+              <span>2〜10人</span>
+              <span>部屋コード</span>
             </span>
           </span>
           <span class="arrow" aria-hidden="true">›</span>
