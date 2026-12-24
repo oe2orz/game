@@ -1,0 +1,1202 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>シンクロアンサーゲームR20</title>
+<style>
+:root{
+--bg:#f6eef2; --bg2:#efdde6; --card:#fffafc; --card2:#f9eef3;
+--ink:#33182a; --sub:#6d4a5e; --line:#e3c3d2;
+--red:#b02a4c; --red-dark:#8e1f3c; --gold:#b07d2b; --gold-soft:#f6e7c9;
+--plum:#6d2a52; --plum-soft:#f3e0ec; --good:#1e7d4f;
+--shadow:0 10px 28px rgba(80,25,55,.14);
+--star:rgba(176,42,76,.35);
+}
+@media (prefers-color-scheme: dark){
+:root{
+--bg:#170a14; --bg2:#24101f; --card:#2a1424; --card2:#341a2d;
+--ink:#f8edf3; --sub:#d3aec2; --line:#53283f;
+--red:#e0567e; --red-dark:#c93d63; --gold:#e0aa4e; --gold-soft:#3d2c12;
+--plum:#d98bb8; --plum-soft:#3a1a30; --good:#4cc38a;
+--shadow:0 10px 28px rgba(0,0,0,.5);
+--star:rgba(255,210,225,.5);
+}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+margin:0;color:var(--ink);
+font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic UI","Yu Gothic",Meiryo,sans-serif;
+letter-spacing:.01em;
+background:
+radial-gradient(circle at 12% 8%, var(--star) 0 1.5px, transparent 2.5px),
+radial-gradient(circle at 84% 14%, var(--star) 0 1.5px, transparent 2.5px),
+radial-gradient(circle at 62% 4%, var(--star) 0 1px, transparent 2px),
+radial-gradient(circle at 30% 22%, var(--star) 0 1px, transparent 2px),
+radial-gradient(circle at 94% 34%, var(--star) 0 1.5px, transparent 2.5px),
+radial-gradient(circle at 6% 44%, var(--star) 0 1px, transparent 2px),
+linear-gradient(180deg,var(--bg2),var(--bg) 340px);
+background-attachment:fixed;
+padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+min-height:100vh;
+}
+main{max-width:720px;margin:0 auto;padding:20px 16px 56px}
+.screen{display:none}
+.screen.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.screen.active{animation:none}*{transition:none!important}}
+
+.hero{text-align:center;padding:18px 0 6px}
+.hero .moon{color:var(--gold);letter-spacing:.6em;font-size:15px}
+.hero h1{font-size:clamp(24px,6.8vw,46px);font-weight:800;letter-spacing:.02em;margin:6px 0 4px;line-height:1.2}
+.hero h1 .accent{color:var(--red)}
+.hero h1 .r20{
+display:inline-block;vertical-align:middle;font-size:.42em;font-weight:800;
+color:#fff;background:var(--red);border-radius:8px;padding:3px 9px;margin-left:8px;letter-spacing:.08em;
+}
+.hero .catch{font-size:17px;font-weight:700;margin:8px 0 4px}
+.hero .lead{color:var(--sub);font-size:15px;line-height:1.75;margin:0 auto;max-width:540px}
+.example{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0 4px}
+.example .chip{background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:700;box-shadow:var(--shadow)}
+.example .chip.hit{border-color:var(--red);color:var(--red)}
+.example-note{text-align:center;color:var(--sub);font-size:13px;margin:6px 0 0}
+
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:20px 18px;margin:18px 0;box-shadow:var(--shadow)}
+.card h2{font-size:19px;margin:0 0 6px}
+.card p{line-height:1.75;font-size:15px}
+.muted{color:var(--sub);font-size:14px;line-height:1.7}
+
+.mode-btn{
+display:flex;align-items:center;gap:14px;width:100%;text-align:left;
+background:var(--card);border:2px solid var(--line);border-radius:18px;
+padding:16px;margin:12px 0;cursor:pointer;color:var(--ink);
+font-family:inherit;box-shadow:var(--shadow);min-height:64px;transition:border-color .15s,transform .1s;
+}
+.mode-btn:active{transform:scale(.99)}
+.mode-btn:hover{border-color:var(--red)}
+.mode-btn .icon{flex:0 0 46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:23px;background:var(--plum-soft)}
+.mode-btn .t{font-size:17px;font-weight:800;display:block}
+.mode-btn .d{font-size:13px;color:var(--sub);display:block;margin-top:2px;line-height:1.55}
+.mode-btn .arrow{margin-left:auto;color:var(--sub);font-size:20px}
+
+.steps{counter-reset:step;margin:6px 0 0;padding:0;list-style:none}
+.steps li{counter-increment:step;position:relative;padding:8px 0 8px 44px;font-size:14.5px;line-height:1.7}
+.steps li::before{
+content:counter(step);position:absolute;left:0;top:6px;width:30px;height:30px;border-radius:50%;
+display:grid;place-items:center;background:var(--red);color:#fff;font-weight:800;font-size:15px;
+}
+.steps b{color:var(--red)}
+
+label.field{display:block;font-size:14px;font-weight:700;margin:16px 0 6px}
+input[type="text"],textarea{
+width:100%;font-family:inherit;font-size:16px;color:var(--ink);
+background:var(--card2);border:2px solid var(--line);border-radius:14px;padding:12px 14px;min-height:50px;
+}
+textarea{min-height:96px;line-height:1.6;resize:vertical}
+input[type="text"]:focus,textarea:focus{outline:none;border-color:var(--plum)}
+input.code-input{text-transform:uppercase;letter-spacing:.35em;text-align:center;font-size:24px;font-weight:800;font-family:ui-monospace,Menlo,monospace}
+input.answer-input{font-size:20px;font-weight:700;text-align:center;padding:16px}
+
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 2px}
+.seg button{
+flex:1 1 40%;min-height:48px;padding:10px 12px;border-radius:14px;cursor:pointer;
+border:2px solid var(--line);background:var(--card2);color:var(--ink);
+font-family:inherit;font-size:15px;font-weight:700;transition:all .12s;
+}
+.seg button[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+.seg button small{display:block;font-size:11.5px;font-weight:500;opacity:.85;margin-top:1px}
+.seg.rounds button{flex:1 1 auto}
+
+.btn{
+display:inline-flex;align-items:center;justify-content:center;gap:8px;
+min-height:52px;padding:12px 22px;border-radius:16px;cursor:pointer;
+border:2px solid transparent;font-family:inherit;font-size:16px;font-weight:800;
+transition:transform .1s,opacity .15s;text-decoration:none;
+}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--red);color:#fff;width:100%}
+.btn.primary:hover{background:var(--red-dark)}
+.btn.plum{background:var(--plum);color:#fff;width:100%}
+@media (prefers-color-scheme:dark){.btn.plum{color:#2a0f20}}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn-row .btn{flex:1 1 auto}
+.back-link{background:none;border:none;color:var(--sub);font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;padding:10px 4px;min-height:44px}
+
+.room-code{text-align:center;font-family:ui-monospace,Menlo,monospace;font-weight:800;font-size:clamp(38px,11vw,54px);letter-spacing:.18em;margin:10px 0 2px;color:var(--red)}
+.code-box{background:var(--card2);border:2px dashed var(--line);border-radius:14px;padding:12px 14px;font-family:ui-monospace,Menlo,monospace;font-size:14px;word-break:break-all;line-height:1.6;user-select:all;-webkit-user-select:all}
+.copy-feedback{color:var(--good);font-weight:700;font-size:13.5px;min-height:20px;margin-top:6px}
+.error{color:var(--red);font-weight:700;font-size:14px;min-height:22px;margin-top:8px;line-height:1.6}
+
+.round-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 12px}
+.round-label{font-weight:800;font-size:16px}
+.round-label .of{color:var(--sub);font-weight:500;font-size:13.5px}
+.dots{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.dots span{width:11px;height:11px;border-radius:50%;background:var(--line)}
+.dots.many{gap:4px}
+.dots.many span{width:8px;height:8px}
+.dots span.done{background:var(--gold)}
+.dots span.now{background:var(--red);transform:scale(1.25)}
+.room-tag{font-size:12.5px;color:var(--sub);font-weight:700}
+.room-tag b{font-family:ui-monospace,Menlo,monospace;letter-spacing:.12em;color:var(--ink)}
+
+.topic-card{background:var(--card);border:2px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:16px}
+.topic-card .stripe{height:10px;background:repeating-linear-gradient(45deg,var(--red) 0 16px,var(--card) 16px 32px,var(--plum) 32px 48px,var(--card) 48px 64px)}
+.topic-body{padding:26px 20px 22px;text-align:center}
+.topic-kicker{color:var(--gold);font-weight:800;font-size:13px;letter-spacing:.3em}
+.topic-text{font-size:clamp(24px,6.4vw,34px);font-weight:800;line-height:1.45;margin:10px 0 6px}
+.topic-hint{color:var(--sub);font-size:13.5px;line-height:1.7;margin:0}
+
+.timer{display:flex;align-items:center;gap:12px;margin:14px 2px}
+.timer .bar{flex:1;height:12px;border-radius:999px;background:var(--line);overflow:hidden}
+.timer .fill{height:100%;background:var(--plum);border-radius:999px;transition:width 1s linear}
+.timer .fill.low{background:var(--red)}
+.timer .num{font-family:ui-monospace,Menlo,monospace;font-weight:800;font-size:18px;min-width:52px;text-align:right}
+.timer button{min-height:40px;padding:6px 14px;border-radius:999px;cursor:pointer;border:2px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-weight:700;font-size:13.5px}
+.timer-done{text-align:center;color:var(--red);font-weight:800;min-height:24px}
+
+.locked-note{text-align:center;background:var(--plum-soft);border-radius:16px;padding:16px;margin:14px 0;font-size:15px;line-height:1.75}
+.locked-note .big{font-size:19px;font-weight:800}
+.peek-btn{background:none;border:none;color:var(--plum);font-family:inherit;font-weight:700;font-size:13.5px;cursor:pointer;padding:8px;min-height:40px;text-decoration:underline}
+
+.group{border:2px solid var(--line);border-radius:16px;padding:14px 16px;margin:10px 0;background:var(--card2)}
+.group.top{border-color:var(--gold);background:var(--gold-soft)}
+.group.solo{opacity:.75}
+.group.selected{border-color:var(--plum);box-shadow:0 0 0 3px var(--plum-soft)}
+.group-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.group-answer{font-size:21px;font-weight:800}
+.group-count{background:var(--red);color:#fff;font-weight:800;font-size:13px;border-radius:999px;padding:3px 11px;white-space:nowrap}
+.group.solo .group-count{background:var(--sub)}
+.group-points{margin-left:auto;font-weight:800;color:var(--gold);font-size:16px;white-space:nowrap}
+.group-members{color:var(--sub);font-size:14px;margin-top:5px;line-height:1.7}
+.group-bar{height:9px;border-radius:999px;background:var(--line);margin-top:10px;overflow:hidden}
+.group-bar i{display:block;height:100%;background:var(--red);border-radius:999px}
+.group.top .group-bar i{background:var(--gold)}
+.merge-btn{margin-top:10px;min-height:40px;padding:6px 14px;border-radius:999px;cursor:pointer;border:2px solid var(--line);background:var(--card);color:var(--sub);font-family:inherit;font-weight:700;font-size:13px}
+.group.selected .merge-btn{border-color:var(--plum);color:var(--plum)}
+.all-match{text-align:center;font-size:19px;font-weight:800;color:var(--red);background:var(--gold-soft);border:2px solid var(--gold);border-radius:16px;padding:14px;margin:12px 0;line-height:1.6}
+
+.ranking{list-style:none;margin:8px 0 0;padding:0}
+.ranking li{display:flex;align-items:center;gap:12px;padding:11px 6px;border-bottom:1.5px dashed var(--line);font-size:16px}
+.ranking li:last-child{border-bottom:none}
+.ranking .rank{flex:0 0 34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--card2);border:2px solid var(--line);font-weight:800;font-size:15px}
+.ranking li.first .rank{background:var(--gold);border-color:var(--gold);color:#fff}
+.ranking .who{font-weight:700;overflow-wrap:anywhere}
+.ranking .who .you{color:var(--red);font-size:12.5px;font-weight:800;margin-left:6px}
+.ranking .pts{margin-left:auto;font-weight:800;font-family:ui-monospace,Menlo,monospace;white-space:nowrap}
+.ranking .pts small{color:var(--sub);font-weight:500}
+
+.champion{text-align:center;padding:10px 0 2px}
+.champion .crown{font-size:44px;line-height:1}
+.champion .name{font-size:clamp(26px,7vw,36px);font-weight:800;margin:8px 0 2px;overflow-wrap:anywhere}
+.champion .sub{color:var(--sub);font-size:14.5px}
+
+.summary-box{width:100%;font-family:inherit;font-size:14px;line-height:1.7;color:var(--ink);background:var(--card2);border:2px dashed var(--line);border-radius:14px;padding:12px 14px;min-height:110px}
+.section-title{font-size:17px;font-weight:800;margin:22px 0 4px}
+.footer-note{text-align:center;color:var(--sub);font-size:12.5px;margin-top:34px;line-height:1.8}
+.hidden{display:none!important}
+.gate{text-align:center;padding-top:12vh}
+.gate .badge{
+display:inline-grid;place-items:center;width:84px;height:84px;border-radius:50%;
+border:3px solid var(--red);color:var(--red);font-size:26px;font-weight:800;letter-spacing:.05em;
+background:var(--card);box-shadow:var(--shadow);
+}
+.gate h1{font-size:clamp(22px,6vw,32px);margin:18px 0 6px;line-height:1.35}
+.gate p{color:var(--sub);line-height:1.8;font-size:15px;max-width:460px;margin:0 auto 22px}
+.gate .btn{max-width:380px;margin:0 auto}
+</style>
+</head>
+<body>
+<main>
+
+<!-- ===== 年齢確認 ===== -->
+<section id="screen-gate" class="screen active">
+<div class="gate">
+<div class="badge" aria-hidden="true">R20</div>
+<h1>シンクロアンサーゲーム<span style="color:var(--red)">R20</span></h1>
+<p>こちらは大人のお題で遊ぶ版だよ。<br>かなりえっちな夜のトークが含まれるので、20歳以上の人だけ入ってね。</p>
+<button class="btn primary" id="btn-age-ok" type="button">20歳以上です。入る</button>
+<p class="footer-note">無理に答えなくて大丈夫。答えたくないお題は、みんなが言いそうな答えを想像して書くだけでも遊べるよ。</p>
+</div>
+</section>
+
+<!-- ===== ホーム ===== -->
+<section id="screen-home" class="screen">
+<div class="hero">
+<div class="moon">☾ ✦ ☽</div>
+<h1>シンクロ<span class="accent">アンサー</span>ゲーム<span class="r20">R20</span></h1>
+<p class="catch">夜のお題で、みんなと同じ答えを狙え！</p>
+<p class="lead">かなりえっちな大人のお題に答えて、答えが被った人数ぶん点数がもらえるゲーム。<br>
+自分らしい答えより「みんなが言いそうな答え」を考えるのがコツだよ。</p>
+<div class="example" aria-hidden="true">
+<span class="chip">お題：好きな体位といえば？</span>
+</div>
+<div class="example" aria-hidden="true">
+<span class="chip hit">正常位</span>
+<span class="chip hit">正常位</span>
+<span class="chip hit">正常位</span>
+<span class="chip">騎乗位</span>
+</div>
+<p class="example-note">正常位の3人が被って得点！　騎乗位の人は単独で0点…</p>
+</div>
+
+<div style="margin-top:26px">
+<button class="mode-btn" id="btn-go-host" type="button">
+<span class="icon" aria-hidden="true">🌙</span>
+<span><span class="t">部屋を作る</span>
+<span class="d">参加コードを発行して、チャットでみんなを招待する</span></span>
+<span class="arrow" aria-hidden="true">›</span>
+</button>
+<button class="mode-btn" id="btn-go-join" type="button">
+<span class="icon" aria-hidden="true">💌</span>
+<span><span class="t">参加コードで入る</span>
+<span class="d">もらったコードを入れて、みんなと同じお題に答える</span></span>
+<span class="arrow" aria-hidden="true">›</span>
+</button>
+<button class="mode-btn" id="btn-go-solo" type="button">
+<span class="icon" aria-hidden="true">🍷</span>
+<span><span class="t">ひとりで試す</span>
+<span class="d">5人の相手と練習プレイ。お題の感じの確認にもどうぞ</span></span>
+<span class="arrow" aria-hidden="true">›</span>
+</button>
+</div>
+
+<div class="card">
+<h2>遊び方</h2>
+<ol class="steps">
+<li>ホストが部屋を作って、<b>参加コード</b>とリンクをチャットに貼る。遊びたい人は全員そのコードで入れるよ（2人から何人でも、3人以上がおすすめ）。</li>
+<li>全員の画面に<b>同じお題</b>が出る（制限時間は1問90秒）。みんなが言いそうな答えを書いて確定すると、答えが伏せられた<b>回答コード</b>が出るのでチャットに貼る。</li>
+<li>全員の回答コードがそろったら、まとめてコピーして集計欄に貼る。被った人数と点数が発表されるよ。</li>
+<li>点数は「自分以外に被った人数 × 10点」。全員一致したらボーナス30点！</li>
+</ol>
+<p class="muted">画面共有はいらないよ。チャットとこのページだけで遊べる。集計は誰がやってもOKで、結果はボタンひとつでチャット用にコピーできる。答えにくいお題は想像で書いてね。</p>
+</div>
+
+<p class="footer-note">シンクロアンサーゲームR20 ver.0.2</p>
+</section>
+
+<!-- ===== 部屋を作る ===== -->
+<section id="screen-host" class="screen">
+<button class="back-link" data-back type="button">← もどる</button>
+<div class="card">
+<h2>部屋を作る</h2>
+<p class="muted">お題の濃さと問題数を選んでね。参加コードを共有すれば、遊びたい人全員が同じお題で遊べるよ。</p>
+
+<label class="field">お題の種類</label>
+<div class="seg" id="host-pack" role="group" aria-label="お題の種類">
+<button type="button" data-pack="amai" aria-pressed="true">甘くてえっち<small>キス・密着・下着ドキドキ</small></button>
+<button type="button" data-pack="doki" aria-pressed="false">夜の本音<small>体位・前戯・攻め方</small></button>
+<button type="button" data-pack="yoru" aria-pressed="false">欲望全開<small>性癖・境界線・妄想</small></button>
+<button type="button" data-pack="mix" aria-pressed="false">全部ミックス<small>ぜんぶ入り</small></button>
+</div>
+
+<label class="field">問題数</label>
+<div class="seg rounds" id="host-rounds" role="group" aria-label="問題数">
+<button type="button" data-rounds="5" aria-pressed="true">5問<small>さくっと</small></button>
+<button type="button" data-rounds="10" aria-pressed="false">10問<small>しっかり</small></button>
+<button type="button" data-rounds="20" aria-pressed="false">20問<small>たっぷり長め</small></button>
+</div>
+
+<div class="btn-row">
+<button class="btn primary" id="btn-create-room" type="button">参加コードを作る</button>
+</div>
+</div>
+
+<div class="card hidden" id="host-invite">
+<h2>参加コード</h2>
+<div class="room-code" id="room-code-display">------</div>
+<p class="muted" style="text-align:center">このコードとページのリンクをチャットに貼ってね。</p>
+<label class="field" for="invite-text">招待文（コピーして貼るだけ）</label>
+<textarea id="invite-text" class="summary-box" readonly></textarea>
+<div class="btn-row">
+<button class="btn ghost" id="btn-copy-invite" type="button">招待文をコピー</button>
+</div>
+<div class="copy-feedback" id="invite-feedback" aria-live="polite"></div>
+
+<label class="field" for="host-name">あなたの名前</label>
+<input type="text" id="host-name" maxlength="12" placeholder="例：もふ" autocomplete="off">
+<div class="error" id="host-error" aria-live="polite"></div>
+<button class="btn primary" id="btn-host-start" type="button">自分も参加して始める</button>
+<p class="muted">みんなが入るのを待たなくても大丈夫。お題はコードで決まっているから、各自のペースで進めて、回答コードだけチャットでそろえればOK。</p>
+</div>
+</section>
+
+<!-- ===== 参加する ===== -->
+<section id="screen-join" class="screen">
+<button class="back-link" data-back type="button">← もどる</button>
+<div class="card">
+<h2>参加コードで入る</h2>
+<p class="muted">ホストからもらった6文字のコードと、あなたの名前を入れてね。名前は結果発表に出るよ。</p>
+<label class="field" for="join-code">参加コード</label>
+<input type="text" id="join-code" class="code-input" maxlength="7" placeholder="ABC123" autocomplete="off" autocapitalize="characters">
+<label class="field" for="join-name">あなたの名前</label>
+<input type="text" id="join-name" maxlength="12" placeholder="例：もふ" autocomplete="off">
+<div class="error" id="join-error" aria-live="polite"></div>
+<button class="btn primary" id="btn-join-start" type="button">入って始める</button>
+</div>
+</section>
+
+<!-- ===== ひとりで試す ===== -->
+<section id="screen-solo-setup" class="screen">
+<button class="back-link" data-back type="button">← もどる</button>
+<div class="card">
+<h2>ひとりで試す</h2>
+<p class="muted">相手は5人（もふ・ぽんた・ゆき・そら・りん）。問題数を選んで、みんなと被る答えを狙ってみてね。</p>
+<label class="field">問題数</label>
+<div class="seg rounds" id="solo-rounds" role="group" aria-label="問題数">
+<button type="button" data-rounds="5" aria-pressed="true">5問<small>さくっと</small></button>
+<button type="button" data-rounds="10" aria-pressed="false">10問<small>しっかり</small></button>
+<button type="button" data-rounds="20" aria-pressed="false">20問<small>たっぷり長め</small></button>
+</div>
+<label class="field" for="solo-name">あなたの名前</label>
+<input type="text" id="solo-name" maxlength="12" placeholder="あなた" autocomplete="off">
+<div class="btn-row">
+<button class="btn primary" id="btn-solo-start" type="button">始める</button>
+</div>
+</div>
+</section>
+
+<!-- ===== プレイ ===== -->
+<section id="screen-play" class="screen">
+<div class="round-head">
+<div>
+<div class="round-label"><span id="round-now">第1問</span> <span class="of" id="round-of">/ 全5問</span></div>
+<div class="room-tag" id="room-tag">参加コード <b>------</b></div>
+</div>
+<div class="dots" id="round-dots" aria-hidden="true"></div>
+</div>
+
+<div class="topic-card">
+<div class="stripe" aria-hidden="true"></div>
+<div class="topic-body">
+<div class="topic-kicker">お 題</div>
+<div class="topic-text" id="topic-text">…</div>
+<p class="topic-hint">みんなが言いそうな答えを狙ってね。<br>短く書くほど被りやすいよ（例：「正常位」）。</p>
+</div>
+</div>
+
+<div class="timer" id="timer-row">
+<button type="button" id="btn-timer-toggle">一時停止</button>
+<div class="bar"><div class="fill" id="timer-fill" style="width:100%"></div></div>
+<div class="num" id="timer-num">90</div>
+</div>
+<div class="timer-done" id="timer-done" aria-live="polite"></div>
+
+<div id="answer-area">
+<label class="field" for="answer-input">あなたの答え</label>
+<input type="text" id="answer-input" class="answer-input" maxlength="20" placeholder="ここに答えを書く" autocomplete="off">
+<div class="error" id="answer-error" aria-live="polite"></div>
+<button class="btn primary" id="btn-lock-answer" type="button">この答えで確定する</button>
+<p class="muted" id="lock-note" style="text-align:center">確定すると答えは伏せられて、チャット用の回答コードが出るよ。</p>
+</div>
+
+<div id="locked-area" class="hidden">
+<div class="locked-note">
+<div class="big">答えを伏せたよ</div>
+<div>下の回答コードをチャットに貼ってね。<br>中身は集計するまで見えないよ。</div>
+<button class="peek-btn" id="btn-peek" type="button">自分の答えを確認する</button>
+<div id="peek-text" class="hidden" style="font-weight:800"></div>
+</div>
+<label class="field">あなたの回答コード</label>
+<div class="code-box" id="answer-code-box">…</div>
+<div class="btn-row">
+<button class="btn plum" id="btn-copy-answer-code" type="button">回答コードをコピー</button>
+</div>
+<div class="copy-feedback" id="answer-code-feedback" aria-live="polite"></div>
+
+<h3 class="section-title">集計する</h3>
+<p class="muted">全員の回答コードがチャットにそろったら、まとめてコピーして下に貼ってね（自分のコードも忘れずに）。集計は誰がやっても同じ結果になるよ。</p>
+<label class="field" for="tally-input">みんなの回答コード</label>
+<textarea id="tally-input" placeholder="チャットから回答コードをまとめて貼る（文章が混ざっていてもOK）"></textarea>
+<div class="error" id="tally-error" aria-live="polite"></div>
+<button class="btn primary" id="btn-tally" type="button">集計して発表する</button>
+</div>
+
+<div id="result-area" class="hidden">
+<h3 class="section-title" id="result-title">結果発表</h3>
+<div id="all-match-banner"></div>
+<div id="group-list"></div>
+<p class="muted hidden" id="merge-note">「正常位」と「正常位が好き」みたいに、同じ意味の答えは「まとめる」を2つ選ぶと1つにできるよ（集計した人の判断でOK）。</p>
+
+<h3 class="section-title">今の順位</h3>
+<ol class="ranking" id="ranking-list"></ol>
+
+<div id="summary-area">
+<label class="field" for="summary-text">結果をチャットに貼る</label>
+<textarea id="summary-text" class="summary-box" readonly></textarea>
+<div class="btn-row">
+<button class="btn ghost" id="btn-copy-summary" type="button">結果をコピー</button>
+</div>
+<div class="copy-feedback" id="summary-feedback" aria-live="polite"></div>
+</div>
+
+<div class="btn-row">
+<button class="btn primary" id="btn-next-round" type="button">次のお題へ</button>
+</div>
+</div>
+</section>
+
+<!-- ===== 最終結果 ===== -->
+<section id="screen-final" class="screen">
+<div class="card">
+<div class="champion">
+<div class="crown" aria-hidden="true">🌙</div>
+<div class="sub">いちばん被らせたのは…</div>
+<div class="name" id="champion-name">—</div>
+<div class="sub" id="champion-sub"></div>
+</div>
+<h3 class="section-title">最終順位</h3>
+<ol class="ranking" id="final-ranking"></ol>
+<div id="final-summary-area">
+<label class="field" for="final-summary-text">最終結果をチャットに貼る</label>
+<textarea id="final-summary-text" class="summary-box" readonly></textarea>
+<div class="btn-row">
+<button class="btn ghost" id="btn-copy-final" type="button">最終結果をコピー</button>
+</div>
+<div class="copy-feedback" id="final-feedback" aria-live="polite"></div>
+</div>
+<div class="btn-row">
+<button class="btn primary" id="btn-again" type="button">もう一回遊ぶ</button>
+<button class="btn ghost" id="btn-final-home" type="button">トップへ</button>
+</div>
+</div>
+<p class="footer-note">シンクロアンサーゲームR20 ver.0.2</p>
+</section>
+
+</main>
+<script>
+"use strict";
+/* ================= お題 ================= */
+var TOPICS = {
+amai: [
+"キスのあと、次にしてほしいことは？",
+"恋人の首筋にキスしたら、次はどこ？",
+"耳元で囁かれたらドキッとする言葉は？",
+"シャツ一枚の恋人にしたいことは？",
+"お風呂上がりの恋人を抱きしめたら、最初に触れたい場所は？",
+"ベッドで添い寝するとき、どこに手を置きたい？",
+"恋人に甘噛みされたい場所は？",
+"キスマークを付けられたい場所は？",
+"恋人の指先で撫でられたい場所は？",
+"密着ハグでいちばんドキドキするポイントは？",
+"恋人に着てほしい、ちょっとえっちな服は？",
+"下着姿の恋人を見たら最初に言う言葉は？",
+"恋人の鎖骨を見たらしたいことは？",
+"寝起きの恋人にしたいイタズラは？",
+"恋人とシャワーを浴びたらしたいことは？",
+"背中を流してもらうとき、どこを長く触ってほしい？",
+"恋人に膝枕されたら見上げて言いたい言葉は？",
+"耳を舐められたらどう反応する？",
+"恋人の太ももに触れたいシチュエーションは？",
+"キスしながら触れたい場所は？",
+"恋人に抱きつかれたら手はどこへ行く？",
+"甘い吐息を感じたい距離は？",
+"恋人の汗ばんだ肌でドキッとする場所は？",
+"夜、恋人の部屋で最初にしたいことは？",
+"恋人に押し倒されたい場所は？",
+"壁ドンされたあと、してほしいことは？",
+"恋人の声でいちばん聞きたい言葉は？",
+"朝、隣で目覚めた恋人に最初にしたいことは？",
+"恋人とベッドでいちゃつくなら何分くらい？",
+"ドキッとする下着の色は？",
+"恋人に見せたい勝負下着はどんなの？",
+"理想の濃厚なキスのシチュエーションは？"
+],
+doki: [
+"好きな体位といえば？",
+"前戯でいちばんしてほしいことは？",
+"ベッドに誘うときの決め台詞は？",
+"恋人に攻められたい場所は？",
+"攻めるとき最初に触れたい場所は？",
+"ベッドの上で言われたい言葉は？",
+"感じやすい場所といえば？",
+"恋人と試してみたいプレイは？",
+"恋人に着てほしいコスプレは？",
+"目隠しされたらしてほしいことは？",
+"手を縛られたらドキドキする？それとも怖い？",
+"恋人を焦らすならどんな方法？",
+"焦らされたらどうおねだりする？",
+"夜の営みの前にしたい準備は？",
+"理想の前戯の長さは？",
+"キスの次に脱がせたい服は？",
+"恋人の下着を脱がせるときの言葉は？",
+"シャワー室で恋人としたいことは？",
+"恋人とキスしたい体の部位は？",
+"甘噛みしたい場所は？",
+"恋人の喘ぎ声でドキッとするのはどんな声？",
+"ベッドで主導権を握りたい？握られたい？",
+"恋人にリードされたいシチュエーションは？",
+"激しいのと優しいの、どっちが好き？",
+"夜の営みのあと、最初にしたいことは？",
+"朝エッチはあり派？なし派？",
+"恋人と入るお風呂で我慢できなくなる瞬間は？",
+"二人きりのエレベーターでされたいことは？",
+"恋人に後ろから抱きしめられて耳元で囁かれたい？",
+"おもちゃを使うならどんなの？",
+"恋人に見せつけたい自分のえっちな姿は？",
+"理想の夜の回数は？"
+],
+yoru: [
+"性癖といえば？",
+"恋人にだけ見せたい欲望は？",
+"えっちな夢を見たら相手は誰？",
+"一番興奮するシチュエーションは？",
+"浮気の境界線はどこから？",
+"セフレはあり派？なし派？",
+"ワンナイトはあり派？なし派？",
+"恋人の過去の人数は知りたい派？知りたくない派？",
+"初体験の理想の場所は？",
+"キスは付き合う前派？後派？",
+"エッチは付き合う前派？後派？",
+"攻めたい派？攻められたい派？",
+"SとM、どっち寄り？",
+"年上と年下、えっちなのはどっち？",
+"制服とスーツ、興奮するのはどっち？",
+"恋人に隠している性癖は？",
+"えっちな動画を見る頻度は？",
+"一人でするときの妄想の相手は？",
+"恋愛で一番大事なのは相性？気持ち？",
+"夜の相性が悪い恋人とは続けられる？",
+"恋人に求めるえっちな条件は？",
+"ドキドキと安心、ベッドではどっち？",
+"恋人のスマホにえっちな写真があったらどうする？",
+"元恋人との夜は思い出す派？忘れる派？",
+"嫉妬で興奮することはある？",
+"恋人が他の人に触られたらどう感じる？",
+"公共の場でイチャつくのはあり派？なし派？",
+"恋人と旅行したら夜は何回したい？",
+"結婚しても夜の営みは週何回ほしい？",
+"恋人に言われて一番興奮する言葉は？",
+"失恋したら体で忘れたい派？一人で泣く派？",
+"理想の恋人の体つきは？"
+]
+};
+TOPICS.mix = TOPICS.amai.concat(TOPICS.doki, TOPICS.yoru);
+var PACK_LABEL = { amai:"甘くてえっち", doki:"夜の本音", yoru:"欲望全開", mix:"全部ミックス" };
+var PACK_KEYS = ["amai","doki","yoru","mix"];
+var ROUND_OPTIONS = [5,8,10,20];
+var TIME_LIMIT = 90;
+
+/* ひとり用：相手の答えの分布（答え, 重み） */
+var SOLO_TOPICS = [
+{ q:"好きな体位といえば？", a:[["正常位",40],["バック",30],["騎乗位",20],["側位",10]] },
+{ q:"前戯でいちばんしてほしいことは？", a:[["キス",35],["耳を舐める",25],["首筋にキス",25],["愛撫",15]] },
+{ q:"恋人に着てほしいコスプレは？", a:[["メイド",40],["ナース",25],["バニー",20],["制服",15]] },
+{ q:"ドキッとする下着の色は？", a:[["黒",45],["赤",25],["白",20],["ピンク",10]] },
+{ q:"キスマークを付けられたい場所は？", a:[["首",55],["鎖骨",25],["胸",20]] },
+{ q:"攻めたい派？攻められたい派？", a:[["攻められたい",55],["攻めたい",45]] },
+{ q:"SとM、どっち寄り？", a:[["M",55],["S",45]] },
+{ q:"ベッドに誘うときの決め台詞は？", a:[["こっちおいで",40],["一緒に寝よ",35],["今夜は帰さない",15],["おいで",10]] },
+{ q:"恋人に甘噛みされたい場所は？", a:[["首",40],["耳",30],["肩",20],["唇",10]] },
+{ q:"感じやすい場所といえば？", a:[["耳",35],["首",30],["胸",20],["太もも",15]] },
+{ q:"恋人と試してみたいプレイは？", a:[["目隠し",35],["コスプレ",30],["お風呂",20],["縛る",15]] },
+{ q:"激しいのと優しいの、どっちが好き？", a:[["優しい",55],["激しい",45]] },
+{ q:"朝エッチはあり派？なし派？", a:[["あり",60],["なし",40]] },
+{ q:"性癖といえば？", a:[["首筋",30],["制服",25],["眼鏡",20],["匂い",25]] },
+{ q:"浮気の境界線はどこから？", a:[["キス",45],["二人で食事",25],["手を繋ぐ",20],["エッチ",10]] },
+{ q:"セフレはあり派？なし派？", a:[["なし",60],["あり",40]] },
+{ q:"恋人に言われて一番興奮する言葉は？", a:[["大好き",35],["かわいい",25],["欲しい",25],["気持ちいい",15]] },
+{ q:"理想の前戯の長さは？", a:[["15分",35],["30分",35],["5分",20],["1時間",10]] },
+{ q:"夜の営みのあと、最初にしたいことは？", a:[["抱きしめる",40],["シャワー",30],["寝る",20],["おしゃべり",10]] },
+{ q:"恋人とシャワーを浴びたらしたいことは？", a:[["背中を流す",35],["キス",30],["抱きしめる",25],["泡で遊ぶ",10]] }
+];
+var CPU_NAMES = ["もふ","ぽんた","ゆき","そら","りん"];
+
+/* ================= ユーティリティ ================= */
+function $(id){ return document.getElementById(id); }
+function esc(s){
+return String(s).replace(/[&<>"']/g, function(c){
+return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+});
+}
+function showScreen(id){
+var screens = document.querySelectorAll(".screen");
+for (var i=0;i<screens.length;i++) screens[i].classList.remove("active");
+$(id).classList.add("active");
+window.scrollTo(0,0);
+}
+function mulberry32(seed){
+var a = seed >>> 0;
+return function(){
+a |= 0; a = (a + 0x6D2B79F5) | 0;
+var t = Math.imul(a ^ (a >>> 15), 1 | a);
+t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+}
+function shuffleWith(arr, rand){
+var a = arr.slice();
+for (var i=a.length-1;i>0;i--){
+var j = Math.floor(rand()*(i+1));
+var t=a[i]; a[i]=a[j]; a[j]=t;
+}
+return a;
+}
+function copyText(text, feedbackEl, fallbackEl){
+function done(){ if (feedbackEl) feedbackEl.textContent = "コピーしたよ。チャットに貼ってね。"; }
+function fallback(){
+if (fallbackEl){
+fallbackEl.focus();
+if (fallbackEl.select) fallbackEl.select();
+try { if (document.execCommand("copy")){ done(); return; } } catch(e){}
+}
+if (feedbackEl) feedbackEl.textContent = "自動コピーができなかったので、長押し（または選択）してコピーしてね。";
+}
+if (navigator.clipboard && navigator.clipboard.writeText){
+navigator.clipboard.writeText(text).then(done, fallback);
+} else { fallback(); }
+}
+
+/* ================= 参加コード =================
+通常版と混ざらないよう、確認用の計算を変えてある */
+var CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+function checksum(body){
+var sum = 7;
+for (var j=0;j<body.length;j++) sum += CODE_ALPHABET.indexOf(body[j]) * (j+5);
+return CODE_ALPHABET[sum % 31];
+}
+function encodeRoomCode(seed, pack, rounds){
+var packIdx = PACK_KEYS.indexOf(pack);
+var effSeed = seed, roundsIdx;
+if (rounds === 20){ effSeed = seed + 300000; roundsIdx = 0; }
+else roundsIdx = ROUND_OPTIONS.indexOf(rounds);
+var n = (effSeed * 4 + packIdx) * 3 + roundsIdx;
+var chars = [];
+for (var i=0;i<5;i++){ chars.unshift(CODE_ALPHABET[n % 31]); n = Math.floor(n/31); }
+var body = chars.join("");
+return body + checksum(body);
+}
+function decodeRoomCode(raw){
+var code = String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g,"");
+code = code.replace(/O/g,"0").replace(/[IL]/g,"1");
+if (code.length !== 6) return null;
+var vals = [];
+for (var i=0;i<6;i++){
+var v = CODE_ALPHABET.indexOf(code[i]);
+if (v < 0) return null;
+vals.push(v);
+}
+if (checksum(code.slice(0,5)) !== code[5]) return null;
+var n = 0;
+for (var k=0;k<5;k++) n = n*31 + vals[k];
+var roundsIdx = n % 3; n = Math.floor(n/3);
+var packIdx = n % 4; var seed = Math.floor(n/4);
+var rounds;
+if (seed >= 300000){ seed -= 300000; rounds = 20; }
+else rounds = ROUND_OPTIONS[roundsIdx];
+return { code:code, seed:seed, pack:PACK_KEYS[packIdx], rounds:rounds };
+}
+function pickTopics(pack, rounds, seed){
+var rand = mulberry32((seed * 2654435761 + 987654321) % 4294967296);
+return shuffleWith(TOPICS[pack], rand).slice(0, rounds);
+}
+
+/* ================= 回答コード ================= */
+function b64urlEncode(str){
+var bytes = new TextEncoder().encode(str);
+var bin = "";
+bytes.forEach(function(b){ bin += String.fromCharCode(b); });
+return btoa(bin).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function b64urlDecode(s){
+var b64 = s.replace(/-/g,"+").replace(/_/g,"/");
+while (b64.length % 4) b64 += "=";
+var bin = atob(b64);
+var bytes = new Uint8Array(bin.length);
+for (var i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+return new TextDecoder().decode(bytes);
+}
+function makeAnswerCode(name, answer, roomCode, round){
+return "SXR1." + b64urlEncode([roomCode, round, name, answer].join("\t"));
+}
+function parseAnswerCodes(text){
+var found = [];
+var re = /SXR1\.[A-Za-z0-9_-]+/g;
+var m;
+while ((m = re.exec(text)) !== null){
+try {
+var parts = b64urlDecode(m[0].slice(5)).split("\t");
+if (parts.length === 4 && parts[2] && parts[3]){
+found.push({ room:parts[0], round:parseInt(parts[1],10), name:parts[2], answer:parts[3] });
+}
+} catch(e){}
+}
+return found;
+}
+
+/* ================= 答えの表記ゆれ吸収 ================= */
+function normalizeAnswer(s){
+var t = String(s).normalize("NFKC").trim().toLowerCase();
+t = t.replace(/[\s　]+/g,"");
+t = t.replace(/[、。・,.!！?？「」『』（）()\[\]〜~…'"“”‘’]/g,"");
+t = t.replace(/[ァ-ヶ]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0x60); });
+var small = {"ぁ":"あ","ぃ":"い","ぅ":"う","ぇ":"え","ぉ":"お","っ":"つ","ゃ":"や","ゅ":"ゆ","ょ":"よ","ゎ":"わ"};
+t = t.replace(/[ぁぃぅぇぉっゃゅょゎ]/g, function(c){ return small[c]; });
+t = t.replace(/ー/g,"");
+return t;
+}
+
+/* ================= 状態 ================= */
+var state = {
+mode:null, name:"", roomCode:"", pack:"amai", rounds:5, seed:0,
+topics:[], roundIdx:0, myAnswer:"", answerCode:"",
+scores:{}, roundScores:{}, groups:[], mergeSel:null, soloOrder:[]
+};
+var setup = { pack:"amai", rounds:5, soloRounds:5 };
+
+/* ================= タイマー ================= */
+var timer = { left:TIME_LIMIT, id:null, running:false };
+function timerRender(){
+$("timer-num").textContent = timer.left;
+var fill = $("timer-fill");
+fill.style.width = (timer.left/TIME_LIMIT*100) + "%";
+fill.classList.toggle("low", timer.left <= 15);
+$("btn-timer-toggle").textContent = timer.running ? "一時停止" : "再開";
+}
+function timerStop(){
+if (timer.id) clearInterval(timer.id);
+timer.id = null; timer.running = false;
+}
+function timerStart(){
+timerStop();
+timer.running = true;
+timer.id = setInterval(function(){
+timer.left--;
+if (timer.left <= 0){
+timer.left = 0;
+timerStop();
+$("timer-done").textContent = "時間だよ。答えを決めて確定してね。";
+}
+timerRender();
+}, 1000);
+timerRender();
+}
+function timerReset(){
+timerStop();
+timer.left = TIME_LIMIT;
+$("timer-done").textContent = "";
+timerStart();
+}
+$("btn-timer-toggle").addEventListener("click", function(){
+if (timer.running){ timerStop(); timerRender(); }
+else if (timer.left > 0){ timerStart(); }
+});
+
+/* ================= 画面遷移 ================= */
+$("btn-age-ok").addEventListener("click", function(){ showScreen("screen-home"); });
+$("btn-go-host").addEventListener("click", function(){ showScreen("screen-host"); });
+$("btn-go-join").addEventListener("click", function(){ showScreen("screen-join"); });
+$("btn-go-solo").addEventListener("click", function(){ showScreen("screen-solo-setup"); });
+document.querySelectorAll("[data-back]").forEach(function(btn){
+btn.addEventListener("click", function(){ timerStop(); showScreen("screen-home"); });
+});
+$("btn-final-home").addEventListener("click", function(){ showScreen("screen-home"); });
+
+/* ================= 部屋を作る ================= */
+function segWire(containerId, attr, onPick){
+var box = $(containerId);
+box.querySelectorAll("button").forEach(function(btn){
+btn.addEventListener("click", function(){
+box.querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed","false"); });
+btn.setAttribute("aria-pressed","true");
+onPick(btn.getAttribute(attr));
+});
+});
+}
+segWire("host-pack","data-pack",function(v){ setup.pack = v; });
+segWire("host-rounds","data-rounds",function(v){ setup.rounds = parseInt(v,10); });
+segWire("solo-rounds","data-rounds",function(v){ setup.soloRounds = parseInt(v,10); });
+
+$("btn-create-room").addEventListener("click", function(){
+state.seed = Math.floor(Math.random() * 200000);
+state.pack = setup.pack;
+state.rounds = setup.rounds;
+state.roomCode = encodeRoomCode(state.seed, state.pack, state.rounds);
+$("room-code-display").textContent = state.roomCode;
+$("invite-text").value =
+"シンクロアンサーゲームR20で遊ぼう！（20歳以上限定だよ）\n" +
+"参加コード：" + state.roomCode + "（" + PACK_LABEL[state.pack] + "・全" + state.rounds + "問）\n" +
+"リンクを開いて「参加コードで入る」からコードと名前を入れてね。\n" +
+"お題に答えたら回答コードをこのチャットに貼ってね。みんなと同じ答えを狙うゲームだよ。";
+$("invite-feedback").textContent = "";
+$("host-invite").classList.remove("hidden");
+$("host-invite").scrollIntoView({ behavior:"smooth", block:"start" });
+});
+$("btn-copy-invite").addEventListener("click", function(){
+copyText($("invite-text").value, $("invite-feedback"), $("invite-text"));
+});
+$("btn-host-start").addEventListener("click", function(){
+var name = $("host-name").value.trim();
+if (!state.roomCode){ $("host-error").textContent = "先に参加コードを作ってね。"; return; }
+if (!name){ $("host-error").textContent = "名前を入れてね。"; $("host-name").focus(); return; }
+$("host-error").textContent = "";
+state.mode = "host"; state.name = name;
+startGame(pickTopics(state.pack, state.rounds, state.seed));
+});
+
+/* ================= 参加する ================= */
+$("btn-join-start").addEventListener("click", function(){
+var decoded = decodeRoomCode($("join-code").value);
+var name = $("join-name").value.trim();
+if (!decoded){
+$("join-error").textContent = "コードが読めなかったよ。R20版の6文字コードをそのまま入れてみてね。";
+$("join-code").focus(); return;
+}
+if (!name){ $("join-error").textContent = "名前を入れてね。"; $("join-name").focus(); return; }
+$("join-error").textContent = "";
+state.mode = "join"; state.name = name;
+state.roomCode = decoded.code; state.pack = decoded.pack;
+state.rounds = decoded.rounds; state.seed = decoded.seed;
+startGame(pickTopics(state.pack, state.rounds, state.seed));
+});
+
+/* ================= ひとりで試す ================= */
+$("btn-solo-start").addEventListener("click", function(){
+state.mode = "solo";
+state.name = $("solo-name").value.trim() || "あなた";
+state.roomCode = "";
+state.rounds = setup.soloRounds;
+var rand = mulberry32(Math.floor(Math.random()*4294967296));
+state.soloOrder = shuffleWith(SOLO_TOPICS, rand).slice(0, state.rounds);
+startGame(state.soloOrder.map(function(t){ return t.q; }));
+});
+function cpuAnswer(topic){
+var total = 0, i;
+for (i=0;i<topic.a.length;i++) total += topic.a[i][1];
+var r = Math.random() * total;
+for (i=0;i<topic.a.length;i++){
+r -= topic.a[i][1];
+if (r <= 0) return topic.a[i][0];
+}
+return topic.a[0][0];
+}
+
+/* ================= ゲーム進行 ================= */
+function startGame(topics){
+state.topics = topics;
+state.roundIdx = 0;
+state.scores = {};
+state.roundScores = {};
+showScreen("screen-play");
+renderRound();
+}
+function renderRound(){
+var n = state.roundIdx + 1;
+$("round-now").textContent = "第" + n + "問";
+$("round-of").textContent = "/ 全" + state.rounds + "問";
+$("room-tag").innerHTML = state.mode === "solo"
+? "ひとりで試す（相手5人）"
+: "参加コード <b>" + esc(state.roomCode) + "</b>・" + esc(PACK_LABEL[state.pack]);
+var dots = "";
+for (var i=0;i<state.rounds;i++){
+var cls = i < state.roundIdx ? "done" : (i === state.roundIdx ? "now" : "");
+dots += '<span class="' + cls + '"></span>';
+}
+$("round-dots").innerHTML = dots;
+$("round-dots").className = "dots" + (state.rounds > 10 ? " many" : "");
+$("topic-text").textContent = state.topics[state.roundIdx];
+$("lock-note").textContent = state.mode === "solo"
+? "確定すると、5人の相手の答えと一緒に結果が発表されるよ。"
+: "確定すると答えは伏せられて、チャット用の回答コードが出るよ。";
+
+state.myAnswer = ""; state.answerCode = "";
+state.groups = []; state.mergeSel = null;
+$("answer-input").value = "";
+$("answer-error").textContent = "";
+$("tally-input").value = "";
+$("tally-error").textContent = "";
+$("answer-area").classList.remove("hidden");
+$("timer-row").classList.remove("hidden");
+$("timer-done").classList.remove("hidden");
+$("locked-area").classList.add("hidden");
+$("result-area").classList.add("hidden");
+$("peek-text").classList.add("hidden");
+$("answer-code-feedback").textContent = "";
+$("summary-feedback").textContent = "";
+timerReset();
+}
+
+$("btn-lock-answer").addEventListener("click", function(){
+var answer = $("answer-input").value.trim();
+if (!answer){
+$("answer-error").textContent = "答えを書いてね。思いつかないときは、いちばん最初に浮かんだものでOK。";
+$("answer-input").focus(); return;
+}
+$("answer-error").textContent = "";
+state.myAnswer = answer;
+$("timer-row").classList.add("hidden");
+$("timer-done").classList.add("hidden");
+timerStop(); timerRender();
+$("answer-area").classList.add("hidden");
+
+if (state.mode === "solo"){
+var entries = [{ name:state.name, answer:answer }];
+var topic = state.soloOrder[state.roundIdx];
+CPU_NAMES.forEach(function(cpu){
+entries.push({ name:cpu, answer:cpuAnswer(topic) });
+});
+buildGroups(entries);
+applyRoundScores();
+renderResult(false);
+} else {
+state.answerCode = makeAnswerCode(state.name, answer, state.roomCode, state.roundIdx + 1);
+$("answer-code-box").textContent = state.answerCode;
+$("locked-area").classList.remove("hidden");
+$("locked-area").scrollIntoView({ behavior:"smooth", block:"start" });
+}
+});
+$("answer-input").addEventListener("keydown", function(e){
+if (e.key === "Enter"){ e.preventDefault(); $("btn-lock-answer").click(); }
+});
+$("btn-peek").addEventListener("click", function(){
+var el = $("peek-text");
+el.textContent = "あなたの答え：「" + state.myAnswer + "」";
+el.classList.toggle("hidden");
+});
+$("btn-copy-answer-code").addEventListener("click", function(){
+var box = $("answer-code-box");
+var range = document.createRange();
+range.selectNodeContents(box);
+var sel = window.getSelection();
+sel.removeAllRanges(); sel.addRange(range);
+copyText(state.answerCode, $("answer-code-feedback"), null);
+});
+
+/* ================= 集計 ================= */
+$("btn-tally").addEventListener("click", function(){
+var parsed = parseAnswerCodes($("tally-input").value);
+var round = state.roundIdx + 1;
+var valid = [], otherRoom = 0, otherRound = 0;
+parsed.forEach(function(p){
+if (p.room !== state.roomCode) otherRoom++;
+else if (p.round !== round) otherRound++;
+else valid.push(p);
+});
+var byName = {};
+valid.forEach(function(p){ byName[p.name] = p; });
+var entries = Object.keys(byName).map(function(k){
+return { name:byName[k].name, answer:byName[k].answer };
+});
+if (entries.length < 2){
+var msg = "この問題の回答コードが" + entries.length + "人分しか見つからなかったよ。";
+if (otherRound > 0) msg += " 別の問題のコードが" + otherRound + "個混ざっているみたい。";
+if (otherRoom > 0) msg += " 別の部屋のコードが" + otherRoom + "個混ざっているみたい。";
+msg += " 全員のコードをまとめて貼ってみてね（自分の分も忘れずに）。";
+$("tally-error").textContent = msg;
+return;
+}
+$("tally-error").textContent = "";
+buildGroups(entries);
+applyRoundScores();
+renderResult(true);
+});
+
+function buildGroups(entries){
+var map = {}, order = [];
+entries.forEach(function(e){
+var key = normalizeAnswer(e.answer) || e.answer;
+if (!map[key]){ map[key] = { key:key, forms:{}, members:[] }; order.push(key); }
+map[key].members.push(e.name);
+map[key].forms[e.answer] = (map[key].forms[e.answer] || 0) + 1;
+});
+state.groups = order.map(function(key){
+var g = map[key];
+var bestForm = Object.keys(g.forms).sort(function(a,b){ return g.forms[b]-g.forms[a]; })[0];
+return { answer:bestForm, members:g.members };
+});
+sortGroups();
+state.mergeSel = null;
+}
+function sortGroups(){
+state.groups.sort(function(a,b){
+if (b.members.length !== a.members.length) return b.members.length - a.members.length;
+return a.answer < b.answer ? -1 : 1;
+});
+}
+function groupPoints(group, total){
+if (group.members.length < 2) return 0;
+var pts = (group.members.length - 1) * 10;
+if (group.members.length === total && total >= 3) pts += 30;
+return pts;
+}
+function totalPeople(){
+return state.groups.reduce(function(s,g){ return s + g.members.length; }, 0);
+}
+function applyRoundScores(){
+var round = state.roundIdx + 1;
+var prev = state.roundScores[round] || {};
+Object.keys(prev).forEach(function(name){
+state.scores[name] = (state.scores[name] || 0) - prev[name];
+});
+var total = totalPeople();
+var cur = {};
+state.groups.forEach(function(g){
+var pts = groupPoints(g, total);
+g.members.forEach(function(name){ cur[name] = pts; });
+});
+Object.keys(cur).forEach(function(name){
+state.scores[name] = (state.scores[name] || 0) + cur[name];
+});
+state.roundScores[round] = cur;
+}
+function mergeGroup(idx){
+if (state.mergeSel === null){ state.mergeSel = idx; renderResult(state.mode !== "solo"); return; }
+if (state.mergeSel === idx){ state.mergeSel = null; renderResult(state.mode !== "solo"); return; }
+var a = state.groups[state.mergeSel], b = state.groups[idx];
+a.members = a.members.concat(b.members);
+if (b.answer.length < a.answer.length) a.answer = b.answer;
+state.groups.splice(idx, 1);
+state.mergeSel = null;
+sortGroups();
+applyRoundScores();
+renderResult(state.mode !== "solo");
+}
+
+function sortedScores(){
+return Object.keys(state.scores).map(function(name){
+return { name:name, score:state.scores[name] };
+}).sort(function(a,b){
+if (b.score !== a.score) return b.score - a.score;
+return a.name < b.name ? -1 : 1;
+});
+}
+function renderRanking(el){
+var list = sortedScores();
+var html = "";
+var rank = 0, prevScore = null;
+list.forEach(function(p, i){
+if (p.score !== prevScore){ rank = i + 1; prevScore = p.score; }
+html += '<li class="' + (rank === 1 ? "first" : "") + '">'
++ '<span class="rank">' + rank + '</span>'
++ '<span class="who">' + esc(p.name)
++ (p.name === state.name && state.mode !== "solo" ? '<span class="you">あなた</span>' : "")
++ (p.name === state.name && state.mode === "solo" ? '<span class="you">あなた</span>' : "")
++ '</span>'
++ '<span class="pts">' + p.score + '<small>点</small></span></li>';
+});
+el.innerHTML = html;
+}
+function buildSummary(){
+var total = totalPeople();
+var lines = [];
+lines.push("🌙 シンクロアンサーゲームR20 第" + (state.roundIdx+1) + "問の結果（" + total + "人）");
+lines.push("お題：" + state.topics[state.roundIdx]);
+state.groups.forEach(function(g){
+var pts = groupPoints(g, total);
+lines.push("「" + g.answer + "」" + g.members.length + "人被り（+" + pts + "点）：" + g.members.join("、"));
+});
+lines.push("— 今の順位 —");
+sortedScores().forEach(function(p, i){
+lines.push((i+1) + "位 " + p.name + " " + p.score + "点");
+});
+return lines.join("\n");
+}
+
+function renderResult(withSummary){
+var total = totalPeople();
+var round = state.roundIdx + 1;
+$("result-title").textContent = "第" + round + "問の結果（" + total + "人）";
+var allMatch = state.groups.length === 1 && total >= 3;
+$("all-match-banner").innerHTML = allMatch
+? '<div class="all-match">全員一致！ みんなの心がひとつになったね（ボーナス+30点）</div>'
+: "";
+var maxCount = state.groups.length ? state.groups[0].members.length : 1;
+var html = "";
+state.groups.forEach(function(g, idx){
+var pts = groupPoints(g, total);
+var cls = "group" + (g.members.length === maxCount && g.members.length >= 2 ? " top" : "")
++ (g.members.length < 2 ? " solo" : "")
++ (state.mergeSel === idx ? " selected" : "");
+html += '<div class="' + cls + '">'
++ '<div class="group-head">'
++ '<span class="group-answer">「' + esc(g.answer) + '」</span>'
++ '<span class="group-count">' + g.members.length + '人被り</span>'
++ '<span class="group-points">' + (pts > 0 ? "+" + pts + "点" : "0点") + '</span>'
++ '</div>'
++ '<div class="group-members">' + g.members.map(esc).join("、") + '</div>'
++ '<div class="group-bar"><i style="width:' + Math.round(g.members.length/total*100) + '%"></i></div>'
++ (state.mode !== "solo" && state.groups.length > 1
+? '<button type="button" class="merge-btn" data-merge="' + idx + '">'
++ (state.mergeSel === idx ? "選択中…もう1つ選んでね" : "同じ意味の答えとまとめる") + '</button>'
+: "")
++ '</div>';
+});
+$("group-list").innerHTML = html;
+$("merge-note").classList.toggle("hidden", state.mode === "solo" || state.groups.length <= 1);
+$("group-list").querySelectorAll("[data-merge]").forEach(function(btn){
+btn.addEventListener("click", function(){
+mergeGroup(parseInt(btn.getAttribute("data-merge"),10));
+});
+});
+renderRanking($("ranking-list"));
+if (withSummary){
+$("summary-area").classList.remove("hidden");
+$("summary-text").value = buildSummary();
+} else {
+$("summary-area").classList.add("hidden");
+}
+$("btn-next-round").textContent =
+state.roundIdx + 1 >= state.rounds ? "最終結果を見る" : "次のお題へ";
+$("locked-area").classList.add("hidden");
+$("result-area").classList.remove("hidden");
+$("result-area").scrollIntoView({ behavior:"smooth", block:"start" });
+}
+$("btn-copy-summary").addEventListener("click", function(){
+copyText($("summary-text").value, $("summary-feedback"), $("summary-text"));
+});
+
+$("btn-next-round").addEventListener("click", function(){
+if (state.roundIdx + 1 >= state.rounds){ renderFinal(); return; }
+state.roundIdx++;
+renderRound();
+});
+
+function renderFinal(){
+var list = sortedScores();
+var top = list[0];
+var tied = list.filter(function(p){ return top && p.score === top.score; });
+$("champion-name").textContent = tied.map(function(p){ return p.name; }).join(" と ");
+$("champion-sub").textContent = top
+? top.score + "点で優勝！ みんなの気持ちをいちばん読めたね。"
+: "";
+renderRanking($("final-ranking"));
+var lines = [];
+lines.push("🌙 シンクロアンサーゲームR20 最終結果（全" + state.rounds + "問）");
+list.forEach(function(p, i){
+lines.push((i+1) + "位 " + p.name + " " + p.score + "点");
+});
+if (top) lines.push("優勝は " + tied.map(function(p){ return p.name; }).join(" と ") + "！ おめでとう🎉");
+$("final-summary-text").value = lines.join("\n");
+$("final-feedback").textContent = "";
+$("final-summary-area").classList.toggle("hidden", state.mode === "solo");
+timerStop();
+showScreen("screen-final");
+}
+$("btn-copy-final").addEventListener("click", function(){
+copyText($("final-summary-text").value, $("final-feedback"), $("final-summary-text"));
+});
+$("btn-again").addEventListener("click", function(){
+if (state.mode === "solo"){
+var rand = mulberry32(Math.floor(Math.random()*4294967296));
+state.soloOrder = shuffleWith(SOLO_TOPICS, rand).slice(0, state.rounds);
+startGame(state.soloOrder.map(function(t){ return t.q; }));
+} else {
+state.seed = Math.floor(Math.random() * 200000);
+state.roomCode = encodeRoomCode(state.seed, state.pack, state.rounds);
+showScreen("screen-host");
+$("room-code-display").textContent = state.roomCode;
+$("invite-text").value =
+"シンクロアンサーゲームR20で遊ぼう！（20歳以上限定だよ）\n" +
+"参加コード：" + state.roomCode + "（" + PACK_LABEL[state.pack] + "・全" + state.rounds + "問）\n" +
+"リンクを開いて「参加コードで入る」からコードと名前を入れてね。\n" +
+"お題に答えたら回答コードをこのチャットに貼ってね。みんなと同じ答えを狙うゲームだよ。";
+$("host-invite").classList.remove("hidden");
+}
+});
+</script>
+</body>
+</html>
