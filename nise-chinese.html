@@ -126,6 +126,12 @@
   }
   .pill b{ color:var(--gold); font-size:16px; }
   .pill.streak b{ color:#ff9d7a; }
+  .retire-btn{
+    border:1.5px solid rgba(224,104,90,.65); background:transparent;
+    color:#ffb3a6; border-radius:999px; padding:5px 14px;
+    font-size:13.5px; font-weight:700; min-height:36px;
+  }
+  .retire-btn:hover{ background:rgba(199,62,46,.18); color:#fff; }
   .progress{ height:8px; border-radius:999px; background:rgba(255,255,255,.1); margin:14px 0 20px; overflow:hidden; }
   .progress i{
     display:block; height:100%; width:0; border-radius:999px;
@@ -260,7 +266,14 @@
   .result .score-big small{ font-size:.42em; color:rgba(247,241,227,.65); font-weight:700; }
   .result .rank-name{ font-size:clamp(22px,6vw,30px); font-weight:800; color:var(--gold); margin:8px 0 0; letter-spacing:.05em; }
   .result .rank-msg{ color:rgba(247,241,227,.85); line-height:1.9; font-size:15.5px; max-width:520px; margin:14px auto 0; }
-  .stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; max-width:560px; margin:26px auto 0; }
+  .stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; max-width:620px; margin:26px auto 0; }
+  @media (max-width:560px){ .stats{ grid-template-columns:repeat(2,1fr); } }
+  .retire-badge{
+    display:inline-block; margin:0 0 14px; padding:6px 18px; border-radius:999px;
+    border:1.5px solid rgba(224,104,90,.7); color:#ffb3a6;
+    font-size:14px; font-weight:800; letter-spacing:.18em;
+  }
+  .review-note{ color:rgba(247,241,227,.6); font-size:13.5px; line-height:1.7; margin:-6px 0 14px; }
   .stat{ background:var(--card); border:1px solid var(--line); border-radius:15px; padding:15px 8px; }
   .stat .v{ font-size:25px; font-weight:800; }
   .stat .k{ font-size:12px; color:rgba(247,241,227,.65); margin-top:3px; letter-spacing:.08em; }
@@ -289,6 +302,31 @@
   .review-item .rfake{ font-weight:800; font-size:18px; letter-spacing:.1em; }
   .review-item .rmean{ color:rgba(247,241,227,.8); font-size:14px; line-height:1.65; margin-top:2px; }
   .review-item .rcat{ color:var(--gold); font-size:12px; font-weight:700; letter-spacing:.1em; }
+  .modal-overlay{
+    position:fixed; inset:0; z-index:10; display:grid; place-items:center;
+    background:rgba(5,10,15,.72); padding:20px;
+    padding-bottom:max(20px, env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .modal-card{
+    width:min(420px,100%); background:var(--paper); color:var(--ink);
+    border-radius:20px; padding:26px 24px 22px; text-align:center;
+    box-shadow:0 24px 56px rgba(0,0,0,.5); animation:pop .25s ease;
+  }
+  @media (prefers-reduced-motion:reduce){ .modal-card{ animation:none; } }
+  .modal-card h2{ margin:0 0 12px; font-size:21px; letter-spacing:.04em; }
+  .modal-card p{ margin:0; font-size:15px; line-height:1.85; color:#3d4c59; }
+  .modal-card .modal-sub{ margin-top:8px; font-size:13.5px; color:var(--ink-soft); }
+  .modal-actions{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:22px; }
+  .modal-cancel{
+    background:transparent; color:var(--ink); border:1.5px solid #cfc0a0;
+    border-radius:13px; padding:14px 10px; font-size:15.5px; font-weight:700;
+  }
+  .modal-cancel:hover{ border-color:var(--ink-soft); }
+  .modal-confirm{
+    background:linear-gradient(180deg,#d84a37,var(--red-dark)); color:#fff; border:0;
+    border-radius:13px; padding:14px 10px; font-size:15.5px; font-weight:800;
+    box-shadow:0 10px 22px rgba(199,62,46,.35);
+  }
   .toast{
     position:fixed; left:50%; bottom:calc(26px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     transform:translate(-50%,16px); z-index:5;
@@ -326,15 +364,15 @@
     <div class="howto">
       <div><span class="num">1</span><span>漢字だけの文が表示されます。助詞も送り仮名もありません。</span></div>
       <div><span class="num">2</span><span>読み解いた意味を、自分の言葉で入力して答えます。言い回しは自由、核になる言葉が入っていれば正解です。</span></div>
-      <div><span class="num">3</span><span>部分的に合っていれば「惜しい」で部分点。判定に納得いかなければ「合ってた」ボタンで自己申告もできます。全20問、最後に解読者ランクが決まります。</span></div>
+      <div><span class="num">3</span><span>部分的に合っていれば「惜しい」で部分点。判定に納得いかなければ「合ってた」ボタンで自己申告もできます。全60問からランダムに20問出題され、最後に解読者ランクが決まります。</span></div>
     </div>
 
     <div class="cats" aria-label="出題ジャンル">
-      <span>日常会話</span><span>食べ物</span><span>恋愛</span><span>仕事</span><span>旅行</span><span>友情</span><span>猫</span>
+      <span>日常会話</span><span>食べ物</span><span>恋愛</span><span>仕事</span><span>旅行</span><span>友情</span><span>家族</span><span>趣味</span><span>季節</span><span>猫</span>
     </div>
 
     <button class="big-btn" id="btn-start" type="button">解読をはじめる</button>
-    <p class="note">全20問・入力回答／中国語の知識は不要です</p>
+    <p class="note">全60問から20問出題・入力回答・組み合わせと順番は毎回ランダム／中国語の知識は不要です</p>
   </section>
 
   <!-- ===== QUIZ ===== -->
@@ -344,6 +382,7 @@
       <span class="spacer"></span>
       <span class="pill streak hidden" id="pill-streak">連続正解 <b id="streak-num">0</b></span>
       <span class="pill">スコア <b id="score-num">0</b></span>
+      <button class="retire-btn" id="btn-retire" type="button">途中リタイア</button>
     </div>
     <div class="progress" aria-hidden="true"><i id="progress-bar"></i></div>
 
@@ -395,12 +434,14 @@
 
   <!-- ===== RESULT ===== -->
   <section id="screen-result" class="hidden result" aria-label="結果">
+    <p class="retire-badge hidden" id="retire-badge">途中リタイア</p>
     <div class="rank-seal" id="rank-seal">解読者</div>
-    <p class="score-big"><span id="final-score">0</span><small> / 20点</small></p>
+    <p class="score-big"><span id="final-score">0</span><small id="final-total"> / 20点</small></p>
     <p class="rank-name" id="rank-name"></p>
     <p class="rank-msg" id="rank-msg"></p>
 
     <div class="stats">
+      <div class="stat"><div class="v" id="stat-answered">0 / 20</div><div class="k">答えた問題</div></div>
       <div class="stat"><div class="v" id="stat-rate">0%</div><div class="k">正答率</div></div>
       <div class="stat"><div class="v" id="stat-streak">0</div><div class="k">最大連続正解</div></div>
       <div class="stat"><div class="v" id="stat-miss">0</div><div class="k">解読失敗</div></div>
@@ -410,15 +451,27 @@
       <button class="big-btn" id="btn-retry" type="button" style="margin-top:0">もう一度挑戦する</button>
       <button class="ghost-btn" id="btn-copy" type="button">結果をコピーする</button>
     </div>
-    <p class="note">もう一度挑戦すると、問題の順番がシャッフルされます。「惜しい」は0.5点です。</p>
+    <p class="note" id="result-note">もう一度挑戦すると、全60問から別の組み合わせ・順番で20問が出題されます。「惜しい」は0.5点です。</p>
 
     <div class="review">
-      <h3>全20問の振り返り</h3>
+      <h3 id="review-title">出題された20問の振り返り</h3>
+      <p class="review-note hidden" id="review-note"></p>
       <div id="review-list"></div>
     </div>
   </section>
 
 </main>
+<div class="modal-overlay hidden" id="retire-modal" role="dialog" aria-modal="true" aria-labelledby="retire-title">
+  <div class="modal-card">
+    <h2 id="retire-title">途中リタイアしますか？</h2>
+    <p id="retire-summary"></p>
+    <p class="modal-sub">未回答の問題は振り返りに含まれません。ランクは答えた分で判定します。</p>
+    <div class="modal-actions">
+      <button class="modal-cancel" id="btn-retire-cancel" type="button">続ける</button>
+      <button class="modal-confirm" id="btn-retire-confirm" type="button">リタイアする</button>
+    </div>
+  </div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -499,10 +552,170 @@ var QUESTIONS = [
     answer:"君が隣にいると、世界が優しく見える",
     parts:[["君隣居","君が隣にいる"],["世界","世界が"],["優見","優しく見える"]],
     tip:"「居」は「いる」。「優見」で「優しく見える」と読むのが難所でした。" },
-  { cat:"最終問題", diff:3, fake:"言葉違心通嬉",
+  { cat:"気持ち", diff:3, fake:"言葉違心通嬉",
     answer:"言葉が違っても、心が通じるのが嬉しい",
     parts:[["言葉違","言葉が違っても"],["心通","心が通じる"],["嬉","嬉しい"]],
-    tip:"似非中国語の真髄。言葉が違っても、漢字の心は通じます。" }
+    tip:"似非中国語の真髄。言葉が違っても、漢字の心は通じます。" },
+  { cat:"日常", diff:1, fake:"朝目覚窓開空青清々",
+    answer:"朝目覚めて窓を開けたら、空が青くて清々しい",
+    parts:[["朝目覚","朝目覚めて"],["窓開","窓を開ける"],["空青","空が青い"],["清々","清々しい"]],
+    tip:"出来事が起きた順に漢字が並びます。「清々」はそのまま清々しい。" },
+  { cat:"日常", diff:2, fake:"洗濯物干風強飛心配",
+    answer:"洗濯物を干したけど、風が強くて飛ばないか心配",
+    parts:[["洗濯物干","洗濯物を干す"],["風強","風が強い"],["飛心配","飛ばないか心配"]],
+    tip:"「飛心配」は「飛ぶのが心配」。心配の対象が前に置かれています。" },
+  { cat:"食べ物", diff:1, fake:"朝飯味噌汁温体温",
+    answer:"朝ご飯の味噌汁が温かくて、体が温まる",
+    parts:[["朝飯","朝ご飯"],["味噌汁温","味噌汁が温かい"],["体温","体が温まる"]],
+    tip:"「温」が二回出てきます。前は「温かい」、後は「温まる」と読み分けます。" },
+  { cat:"食べ物", diff:2, fake:"寿司新鮮魚甘醤油少",
+    answer:"寿司の魚が新鮮で甘く、醤油は少しでいい",
+    parts:[["寿司","寿司"],["新鮮魚甘","魚が新鮮で甘い"],["醤油少","醤油は少し"]],
+    tip:"「少」は「少し」。量を表す漢字が最後に来て「少しでいい」になります。" },
+  { cat:"食べ物", diff:2, fake:"母手料理懐帰省食希望",
+    answer:"母の手料理が懐かしくて、帰省して食べたい",
+    parts:[["母手料理","母の手料理"],["懐","懐かしい"],["帰省食希望","帰省して食べたい"]],
+    tip:"「懐」一文字で「懐かしい」。最後の「希望」で「〜したい」に変わります。" },
+  { cat:"食べ物", diff:3, fake:"辛鍋皆汗笑食続",
+    answer:"辛い鍋をみんなで、汗をかきながら笑って食べ続けた",
+    parts:[["辛鍋","辛い鍋"],["皆汗","みんな汗をかく"],["笑食続","笑って食べ続ける"]],
+    tip:"「続」は「続ける」。様子（汗・笑）が動詞の前に並ぶのがポイントです。" },
+  { cat:"恋愛", diff:1, fake:"君好伝勇気欲",
+    answer:"君に好きだと伝えたい、勇気が欲しい",
+    parts:[["君好伝","君に好きだと伝える"],["勇気欲","勇気が欲しい"]],
+    tip:"「欲」は「欲しい」。「伝」は「伝える」の芯だけが残っています。" },
+  { cat:"恋愛", diff:2, fake:"記念日花贈君喜顔見希望",
+    answer:"記念日に花を贈って、君の喜ぶ顔が見たい",
+    parts:[["記念日花贈","記念日に花を贈る"],["君喜顔","君の喜ぶ顔"],["見希望","見たい"]],
+    tip:"「見希望」で「見たい」。「希望」が動詞の後ろに付く形です。" },
+  { cat:"恋愛", diff:3, fake:"喧嘩後謝仲直手握",
+    answer:"喧嘩した後謝って仲直りし、手を握った",
+    parts:[["喧嘩後","喧嘩した後"],["謝仲直","謝って仲直り"],["手握","手を握る"]],
+    tip:"「仲直」は「仲直り」の芯。物語が時間順に進んでいきます。" },
+  { cat:"恋愛", diff:2, fake:"遠距離電話声聞会希望増",
+    answer:"遠距離で電話の声を聞くと、会いたい気持ちが増す",
+    parts:[["遠距離","遠距離"],["電話声聞","電話の声を聞く"],["会希望増","会いたい気持ちが増す"]],
+    tip:"「会希望」で「会いたい」。最後の「増」が気持ちの変化を表します。" },
+  { cat:"仕事", diff:1, fake:"朝礼資料準備完了安心",
+    answer:"朝礼の資料準備が完了して、安心した",
+    parts:[["朝礼資料","朝礼の資料"],["準備完了","準備が完了"],["安心","安心した"]],
+    tip:"四字熟語のような漢字の塊も、区切って読めば意味が通ります。" },
+  { cat:"仕事", diff:2, fake:"顧客感謝言葉疲吹飛",
+    answer:"顧客からの感謝の言葉で、疲れが吹き飛んだ",
+    parts:[["顧客","顧客"],["感謝言葉","感謝の言葉"],["疲吹飛","疲れが吹き飛ぶ"]],
+    tip:"「吹飛」は「吹き飛ぶ」。比喩も漢字のまま素直に読めます。" },
+  { cat:"仕事", diff:3, fake:"締切迫集中周音聞不可",
+    answer:"締切が迫って集中していて、周りの音が聞こえない",
+    parts:[["締切迫","締切が迫る"],["集中","集中している"],["周音聞不可","周りの音が聞こえない"]],
+    tip:"「聞不可」で「聞こえない」。「不可」は「できない」の合図です。" },
+  { cat:"仕事", diff:2, fake:"新人教自分学多",
+    answer:"新人に教えることで、自分も学ぶことが多い",
+    parts:[["新人教","新人に教える"],["自分学多","自分も学ぶことが多い"]],
+    tip:"「多」は「多い」。主語が「新人」から「自分」へ切り替わります。" },
+  { cat:"旅行", diff:1, fake:"電車窓山川美写真撮",
+    answer:"電車の窓から山と川が美しく、写真を撮った",
+    parts:[["電車窓","電車の窓から"],["山川美","山と川が美しい"],["写真撮","写真を撮る"]],
+    tip:"「美」は「美しい」。景色→行動の順に読んでいきます。" },
+  { cat:"旅行", diff:2, fake:"温泉入肩凝解消極楽",
+    answer:"温泉に入って肩こりが解消し、極楽だった",
+    parts:[["温泉入","温泉に入る"],["肩凝解消","肩こりが解消"],["極楽","極楽"]],
+    tip:"「肩凝」は「肩こり」。最後の「極楽」で感想がドンと来ます。" },
+  { cat:"旅行", diff:3, fake:"地図見道迷地元人助",
+    answer:"地図を見ても道に迷い、地元の人に助けられた",
+    parts:[["地図見","地図を見る"],["道迷","道に迷う"],["地元人助","地元の人に助けられる"]],
+    tip:"「助」は受け身にも読めます。文脈で「助けられた」と補います。" },
+  { cat:"旅行", diff:2, fake:"飛行機雲上夕日感動",
+    answer:"飛行機で雲の上から夕日を見て、感動した",
+    parts:[["飛行機","飛行機で"],["雲上","雲の上から"],["夕日","夕日"],["感動","感動した"]],
+    tip:"場所（雲上）→対象（夕日）→気持ち（感動）の順です。" },
+  { cat:"友情", diff:1, fake:"友誕生日皆祝笑顔満",
+    answer:"友達の誕生日をみんなで祝って、笑顔がいっぱいだった",
+    parts:[["友誕生日","友達の誕生日"],["皆祝","みんなで祝う"],["笑顔満","笑顔がいっぱい"]],
+    tip:"「満」は「満ちている・いっぱい」。「皆」は「みんな」です。" },
+  { cat:"友情", diff:2, fake:"悩相談友聞心軽",
+    answer:"悩みを相談して友達に聞いてもらうと、心が軽くなった",
+    parts:[["悩相談","悩みを相談する"],["友聞","友達に聞いてもらう"],["心軽","心が軽くなる"]],
+    tip:"「心軽」で「心が軽い」。気持ちの変化は最後に置かれがちです。" },
+  { cat:"友情", diff:3, fake:"卒業離心距離近信",
+    answer:"卒業して離れても、心の距離は近いと信じている",
+    parts:[["卒業離","卒業して離れる"],["心距離近","心の距離は近い"],["信","信じている"]],
+    tip:"「近」は「近い」。「信」一文字で「信じている」まで担います。" },
+  { cat:"家族", diff:1, fake:"祖母昔話聞時間忘",
+    answer:"祖母の昔話を聞いて、時間を忘れた",
+    parts:[["祖母昔話","祖母の昔話"],["聞","聞く"],["時間忘","時間を忘れる"]],
+    tip:"「忘」は「忘れる」。目的語（時間）が動詞の前に来ます。" },
+  { cat:"家族", diff:2, fake:"弟成長背抜驚",
+    answer:"弟が成長して背を抜かれて、驚いた",
+    parts:[["弟成長","弟が成長する"],["背抜","背を抜かれる"],["驚","驚いた"]],
+    tip:"「背抜」は「背（身長）を抜かれる」。受け身は文脈で補います。" },
+  { cat:"季節", diff:1, fake:"桜咲公園弁当食春満喫",
+    answer:"桜が咲いた公園で弁当を食べて、春を満喫した",
+    parts:[["桜咲公園","桜が咲いた公園"],["弁当食","弁当を食べる"],["春満喫","春を満喫する"]],
+    tip:"「咲」は「咲く」。場所→行動→感想の流れで読めます。" },
+  { cat:"季節", diff:2, fake:"雪積朝足跡一歩慎重歩",
+    answer:"雪が積もった朝、足跡がつく中を一歩ずつ慎重に歩いた",
+    parts:[["雪積朝","雪が積もった朝"],["足跡","足跡"],["一歩慎重歩","一歩ずつ慎重に歩く"]],
+    tip:"「積」は「積もる」。様子を表す「慎重」が動詞の前に来ます。" },
+  { cat:"季節", diff:2, fake:"夕立後虹出空見上",
+    answer:"夕立の後に虹が出て、空を見上げた",
+    parts:[["夕立後","夕立の後"],["虹出","虹が出る"],["空見上","空を見上げる"]],
+    tip:"「見上」で「見上げる」。方向を表す漢字が動詞にくっつきます。" },
+  { cat:"趣味", diff:1, fake:"読書夢中気付深夜",
+    answer:"読書に夢中で、気づいたら深夜だった",
+    parts:[["読書夢中","読書に夢中"],["気付","気づく"],["深夜","深夜"]],
+    tip:"「気付」は「気づく」の芯。時間のオチが最後に来ます。" },
+  { cat:"趣味", diff:2, fake:"写真撮散歩未知街発見",
+    answer:"写真を撮りながら散歩し、未知の街を発見した",
+    parts:[["写真撮","写真を撮る"],["散歩","散歩する"],["未知街発見","未知の街を発見する"]],
+    tip:"「未知」は「知らない・未知の」。発見の対象が前に置かれます。" },
+  { cat:"趣味", diff:3, fake:"楽器練習指痛音良嬉",
+    answer:"楽器の練習で指が痛いけど、音が良くなって嬉しい",
+    parts:[["楽器練習","楽器の練習"],["指痛","指が痛い"],["音良","音が良くなる"],["嬉","嬉しい"]],
+    tip:"「痛」と「嬉」の対比が文の山場。感情は最後に着地します。" },
+  { cat:"健康", diff:1, fake:"早寝早起体調子良",
+    answer:"早寝早起きで、体の調子がいい",
+    parts:[["早寝早起","早寝早起き"],["体調子良","体の調子がいい"]],
+    tip:"「良」は「良い」。原因→結果の二段構成です。" },
+  { cat:"健康", diff:2, fake:"病院待不安結果問題無安心",
+    answer:"病院で待つ間不安だったけど、結果は問題なくて安心した",
+    parts:[["病院待","病院で待つ"],["不安","不安"],["結果問題無","結果は問題なし"],["安心","安心した"]],
+    tip:"「無」は「ない」。「問題無」で「問題なし」と読みます。" },
+  { cat:"買い物", diff:1, fake:"新靴履歩軽快",
+    answer:"新しい靴を履いて歩くと、軽快だった",
+    parts:[["新靴","新しい靴"],["履歩","履いて歩く"],["軽快","軽快"]],
+    tip:"「新」は「新しい」。形容詞の芯だけが残るのが似非中国語流です。" },
+  { cat:"買い物", diff:3, fake:"値引待欲本売切後悔",
+    answer:"値引きを待っていたら、欲しい本が売り切れて後悔した",
+    parts:[["値引待","値引きを待つ"],["欲本","欲しい本"],["売切","売り切れる"],["後悔","後悔した"]],
+    tip:"「欲」はここでは「欲しい」。「売切」で「売り切れ」です。" },
+  { cat:"学校", diff:2, fake:"先生質問答自信付",
+    answer:"先生の質問に答えられて、自信がついた",
+    parts:[["先生質問","先生の質問"],["答","答える"],["自信付","自信がつく"]],
+    tip:"「付」は「つく」。出来事→気持ちの変化の順です。" },
+  { cat:"学校", diff:3, fake:"実験失敗原因考次成功",
+    answer:"実験に失敗し、原因を考えて次は成功した",
+    parts:[["実験失敗","実験に失敗"],["原因考","原因を考える"],["次成功","次は成功"]],
+    tip:"「考」は「考える」。失敗→考察→成功の物語になっています。" },
+  { cat:"猫", diff:1, fake:"猫窓外鳥見尻尾揺",
+    answer:"猫が窓の外の鳥を見て、尻尾を揺らしている",
+    parts:[["猫窓外鳥","猫が窓の外の鳥を"],["見","見る"],["尻尾揺","尻尾を揺らす"]],
+    tip:"「揺」は「揺らす・揺れる」。対象（鳥）が動詞の前に来ます。" },
+  { cat:"猫", diff:3, fake:"猫呼無視餌袋音走来",
+    answer:"猫を呼んでも無視するのに、餌の袋の音で走ってくる",
+    parts:[["猫呼無視","猫を呼んでも無視する"],["餌袋音","餌の袋の音"],["走来","走ってくる"]],
+    tip:"「走来」で「走ってくる」。前半と後半の落差がオチです。" },
+  { cat:"気持ち", diff:2, fake:"緊張舞台深呼吸一歩出",
+    answer:"緊張した舞台で深呼吸して、一歩踏み出した",
+    parts:[["緊張舞台","緊張した舞台"],["深呼吸","深呼吸"],["一歩出","一歩踏み出す"]],
+    tip:"「出」はここでは「踏み出す」。動作の方向を表します。" },
+  { cat:"気持ち", diff:3, fake:"失敗恥笑話変強",
+    answer:"失敗して恥ずかしかったけど、笑い話に変えて強くなった",
+    parts:[["失敗恥","失敗して恥ずかしい"],["笑話変","笑い話に変える"],["強","強くなった"]],
+    tip:"「恥」一文字で「恥ずかしい」。最後の「強」で前向きに着地します。" },
+  { cat:"日常", diff:3, fake:"何無休日茶飲心休贅沢",
+    answer:"何もしない休日に茶を飲んで心を休めるのが、最高の贅沢",
+    parts:[["何無休日","何もしない休日"],["茶飲","茶を飲む"],["心休","心を休める"],["贅沢","贅沢"]],
+    tip:"「何無」で「何もない・何もしない」。「休」は「休める」です。" }
 ];
 
 /* 判定キーワード: 問題ごとに「核になる言葉」のグループ。
@@ -527,7 +740,47 @@ var KEYS = [
   [["友達","友人","ともだち","友"],["久しぶり","ひさしぶり","久々"],["話が止まらない","話止","話が止まら","はなしがとまら","話止まら","おしゃべり"],["楽しい","楽しく","たのしい","楽し"]],
   [["残業","ざんぎょう"],["続いた","続い","つづい","続き"],["休日","休み","やすみ"],["一日寝ていたい","一日寝","いちにちね","ずっと寝","寝ていたい","寝たい","一日中寝"]],
   [["君","きみ","あなた"],["隣","となり","そば","側"],["世界","せかい"],["優しく見える","優しく見","やさしくみえ","やさしく見え","優しく感じる","優しい世界","世界が優しい"]],
-  [["言葉が違っても","言葉違","ことばがちが","言葉が違","言葉は違"],["心が通じる","心が通じ","心通","こころがつうじ","心通じ","通じ合"],["嬉しい","嬉し","うれしい","うれし","幸せ","しあわせ"]]
+  [["言葉が違っても","言葉違","ことばがちが","言葉が違","言葉は違"],["心が通じる","心が通じ","心通","こころがつうじ","心通じ","通じ合"],["嬉しい","嬉し","うれしい","うれし","幸せ","しあわせ"]],
+  [["朝目覚めて","朝起き","あさおき","朝目覚","目覚めて","めざめて","起きたら","起きて"],["窓を開け","窓開","まどをあけ","窓あけ","窓を開けた"],["空が青","空青","そらがあお","青空","あおぞら","空は青"],["清々しい","清々","すがすがしい","気持ちいい","きもちいい","爽やか","さわやか"]],
+  [["洗濯物","せんたくもの","洗濯"],["干した","干し","ほし"],["風が強","風強","かぜがつよ","強風","風つよ"],["飛ばないか心配","飛ぶ心配","飛ばされ","とばされ","飛んでい","飛ばないか","心配","しんぱい"]],
+  [["朝ご飯","朝ごはん","朝飯","あさごはん","朝食"],["味噌汁","みそ汁","みそしる"],["温かい","温かく","あたたかい","あたたかく","あったかい"],["体が温まる","体温ま","からだがあたたま","体あたたま","温まる","あたたまる"]],
+  [["寿司","すし","お寿司"],["新鮮","しんせん"],["魚が甘","魚甘","さかながあま","甘い","甘く","あまい","あまく"],["醤油は少し","醤油少し","しょうゆはすこし","しょうゆ少し","醤油少な","しょうゆ少な","少しでいい"]],
+  [["母","お母さん","母親","はは"],["手料理","てりょうり","母の料理","お母さんの料理","実家の味"],["懐かしい","懐かしく","なつかしい","なつかしく"],["帰省","きせい","実家に帰","実家へ帰","帰って食べたい","食べたい","たべたい"]],
+  [["辛い鍋","辛鍋","からいなべ","辛い","辛く","からい"],["みんな","皆","みな"],["汗","あせ"],["笑って食べ続","笑いながら食べ","笑って食べ","食べ続け","食べ続けた","食べる","食べた"]],
+  [["君","きみ","あなた"],["好き","すき"],["伝えたい","伝え","つたえたい","つたえ","言いたい","告白"],["勇気が欲しい","勇気欲","ゆうきがほしい","勇気ほしい","勇気がほしい","勇気"]],
+  [["記念日","きねんび"],["花を贈","花贈","はなをおく","花をあげ","花をプレゼント","花束"],["君の喜ぶ顔","喜ぶ顔","よろこぶかお","喜んだ顔","嬉しそうな顔","うれしそうな顔"],["見たい","みたい","見たかった"]],
+  [["喧嘩","けんか","喧嘩した"],["謝って","謝っ","あやまっ","謝罪"],["仲直り","なかなおり","仲直"],["手を握","手握","てをにぎ","手つな","手をつな"]],
+  [["遠距離","えんきょり","遠く離れ"],["電話","でんわ"],["声を聞","声聞","こえをき","声きく","声をきく"],["会いたい","あいたい","会いたさ","会いたい気持ち"]],
+  [["朝礼","ちょうれい","朝の会議"],["資料","しりょう"],["準備完了","準備が完了","準備でき","準備終わ","用意でき"],["安心","あんしん","ほっと"]],
+  [["顧客","こきゃく","お客さん","お客様","客"],["感謝の言葉","感謝言葉","かんしゃのことば","感謝","ありがとう"],["疲れが吹き飛","疲吹飛","つかれがふきと","疲れ吹き飛","疲れが消え","疲れも吹"]],
+  [["締切が迫","締切迫","しめきりがせま","締め切りが迫","締切間近","締め切り間近"],["集中","しゅうちゅう","集中して"],["周りの音","周音","まわりのおと","周囲の音"],["聞こえない","聞こえな","きこえない","聞こえません"]],
+  [["新人","しんじん","新入社員"],["教える","教え","おしえ"],["自分も学","自分学","じぶんもまな","学ぶこと","学ぶことが多","勉強になる","学び"]],
+  [["電車の窓","電車窓","でんしゃのまど","電車から","電車"],["山と川","山川","やまとかわ","山や川"],["美しい","美しく","うつくしい","きれい","綺麗"],["写真を撮","写真撮","しゃしんをと","写真とっ","写真をと"]],
+  [["温泉","おんせん"],["肩こり","肩凝","かたこり","肩のコリ"],["解消","かいしょう","ほぐれ","治っ","取れ","とれ"],["極楽","ごくらく","最高","さいこう","天国"]],
+  [["地図","ちず"],["道に迷","道迷","みちにまよ","迷っ","まよっ"],["地元の人","地元人","じもとのひと","地元の","現地の人"],["助けられ","助けてもら","たすけられ","助け","たすけ"]],
+  [["飛行機","ひこうき"],["雲の上","雲上","くものうえ"],["夕日","夕陽","ゆうひ"],["感動","かんどう"]],
+  [["友達の誕生日","友誕生日","ともだちのたんじょうび","友達","友人"],["みんなで祝","皆祝","みんなでいわ","祝っ","いわっ","お祝い"],["笑顔がいっぱい","笑顔満","えがおがいっぱい","笑顔いっぱい","笑顔に満ち","笑顔"]],
+  [["悩みを相談","悩相談","なやみをそうだん","悩み相談","相談"],["友達に聞いてもら","友聞","ともだちにきいてもら","聞いてもら","話を聞いて"],["心が軽","心軽","こころがかる","気持ちが軽","心軽く","すっきり"]],
+  [["卒業","そつぎょう"],["離れても","離れ","はなれても","離ればなれ"],["心の距離は近","心距離近","こころのきょりはちか","心の距離","距離は近い","気持ちは近"],["信じている","信じ","しんじ"]],
+  [["祖母","おばあちゃん","お婆ちゃん","そぼ"],["昔話","むかしばなし"],["聞いて","聞い","きいて","聞く"],["時間を忘れ","時間忘","じかんをわすれ","時を忘れ"]],
+  [["弟","おとうと"],["成長","せいちょう","大きくなっ"],["背を抜かれ","背抜","せをぬかれ","身長を抜かれ","背が高くなっ","抜かれ"],["驚い","驚き","おどろい","びっくり"]],
+  [["桜が咲","桜咲","さくらがさ","桜"],["公園","こうえん"],["弁当を食べ","弁当食","べんとうをたべ","お弁当","弁当"],["春を満喫","春満喫","はるをまんきつ","春満喫","満喫","まんきつ"]],
+  [["雪が積もっ","雪積","ゆきがつもっ","雪積も","積雪"],["朝","あさ"],["足跡","あしあと"],["一歩ずつ慎重に歩","一歩慎重","いっぽずつしんちょう","慎重に歩","慎重","しんちょう"]],
+  [["夕立の後","夕立後","ゆうだちのあと","夕立","ゆうだち"],["虹が出","虹出","にじがで","虹"],["空を見上げ","空見上","そらをみあげ","見上げ","みあげ"]],
+  [["読書","どくしょ","本を読"],["夢中","むちゅう","没頭"],["気づいたら","気付","きづいたら","気づくと"],["深夜","しんや","夜中","真夜中"]],
+  [["写真を撮","写真撮","しゃしんをと","写真とり"],["散歩","さんぽ"],["未知の街","未知街","みちのまち","知らない街","知らない町","新しい街"],["発見","はっけん","見つけ","みつけ"]],
+  [["楽器の練習","楽器練習","がっきのれんしゅう","楽器","練習"],["指が痛","指痛","ゆびがいた","指痛い"],["音が良くな","音良","おとがよく","音良く","上手くな","うまくな"],["嬉しい","嬉し","うれしい","うれし"]],
+  [["早寝","はやね","早く寝"],["早起き","はやおき","早く起き"],["体の調子がいい","体調子良","からだのちょうしがいい","調子がいい","調子いい","体調がいい","体調いい"]],
+  [["病院で待","病院待","びょういんでま","病院"],["不安","ふあん","心配","しんぱい"],["結果は問題な","結果問題無","けっかはもんだいな","問題なし","問題ない","異常なし","大丈夫"],["安心","あんしん","ほっと"]],
+  [["新しい靴","新靴","あたらしいくつ","新品の靴"],["履いて","履い","はいて","履く"],["歩く","歩い","あるく","歩くと"],["軽快","けいかい","軽い","軽やか","かるい","軽快だっ"]],
+  [["値引きを待","値引待","ねびきをま","セールを待","安くなるのを待","値引き"],["欲しい本","欲本","ほしいほん","欲しかった本"],["売り切れ","売切","うりきれ","売り切れた"],["後悔","こうかい","悔しい","くやしい"]],
+  [["先生の質問","先生質問","せんせいのしつもん","先生","質問"],["答えられ","答え","こたえられ","答えた"],["自信がつい","自信付","じしんがつい","自信つい","自信"]],
+  [["実験に失敗","実験失敗","じっけんにしっぱい","実験失敗","失敗"],["原因を考え","原因考","げんいんをかんがえ","原因考え"],["次は成功","次成功","つぎはせいこう","次成功","成功した","成功"]],
+  [["猫","ねこ"],["窓の外の鳥","窓外鳥","まどのそとのとり","外の鳥","鳥"],["見て","見い","みて","見つめ"],["尻尾を揺ら","尻尾揺","しっぽをゆら","尻尾揺","しっぽ揺","尾を揺"]],
+  [["猫を呼んでも無視","猫呼無視","ねこをよんでもむし","呼んでも無視","無視する","無視"],["餌の袋の音","餌袋音","えさのふくろのおと","餌の音","エサの音","ご飯の音"],["走ってくる","走来","はしってくる","走って来","駆け寄","かけよ"]],
+  [["緊張","きんちょう"],["舞台","ぶたい","ステージ"],["深呼吸","しんこきゅう"],["一歩踏み出","一歩出","いっぽふみだ","踏み出し","ふみだし"]],
+  [["失敗","しっぱい"],["恥ずかし","恥","はずかし"],["笑い話に変え","笑話変","わらいばなしにかえ","笑い話","笑って話せる"],["強くなっ","強く","つよくなっ","成長"]],
+  [["何もしない休日","何無休日","なにもしないきゅうじつ","何もしない","何もない休日","休日","休み"],["茶を飲","茶飲","ちゃをの","お茶を飲","お茶"],["心を休め","心休","こころをやすめ","心休め","休める","のんびり"],["贅沢","ぜいたく","最高","さいこう"]]
 ];
 
 var RANKS = [
@@ -544,7 +797,10 @@ var CLOSE_WORDS = ["惜しい！ 部分点","あと少し！ 部分点","半分�
 var NG_WORDS = ["残念、不正解","解読失敗……","うーん、違うみたい","読み解けなかった……"];
 
 var state = null;
-var firstPlay = true;
+/* 全60問のプールから、1回のプレイではランダムに20問出題する */
+var PER_PLAY = 20;
+/* 前回の出題（組み合わせ＋順番）。同じになったら引き直す */
+var lastOrderKey = "";
 
 function $(id){ return document.getElementById(id); }
 function formatScore(n){
@@ -560,12 +816,20 @@ function shuffle(arr){
 }
 
 function startGame(){
-  var qs = QUESTIONS.map(function(q, i){
+  var pool = QUESTIONS.map(function(q, i){
     return { q:q, qi:i };
   });
-  if (!firstPlay) qs = shuffle(qs);
-  firstPlay = false;
-  state = { qs:qs, idx:0, score:0, streak:0, maxStreak:0, answered:false, history:[] };
+  /* 全60問をシャッフルして先頭20問を出題する。初回プレイでも、もう一度挑戦でも毎回ランダムで、
+     前回と全く同じ組み合わせ・順番になったら引き直して、変わることを保証する */
+  var qs = [];
+  var orderKey = lastOrderKey;
+  for (var attempt = 0; attempt < 10 && orderKey === lastOrderKey; attempt++){
+    qs = shuffle(pool).slice(0, PER_PLAY);
+    orderKey = qs.map(function(item){ return item.qi; }).join(",");
+  }
+  lastOrderKey = orderKey;
+  state = { qs:qs, idx:0, score:0, streak:0, maxStreak:0, answered:false, history:[], retired:false };
+  $("retire-modal").classList.add("hidden");
   $("screen-start").classList.add("hidden");
   $("screen-result").classList.add("hidden");
   $("screen-quiz").classList.remove("hidden");
@@ -794,19 +1058,68 @@ function next(){
 function showResult(){
   $("screen-quiz").classList.add("hidden");
   $("screen-result").classList.remove("hidden");
+  $("retire-modal").classList.add("hidden");
   window.scrollTo(0,0);
 
-  var rank = RANKS[RANKS.length - 1];
-  for (var i = 0; i < RANKS.length; i++){
-    if (state.score >= RANKS[i].min){ rank = RANKS[i]; break; }
+  var answered = state.history.length;
+  var total = state.qs.length;
+  var retired = !!state.retired;
+  var rate = answered > 0 ? state.score / answered : 0;
+
+  var rank;
+  state.rankCapped = false;
+  if (answered === 0){
+    rank = { seal:"未\n解読", name:"判定なし",
+      msg:"まだ1問も答えていないので、ランクは判定できません。次は1問だけでも読み解いてみましょう。" };
+  } else {
+    /* リタイア時は答えた分を20問換算して暫定ランクを判定する。
+       ただし回答数が少ないうちは上位ランクに上限を付ける（1問正解で伝説級、を防ぐ） */
+    var scaled = retired ? rate * total : state.score;
+    var rankIdx = RANKS.length - 1;
+    for (var i = 0; i < RANKS.length; i++){
+      if (scaled >= RANKS[i].min){ rankIdx = i; break; }
+    }
+    if (retired){
+      var capIdx = answered < 5 ? 4 : (answered < 10 ? 3 : (answered < 15 ? 2 : 1));
+      if (rankIdx < capIdx){ rankIdx = capIdx; state.rankCapped = true; }
+    }
+    rank = RANKS[rankIdx];
   }
+
+  $("retire-badge").classList.toggle("hidden", !retired);
   $("rank-seal").innerHTML = rank.seal.replace("\n","<br />");
   $("final-score").textContent = formatScore(state.score);
-  $("rank-name").textContent = rank.name;
-  $("rank-msg").textContent = rank.msg;
-  $("stat-rate").textContent = Math.round(state.score / state.qs.length * 100) + "%";
+  $("final-total").textContent = " / " + (retired ? answered : total) + "点";
+  $("rank-name").textContent = retired && answered > 0 ? rank.name + "（暫定）" : rank.name;
+  var msg = rank.msg;
+  if (retired && answered > 0){
+    if (rate >= 1) msg = "答えた分は全問正解。最後まで解けば、伝説級も夢ではありません。";
+    msg += "（全" + total + "問中" + answered + "問回答時点の暫定ランク" +
+      (state.rankCapped ? "で、回答数が少ないため上限付き" : "") + "です）";
+  }
+  $("rank-msg").textContent = msg;
+  $("stat-answered").textContent = answered + " / " + total;
+  $("stat-rate").textContent = answered > 0 ? Math.round(rate * 100) + "%" : "—";
   $("stat-streak").textContent = state.maxStreak;
   $("stat-miss").textContent = state.history.filter(function(h){ return h.result === "ng"; }).length;
+  $("result-note").textContent = retired
+    ? "途中リタイアの結果です。もう一度挑戦すると、全60問から別の組み合わせ・順番で20問が出題されます。「惜しい」は0.5点です。"
+    : "もう一度挑戦すると、全60問から別の組み合わせ・順番で20問が出題されます。「惜しい」は0.5点です。";
+
+  $("review-title").textContent = retired
+    ? "答えた" + answered + "問の振り返り"
+    : "出題された" + total + "問の振り返り";
+  var reviewNote = $("review-note");
+  if (retired && answered === 0){
+    reviewNote.textContent = "まだ1問も答えていないので、振り返りはありません。未回答：" + total + "問";
+    reviewNote.classList.remove("hidden");
+  } else if (retired && answered < total){
+    reviewNote.textContent = "未回答の" + (total - answered) + "問は振り返りに含めていません。";
+    reviewNote.classList.remove("hidden");
+  } else {
+    reviewNote.textContent = "";
+    reviewNote.classList.add("hidden");
+  }
 
   var list = $("review-list");
   list.innerHTML = "";
@@ -828,6 +1141,28 @@ function showResult(){
   });
 
   state.rankName = rank.name;
+  state.answeredCount = answered;
+  state.rate = rate;
+}
+
+function openRetireModal(){
+  if (!state) return;
+  var answered = state.history.length;
+  var total = state.qs.length;
+  $("retire-summary").textContent = answered === 0
+    ? "まだ1問も答えていません。この時点で終了して、結果画面へ進みます。"
+    : "現在 " + answered + " / " + total + "問回答済み、スコア " + formatScore(state.score) + "点です。この時点で終了して、結果画面へ進みます。";
+  $("retire-modal").classList.remove("hidden");
+  $("btn-retire-cancel").focus();
+}
+function closeRetireModal(){
+  $("retire-modal").classList.add("hidden");
+  $("btn-retire").focus();
+}
+function confirmRetire(){
+  if (!state) return;
+  state.retired = true;
+  showResult();
 }
 
 var toastTimer = null;
@@ -840,9 +1175,13 @@ function toast(msg){
 }
 
 function copyResult(){
-  var text = "似非中国語解読ゲーム\n" +
-    formatScore(state.score) + " / 20点（正答率" + Math.round(state.score / 20 * 100) + "%）\n" +
-    "ランク：" + state.rankName + "\n" +
+  var answered = state.history.length;
+  var rateText = answered > 0 ? Math.round(state.score / answered * 100) + "%" : "—";
+  var total = state.qs.length;
+  var text = "似非中国語解読ゲーム" + (state.retired ? "（途中リタイア）" : "") + "\n" +
+    formatScore(state.score) + " / " + (state.retired ? answered : total) + "点" +
+    "（全" + QUESTIONS.length + "問から" + total + "問出題・" + answered + "問回答・正答率" + rateText + "）\n" +
+    "ランク：" + state.rankName + (state.retired && answered > 0 ? "（暫定）" : "") + "\n" +
     "最大連続正解：" + state.maxStreak + "問";
   function done(){ toast("結果をコピーしました"); }
   function fallback(){
@@ -869,6 +1208,12 @@ $("btn-next").addEventListener("click", next);
 $("btn-copy").addEventListener("click", copyResult);
 $("btn-self").addEventListener("click", selfDeclare);
 $("btn-pass").addEventListener("click", function(){ answer("", true); });
+$("btn-retire").addEventListener("click", openRetireModal);
+$("btn-retire-cancel").addEventListener("click", closeRetireModal);
+$("btn-retire-confirm").addEventListener("click", confirmRetire);
+$("retire-modal").addEventListener("click", function(e){
+  if (e.target === this) closeRetireModal();
+});
 
 $("answer-form").addEventListener("submit", function(e){
   e.preventDefault();
@@ -880,6 +1225,10 @@ $("answer-input").addEventListener("input", function(e){
 });
 
 document.addEventListener("keydown", function(e){
+  if (!$("retire-modal").classList.contains("hidden")){
+    if (e.key === "Escape") closeRetireModal();
+    return;
+  }
   if ($("screen-quiz").classList.contains("hidden")) return;
   if (!state || !state.answered) return;
   /* 回答後はEnterで次へ（ボタンにフォーカスがあるときはボタンの動作を優先） */
@@ -891,5 +1240,5 @@ document.addEventListener("keydown", function(e){
   }
 });
 </script>
-</body>
+<a href="main.html" style="position:fixed;left:14px;bottom:14px;z-index:9999;background:rgba(20,20,20,.55);color:#fff;padding:8px 14px;border-radius:999px;text-decoration:none;font-size:14px;">← Back</a></body>
 </html>
