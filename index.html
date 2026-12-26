@@ -150,6 +150,14 @@
       .icon.katakana { background: color-mix(in srgb, var(--green) 14%, transparent); color: var(--green); }
       .icon.r20 { background: color-mix(in srgb, var(--red) 14%, transparent); color: var(--red); }
       .icon.talk { background: color-mix(in srgb, var(--blue) 14%, transparent); color: var(--blue); }
+
+      .category { border: 1px solid var(--line); border-radius: 20px; background: color-mix(in srgb, var(--card) 55%, transparent); padding: 6px 14px 14px; }
+      .category summary { cursor: pointer; font-size: 1.15rem; font-weight: 900; padding: 14px 6px 8px; list-style: none; display: flex; align-items: center; gap: 10px; }
+      .category summary::-webkit-details-marker { display: none; }
+      .category summary::after { content: "▾"; margin-left: auto; color: var(--gold); transition: transform .15s ease; }
+      .category:not([open]) summary::after { transform: rotate(-90deg); }
+      .category .count { font-size: .78rem; font-weight: 700; color: var(--ink-soft); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; }
+      .category-games { display: grid; gap: 16px; margin-top: 8px; }
       .meta-note {
         margin: 14px 6px -6px;
         font-size: 0.82rem;
@@ -225,6 +233,86 @@
       </p>
 
       <nav class="games" aria-label="ゲーム一覧">
+        <details class="category">
+          <summary>人狼・推理<span class="count">4本</span></summary>
+          <div class="category-games">
+        <a class="game" href="wordwolf.html">
+          <span class="icon wordwolf" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 9h28a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H22l-9 8v-8h-3a4 4 0 0 1-4-4V13a4 4 0 0 1 4-4z" />
+              <circle cx="15" cy="21" r="1.8" fill="currentColor" stroke="none" />
+              <circle cx="24" cy="21" r="1.8" fill="currentColor" stroke="none" />
+              <circle cx="33" cy="21" r="1.8" fill="currentColor" stroke="none" />
+            </svg>
+          </span>
+          <span>
+            <h2>クリスマスワードウルフ</h2>
+            <p>みんなには同じお題、ウルフにだけ少し違うお題が配られる。会話しながら、誰がウルフか探し出そう。</p>
+            <span class="meta">
+              <span>3〜10人</span>
+              <span>相談タイマー6分</span>
+            </span>
+          </span>
+          <span class="arrow" aria-hidden="true">›</span>
+        </a>
+        <a class="game" href="https://muse.ai/s/xing-pi-ren-lang-gemu-minnadeban-yg7exvbqxsx0he/pYgG9ya1-v9B49tpf3IgwiN83XUTQ_mcm5zNJKGIXxQ">
+          <span class="icon seiheki" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M24 41S7 30.5 7 18.6C7 12.4 11.4 8 16.8 8c3 0 5.7 1.5 7.2 3.9C25.5 9.5 28.2 8 31.2 8 36.6 8 41 12.4 41 18.6 41 30.5 24 41 24 41z" />
+              <path d="M20.5 17.5a3.7 3.7 0 1 1 5.2 3.4c-1 .5-1.7 1.1-1.7 2.6" />
+              <circle cx="24" cy="28.5" r="1.7" fill="currentColor" stroke="none" />
+            </svg>
+          </span>
+          <span>
+            <h2>性癖人狼ゲーム</h2>
+            <p>お題に沿って全員が性癖を書き、ランダムに選ばれた1つだけが匿名で発表される。誰の性癖かを相談して当てよう。人狼だけ嘘をついてもOK。</p>
+            <span class="meta">
+              <span>3〜10人</span>
+              <span>相談5〜10分</span>
+            </span>
+          </span>
+          <span class="arrow" aria-hidden="true">›</span>
+        </a>
+        <a class="game" href="memory-wolf.html">
+          <span class="icon wolf" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M33 6a17 17 0 1 0 9 26A19 19 0 0 1 33 6z" />
+              <path d="M36 10l1 2.6L39.6 13.6 37 14.6 36 17.2 35 14.6 32.4 13.6 35 12.6z" />
+            </svg>
+          </span>
+          <span>
+            <h2>思い出人狼ゲーム</h2>
+            <p>お題に沿って書いた思い出が匿名で発表される。誰の思い出かを相談して当てよう。人狼は嘘をついてもOK。</p>
+            <span class="meta">
+              <span>3〜10人</span>
+              <span>相談10〜15分</span>
+            </span>
+          </span>
+          <span class="arrow" aria-hidden="true">›</span>
+        </a>
+        <a class="game" href="https://muse.ai/s/wang-xiang-ben-yin-ren-lang-74b654da-xme7f61xpxbxvpw/DoU3Y3bv6IQ6Lm1yqy6VwDC_n2EIa7-ISYWXADIvZRI">
+          <span class="icon wolf" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M33 6a17 17 0 1 0 9 26A19 19 0 0 1 33 6z" />
+              <path d="M20.5 17.5a3.7 3.7 0 1 1 5.2 3.4c-1 .5-1.7 1.1-1.7 2.6" />
+              <circle cx="24" cy="28.5" r="1.7" fill="currentColor" stroke="none" />
+            </svg>
+          </span>
+          <span>
+            <h2>本音と妄想人狼</h2>
+            <p>妄想と本音のお題に全員が答え、ランダムに選ばれた1つだけが匿名で発表される。誰の答えかを相談して当てよう。人狼だけ嘘をついてもOK。</p>
+            <span class="meta">
+              <span>3〜10人</span>
+              <span>相談5〜10分</span>
+            </span>
+          </span>
+          <span class="arrow" aria-hidden="true">›</span>
+        </a>
+          </div>
+        </details>
+        <details class="category">
+          <summary>みんなでワイワイ<span class="count">6本</span></summary>
+          <div class="category-games">
         <a class="game" href="https://muse.ai/s/zi-ji-shao-jie-pazuru-minnadeban-xns7eaxrd9xb6xp/MbO_efNtk3-Y_2oP3XSbcgrCtbW3eyz0Clj28hGrFTs">
           <span class="icon puzzle" aria-hidden="true">
             <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
@@ -260,25 +348,6 @@
             <span class="meta">
               <span>3〜10人</span>
               <span>約10〜15分</span>
-            </span>
-          </span>
-          <span class="arrow" aria-hidden="true">›</span>
-        </a>
-        <a class="game" href="wordwolf.html">
-          <span class="icon wordwolf" aria-hidden="true">
-            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M10 9h28a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H22l-9 8v-8h-3a4 4 0 0 1-4-4V13a4 4 0 0 1 4-4z" />
-              <circle cx="15" cy="21" r="1.8" fill="currentColor" stroke="none" />
-              <circle cx="24" cy="21" r="1.8" fill="currentColor" stroke="none" />
-              <circle cx="33" cy="21" r="1.8" fill="currentColor" stroke="none" />
-            </svg>
-          </span>
-          <span>
-            <h2>クリスマスワードウルフ</h2>
-            <p>みんなには同じお題、ウルフにだけ少し違うお題が配られる。会話しながら、誰がウルフか探し出そう。</p>
-            <span class="meta">
-              <span>3〜10人</span>
-              <span>相談タイマー6分</span>
             </span>
           </span>
           <span class="arrow" aria-hidden="true">›</span>
@@ -358,59 +427,11 @@
           </span>
           <span class="arrow" aria-hidden="true">›</span>
         </a>
-        <a class="game" href="https://muse.ai/s/xing-pi-ren-lang-gemu-minnadeban-yg7exvbqxsx0he/pYgG9ya1-v9B49tpf3IgwiN83XUTQ_mcm5zNJKGIXxQ">
-          <span class="icon seiheki" aria-hidden="true">
-            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M24 41S7 30.5 7 18.6C7 12.4 11.4 8 16.8 8c3 0 5.7 1.5 7.2 3.9C25.5 9.5 28.2 8 31.2 8 36.6 8 41 12.4 41 18.6 41 30.5 24 41 24 41z" />
-              <path d="M20.5 17.5a3.7 3.7 0 1 1 5.2 3.4c-1 .5-1.7 1.1-1.7 2.6" />
-              <circle cx="24" cy="28.5" r="1.7" fill="currentColor" stroke="none" />
-            </svg>
-          </span>
-          <span>
-            <h2>性癖人狼ゲーム</h2>
-            <p>お題に沿って全員が性癖を書き、ランダムに選ばれた1つだけが匿名で発表される。誰の性癖かを相談して当てよう。人狼だけ嘘をついてもOK。</p>
-            <span class="meta">
-              <span>3〜10人</span>
-              <span>相談5〜10分</span>
-            </span>
-          </span>
-          <span class="arrow" aria-hidden="true">›</span>
-        </a>
-        <a class="game" href="memory-wolf.html">
-          <span class="icon wolf" aria-hidden="true">
-            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M33 6a17 17 0 1 0 9 26A19 19 0 0 1 33 6z" />
-              <path d="M36 10l1 2.6L39.6 13.6 37 14.6 36 17.2 35 14.6 32.4 13.6 35 12.6z" />
-            </svg>
-          </span>
-          <span>
-            <h2>思い出人狼ゲーム</h2>
-            <p>お題に沿って書いた思い出が匿名で発表される。誰の思い出かを相談して当てよう。人狼は嘘をついてもOK。</p>
-            <span class="meta">
-              <span>3〜10人</span>
-              <span>相談10〜15分</span>
-            </span>
-          </span>
-          <span class="arrow" aria-hidden="true">›</span>
-        </a>
-        <a class="game" href="https://muse.ai/s/wang-xiang-ben-yin-ren-lang-74b654da-xme7f61xpxbxvpw/DoU3Y3bv6IQ6Lm1yqy6VwDC_n2EIa7-ISYWXADIvZRI">
-          <span class="icon wolf" aria-hidden="true">
-            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M33 6a17 17 0 1 0 9 26A19 19 0 0 1 33 6z" />
-              <path d="M20.5 17.5a3.7 3.7 0 1 1 5.2 3.4c-1 .5-1.7 1.1-1.7 2.6" />
-              <circle cx="24" cy="28.5" r="1.7" fill="currentColor" stroke="none" />
-            </svg>
-          </span>
-          <span>
-            <h2>本音と妄想人狼</h2>
-            <p>妄想と本音のお題に全員が答え、ランダムに選ばれた1つだけが匿名で発表される。誰の答えかを相談して当てよう。人狼だけ嘘をついてもOK。</p>
-            <span class="meta">
-              <span>3〜10人</span>
-              <span>相談5〜10分</span>
-            </span>
-          </span>
-          <span class="arrow" aria-hidden="true">›</span>
-        </a>
+          </div>
+        </details>
+        <details class="category">
+          <summary>恋愛・相性<span class="count">3本</span></summary>
+          <div class="category-games">
         <a class="game" href="https://muse.ai/s/3tandakejun-gahao-ki-minnadeban-xwxz7edxi9axcxixy/3ZmVL-WHf7EmLKyM1H3JgaApv_WmKKXCDJQ55P2rY-c">
           <span class="icon heart" aria-hidden="true">
             <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
@@ -424,6 +445,24 @@
             <span class="meta">
               <span>3〜10人</span>
               <span>約10〜20分</span>
+            </span>
+          </span>
+          <span class="arrow" aria-hidden="true">›</span>
+        </a>
+        <a class="game" href="https://muse.ai/s/chi-imi-da-zuo-zhan-minnadeban-wo7fai9xyvmy/woMnXTsHQmlA4Rd2VEjwohrsTEFiuonbcGd1pHEwyaA">
+          <span class="icon compat" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 14h32v20H8z" />
+              <path d="M8 16l16 12 16-12" />
+              <path d="M24 41s-5-3.2-5-6.4c0-1.8 1.2-3 2.7-3 .9 0 1.8.5 2.3 1.3.5-.8 1.4-1.3 2.3-1.3 1.5 0 2.7 1.2 2.7 3C29 37.8 24 41 24 41z" />
+            </svg>
+          </span>
+          <span>
+            <h2>赤い糸大作戦</h2>
+            <p>ラブレターを秘匿で送り合って両想いを推理し、告白やおせっかいでカップル成立を目指す。</p>
+            <span class="meta">
+              <span>4〜6人</span>
+              <span>約25分</span>
             </span>
           </span>
           <span class="arrow" aria-hidden="true">›</span>
@@ -447,6 +486,8 @@
           </span>
           <span class="arrow" aria-hidden="true">›</span>
         </a>
+          </div>
+        </details>
       </nav>
 
       <footer>Merry Christmas！</footer>
